@@ -1,0 +1,78 @@
+{
+  "listen": "0.0.0.0:8090",
+  "title": "Pi Home Server",
+  "disks": [
+    "/"
+  ],
+  "use_sudo": false,
+  "log_buffer_lines": 500,
+  "services": [
+    {
+      "id": "qbittorrent",
+      "name": "qBittorrent-nox",
+      "description": "Headless BitTorrent daemon & Web UI",
+      "category": "Downloads",
+      "icon": "qbittorrent",
+      "type": "systemd",
+      "unit": "qbittorrent-nox.service",
+      "port": 8080
+    },
+    {
+      "id": "jellyfin",
+      "name": "Jellyfin",
+      "description": "Personal media streaming server",
+      "category": "Media",
+      "icon": "jellyfin",
+      "type": "systemd",
+      "unit": "jellyfin.service",
+      "port": 8096
+    },
+    {
+      "id": "copyparty",
+      "name": "CopyParty",
+      "description": "Lightweight portable file server",
+      "category": "Files",
+      "icon": "copyparty",
+      "type": "command",
+      "command": "python3",
+      "args": [
+        "/opt/copyparty/copyparty-sfx.py",
+        "-p",
+        "3923"
+      ],
+      "workdir": "/srv/files",
+      "auto_start": false,
+      "port": 3923
+    },
+    {
+      "id": "samba",
+      "name": "Samba (SMB)",
+      "description": "LAN network file shares",
+      "category": "Files",
+      "icon": "samba",
+      "type": "systemd",
+      "unit": "smbd.service"
+    },
+    {
+      "id": "v2raya",
+      "name": "v2rayA",
+      "description": "Proxy & routing client (legacy version)",
+      "category": "Network",
+      "icon": "v2raya",
+      "type": "systemd",
+      "unit": "v2raya.service",
+      "port": 2017
+    },
+    {
+      "id": "netpong",
+      "name": "NetPong",
+      "description": "Standalone network utility",
+      "category": "Network",
+      "icon": "netpong",
+      "type": "command",
+      "command": "/usr/local/bin/netpong",
+      "args": [],
+      "auto_start": false
+    }
+  ]
+}

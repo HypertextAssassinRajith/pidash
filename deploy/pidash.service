@@ -1,0 +1,21 @@
+[Unit]
+Description=PiDash - Lightweight Raspberry Pi Home Server Dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Runs as root by default so systemctl start/stop/restart and journalctl work without sudoers setup.
+# If you prefer a non-root user, set User=pi, set "use_sudo": true in /etc/pidash/config.json,
+# and add passwordless sudo rules for systemctl & journalctl.
+User=root
+WorkingDirectory=/etc/pidash
+ExecStart=/usr/local/bin/pidash -config /etc/pidash/config.json
+Restart=on-failure
+RestartSec=3
+
+# Safety cap for 1GB Raspberry Pi (PiDash typically uses ~8-15MB RAM)
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

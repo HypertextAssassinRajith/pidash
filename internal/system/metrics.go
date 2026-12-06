@@ -1,0 +1,153 @@
+package system
+
+import (
+	"os"
+	"runtime"
+	"sync"
+	"time"
+)
+
+// Metrics represents a point-in-time snapshot of Raspberry Pi host health.
+type Metrics struct {
+	Hostname      string        `json:"hostname"`
+	OS            string        `json:"os"`
+	Arch          string        `json:"arch"`
+	UptimeSeconds float64       `json:"uptime_seconds"`
+	CPUPercent    float64       `json:"cpu_percent"`
+	LoadAvg       [3]float64    `json:"load_avg"`
+	TempCelsius   *float64      `json:"temp_celsius,omitempty"`
+	Memory        MemoryMetrics `json:"memory"`
+	Disks         []DiskMetrics `json:"disks"`
+	Timestamp     time.Time     `json:"timestamp"`
+	Mock          bool          `json:"mock,omitempty"`
+}
+
+// MemoryMetrics holds RAM and swap usage in bytes.
+type MemoryMetrics struct {
+	TotalBytes     uint64  `json:"total_bytes"`
+	UsedBytes      uint64  `json:"used_bytes"`
+	AvailableBytes uint64  `json:"available_bytes"`
+	UsedPercent    float64 `json:"used_percent"`
+	SwapTotalBytes uint64  `json:"swap_total_bytes"`
+	SwapUsedBytes  uint64  `json:"swap_used_bytes"`
+	SwapPercent    float64 `json:"swap_percent"`
+}
+
+// DiskMetrics holds filesystem capacity for a mount path.
+type DiskMetrics struct {
+	Path        string  `json:"path"`
+	TotalBytes  uint64  `json:"total_bytes"`
+	UsedBytes   uint64  `json:"used_bytes"`
+	FreeBytes   uint64  `json:"free_bytes"`
+	UsedPercent float64 `json:"used_percent"`
+}
+
+// Collector reads host vitals with minimal overhead.
+type Collector struct {
+	disks    []string
+	mock     bool
+	mu       sync.Mutex
+	prevIdle uint64
+	prevTot  uint64
+	hasPrev  bool
+	started  time.Time
+}
+
+// NewCollector creates a system metrics collector for the given mount paths.
+func NewCollector(disks []string, mock bool) *Collector {
+	return &Collector{
+		disks:   disks,
+		mock:    mock,
+		started: time.Now(),
+	}
+}
+
+// Collect gathers current system vitals.
+func (c *Collector) Collect() Metrics {
+	if c.mock {
+		return c.collectMock()
+	}
+	return c.collectNative()
+}
+
+func (c *Collector) collectMock() Metrics {
+	host, _ := os.Hostname()
+	if host == "" {
+		host = "raspberrypi"
+	}
+	// Gentle deterministic oscillation so the UI feels live in mock mode.
+	sec := float64(time.Now().Unix()%60) / 60.0
+	cpu := 18.0 + 14.0*absSin(sec)
+	temp := 47.5 + 4.0*absSin(sec+0.3)
+
+	const totalRAM uint64 = 972 * 1024 * 1024 // ~1GB Pi usable RAM
+	usedRAM := uint64(float64(totalRAM) * (0.58 + 0.08*absSin(sec+0.15)))
+	availRAM := totalRAM - usedRAM
+
+	const totalSwap uint64 = 512 * 1024 * 1024
+	usedSwap := uint64(64 * 1024 * 1024)
+
+	disks := make([]DiskMetrics, 0, len(c.disks))
+	for i, d := range c.disks {
+		tot := uint64(32*1024*1024*1024) * uint64(i+1)
+		used := uint64(float64(tot) * 0.44)
+		disks = append(disks, DiskMetrics{
+			Path:        d,
+			TotalBytes:  tot,
+			UsedBytes:   used,
+			FreeBytes:   tot - used,
+			UsedPercent: 44.0,
+		})
+	}
+
+	return Metrics{
+		Hostname:      host + " (mock)",
+		OS:            "linux",
+		Arch:          "arm64",
+		UptimeSeconds: 184230 + time.Since(c.started).Seconds(),
+		CPUPercent:    round1(cpu),
+		LoadAvg:       [3]float64{round2(0.42 + 0.2*absSin(sec)), 0.51, 0.48},
+		TempCelsius:   ptrFloat(round1(temp)),
+		Memory: MemoryMetrics{
+			TotalBytes:     totalRAM,
+			UsedBytes:      usedRAM,
+			AvailableBytes: availRAM,
+			UsedPercent:    round1(float64(usedRAM) * 100 / float64(totalRAM)),
+			SwapTotalBytes: totalSwap,
+			SwapUsedBytes:  usedSwap,
+			SwapPercent:    round1(float64(usedSwap) * 100 / float64(totalSwap)),
+		},
+		Disks:     disks,
+		Timestamp: time.Now(),
+		Mock:      true,
+	}
+}
+
+func absSin(t float64) float64 {
+	// Simple triangle wave in [0, 1] without importing math.
+	t = t - float64(int(t))
+	if t < 0 {
+		t += 1
+	}
+	if t < 0.5 {
+		return t * 2
+	}
+	return (1 - t) * 2
+}
+
+func round1(v float64) float64 {
+	return float64(int(v*10+0.5)) / 10
+}
+
+func round2(v float64) float64 {
+	return float64(int(v*100+0.5)) / 100
+}
+
+func ptrFloat(v float64) *float64 {
+	return &v
+}
+
+func defaultOSInfo() (string, string, string) {
+	host, _ := os.Hostname()
+	return host, runtime.GOOS, runtime.GOARCH
+}
