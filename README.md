@@ -31,64 +31,56 @@ Press `Ctrl + C` in Terminal when you want to stop it.
 
 ---
 
-## Install on Your Raspberry Pi (Step-by-Step)
+## Easy Install on Raspberry Pi 3B+ (Debian 13 ARM64 — Prebuilt)
 
-These steps are for a **64-bit Raspberry Pi OS** (Pi 3, Pi 4, Pi 5, or Pi Zero 2 W).
+You do **not** need to install Go or build anything. Prebuilt static binaries for **Raspberry Pi 3B+ / 4 / 5 (Debian 13 Trixie ARM64)** are published automatically on [GitHub Releases](https://github.com/HypertextAssassinRajith/pidash/releases/latest).
 
-### Step 1 — Build the Pi file on your computer
+### Step 1 — Run these 3 lines on your Raspberry Pi
 
-On your Mac / PC, open Terminal inside the `pidash` folder and run:
-
-```bash
-make build-pi
-```
-
-*(Using a 32-bit Raspberry Pi OS? Run `make build-pi-arm32` instead.)*
-
-This creates one single file: `dist/pidash-linux-arm64`.
-
-### Step 2 — Find your Raspberry Pi's IP address
-
-On your Raspberry Pi, run:
+Connect to your Pi via SSH (or open Terminal on the Pi) and paste:
 
 ```bash
-hostname -I
+mkdir -p ~/pidash-install && cd ~/pidash-install
+curl -fL https://github.com/HypertextAssassinRajith/pidash/releases/latest/download/pidash-linux-arm64.tar.gz | tar -xz
+sudo ./deploy/install.sh ./pidash-linux-arm64
 ```
 
-You will see an address like `192.168.1.50`. Use that in the next step.
+This downloads the prebuilt ARM64 binary, creates `/etc/pidash/config.json`, and sets up PiDash to start automatically every time your Pi reboots.
 
-### Step 3 — Copy the files to your Raspberry Pi
+### Step 2 — Open your dashboard!
 
-On your Mac / PC, run (replace `pi` with your Pi username and `192.168.1.50` with your Pi's IP):
-
-```bash
-scp dist/pidash-linux-arm64 config.example.json deploy/pidash.service deploy/install.sh pi@192.168.1.50:~/
-```
-
-### Step 4 — Install and start PiDash on your Raspberry Pi
-
-Connect to your Pi:
-
-```bash
-ssh pi@192.168.1.50
-```
-
-Then run the installer (it sets up PiDash to start automatically every time your Pi reboots):
-
-```bash
-chmod +x ~/install.sh
-sudo ~/install.sh ~/pidash-linux-arm64
-```
-
-### Step 5 — Open your dashboard!
-
-Open any browser on your phone or laptop (connected to the same Wi-Fi or VPN) and go to:
+Find your Pi's IP address by running `hostname -I` (e.g. `192.168.1.50`), then open any browser on your phone or laptop and go to:
 
 ```
 http://192.168.1.50:9090
 ```
 
 > **Phone Tip:** In Safari (iPhone) or Chrome (Android), tap **Share / Menu → Add to Home Screen** to use PiDash like a regular mobile app!
+
+---
+
+<details>
+<summary><strong>Alternative: Build from Source on Your Computer</strong></summary>
+
+1. Build the Pi binary on your Mac / PC:
+   ```bash
+   make build-pi
+   ```
+   *(Using a 32-bit Raspberry Pi OS? Run `make build-pi-arm32` instead.)*
+
+2. Copy the files to your Raspberry Pi (replace `pi` and `192.168.1.50`):
+   ```bash
+   scp dist/pidash-linux-arm64 config.example.json deploy/pidash.service deploy/install.sh pi@192.168.1.50:~/
+   ```
+
+3. Install on the Pi:
+   ```bash
+   ssh pi@192.168.1.50
+   chmod +x ~/install.sh
+   sudo ~/install.sh ~/pidash-linux-arm64
+   ```
+
+</details>
 
 ---
 
