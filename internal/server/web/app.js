@@ -3,21 +3,26 @@
 
   const POLL_MS = 3000;
   const MAX_DOM_LOG_LINES = 2000;
-  const MAX_SPARK_POINTS = 24;
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 18; // r=18 -> ~113.097
 
   const ICONS = {
-    play: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`,
-    stop: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"></rect></svg>`,
-    restart: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`,
-    logs: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`,
-    external: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><polyline points="7 7 17 7 17 17"></polyline></svg>`,
-    spinner: `<svg class="ic ic-sm spinning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`,
-    sun: `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`,
-    moon: `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`,
+    play: `<svg class="ic-xs" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`,
+    stop: `<svg class="ic-xs" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>`,
+    restart: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`,
+    logs: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`,
+    external: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`,
+    spinner: `<svg class="ic-xs spinning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`,
+    grid: `<rect x="3" y="4" width="7" height="7" rx="1"></rect><rect x="14" y="4" width="7" height="7" rx="1"></rect><rect x="3" y="13" width="7" height="7" rx="1"></rect><rect x="14" y="13" width="7" height="7" rx="1"></rect>`,
+    list: `<line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>`,
   };
 
-  // Built-in brand & category SVG icons (100% offline, zero external requests)
+  const CATEGORY_ICONS = {
+    downloads: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`,
+    media: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"></polygon></svg>`,
+    files: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path></svg>`,
+    network: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>`,
+    default: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`,
+  };
+
   const SERVICE_ICONS = {
     qbittorrent: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3.5"></circle><path d="M11.5 8.5v9.5"></path><path d="M14.5 6v12"></path><path d="M14.5 12c0-2 1.4-3.5 3.3-3.5s3.2 1.5 3.2 3.5-1.3 3.5-3.2 3.5-3.3-1.5-3.3-3.5z"></path></svg>`,
     jellyfin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5C9.2 2.5 3.3 14.5 4.7 17.5c1.4 3 13.2 3 14.6 0 1.4-3-4.5-15-7.3-15z"></path><path d="M12 8.2c-1.4 0-4.2 5.6-3.5 7 .7 1.4 6.3 1.4 7 0 .7-1.4-2.1-7-3.5-7z" fill="currentColor" stroke="none" opacity="0.92"></path></svg>`,
@@ -38,19 +43,12 @@
   const state = {
     services: [],
     system: null,
-    selectedCategory: "All",
     search: "",
     busy: new Set(),
     pollTimer: null,
-    history: {
-      ram: [],
-      cpu: [],
-    },
     log: {
       open: false,
       target: null,
-      title: "",
-      subtitle: "",
       lines: [],
       es: null,
       filter: "",
@@ -65,9 +63,7 @@
       return { url: raw, key: "custom" };
     }
     const key = raw.toLowerCase();
-    if (key && SERVICE_ICONS[key]) {
-      return { svg: SERVICE_ICONS[key], key };
-    }
+    if (key && SERVICE_ICONS[key]) return { svg: SERVICE_ICONS[key], key };
 
     const hay = `${svc.id || ""} ${svc.name || ""} ${svc.unit || ""} ${svc.category || ""}`.toLowerCase();
     if (hay.includes("qbit") || hay.includes("torrent") || hay.includes("transmission")) return { svg: SERVICE_ICONS.qbittorrent, key: "qbittorrent" };
@@ -103,21 +99,24 @@
     return el;
   }
 
-  // Theme management
+  function categoryIcon(name) {
+    const key = (name || "").toLowerCase();
+    return CATEGORY_ICONS[key] || CATEGORY_ICONS.default;
+  }
+
+  // Theme & Layout
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("pidash-theme", theme);
-    $("themeIcon").innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#070a12" : "#f4f7fb");
   }
 
-  function initTheme() {
-    const saved = localStorage.getItem("pidash-theme");
-    applyTheme(saved === "light" ? "light" : "dark");
+  function applyLayout(listMode) {
+    document.body.classList.toggle("layout-list", listMode);
+    localStorage.setItem("pidash-layout", listMode ? "list" : "grid");
+    $("layoutIcon").innerHTML = listMode ? ICONS.grid : ICONS.list;
   }
 
-  // Format helpers
+  // Formatting
   function fmtBytes(bytes) {
     if (!bytes || bytes <= 0) return "0 B";
     const units = ["B", "KB", "MB", "GB", "TB"];
@@ -148,74 +147,22 @@
     return `${scheme}://${window.location.hostname}:${svc.port}${path}`;
   }
 
+  function setBar(el, pct, warnAt, critAt) {
+    const clamped = Math.max(0, Math.min(100, pct || 0));
+    el.style.width = `${clamped}%`;
+    el.classList.remove("ok", "warn", "crit");
+    if (clamped >= critAt) el.classList.add("crit");
+    else if (clamped >= warnAt) el.classList.add("warn");
+    else el.classList.add("ok");
+  }
+
   function levelClass(line) {
     const up = line.toUpperCase();
     if (up.includes("ERROR") || up.includes("FATAL") || up.includes("PANIC") || up.includes("OOM") || up.includes("FAILED")) {
       return "lvl-err";
     }
-    if (up.includes("WARN")) {
-      return "lvl-warn";
-    }
+    if (up.includes("WARN")) return "lvl-warn";
     return "";
-  }
-
-  function sevClass(pct, warnAt, critAt) {
-    if (pct >= critAt) return "crit";
-    if (pct >= warnAt) return "warn";
-    return "ok";
-  }
-
-  function setRing(el, pct, warnAt, critAt) {
-    if (!el) return;
-    const clamped = Math.max(0, Math.min(100, pct || 0));
-    const offset = RING_CIRCUMFERENCE * (1 - clamped / 100);
-    el.style.strokeDasharray = String(RING_CIRCUMFERENCE);
-    el.style.strokeDashoffset = String(offset);
-    el.classList.remove("ok", "warn", "crit");
-    el.classList.add(sevClass(clamped, warnAt, critAt));
-  }
-
-  function setMiniBar(el, pct, warnAt, critAt) {
-    if (!el) return;
-    const clamped = Math.max(0, Math.min(100, pct || 0));
-    el.style.width = `${clamped}%`;
-    el.classList.remove("ok", "warn", "crit");
-    el.classList.add(sevClass(clamped, warnAt, critAt));
-  }
-
-  function pushHistory(arr, val) {
-    arr.push(Math.max(0, Math.min(100, val || 0)));
-    if (arr.length > MAX_SPARK_POINTS) arr.shift();
-  }
-
-  function renderSparkline(svgEl, points, color) {
-    if (!svgEl || points.length === 0) return;
-    const w = 120;
-    const h = 22;
-    const pad = 2;
-    const pts = points.length === 1 ? [points[0], points[0]] : points;
-    const coords = pts.map((v, idx) => {
-      const x = (idx / (pts.length - 1)) * w;
-      const y = h - pad - (v / 100) * (h - pad * 2);
-      return [x, y];
-    });
-
-    const linePath = coords
-      .map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`)
-      .join(" ");
-    const areaPath = `${linePath} L${w},${h} L0,${h} Z`;
-    const gradId = `${svgEl.id}-grad`;
-
-    svgEl.innerHTML = `
-      <defs>
-        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${color}" stop-opacity="0.32"></stop>
-          <stop offset="100%" stop-color="${color}" stop-opacity="0.0"></stop>
-        </linearGradient>
-      </defs>
-      <path d="${areaPath}" fill="url(#${gradId})"></path>
-      <path d="${linePath}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
-    `;
   }
 
   function toast(msg, kind = "ok") {
@@ -236,90 +183,63 @@
       const data = await res.json();
 
       $("connDot").classList.remove("offline");
-      $("connDot").title = "Connected";
       $("appTitle").textContent = data.title || "PiDash";
-      document.title = `${data.title || "PiDash"} — Dashboard`;
+      document.title = `${data.title || "PiDash"} — PiDash`;
       $("mockBadge").classList.toggle("hidden", !data.mock);
 
       state.system = data.system;
       state.services = data.services || [];
 
       renderSystem(state.system);
-      renderCategoryFilters();
-      renderServices();
+      renderServiceGroups();
     } catch (err) {
       $("connDot").classList.add("offline");
-      $("connDot").title = `Disconnected: ${err.message}`;
       $("hostSubline").textContent = `Offline · ${err.message}`;
     } finally {
-      if (manual) setTimeout(() => $("refreshIcon").classList.remove("spinning"), 260);
+      if (manual) setTimeout(() => $("refreshIcon").classList.remove("spinning"), 250);
     }
   }
 
   function renderSystem(sys) {
     if (!sys) return;
-    $("hostSubline").textContent = `${sys.hostname || "host"} · ${sys.os}/${sys.arch} · up ${fmtUptime(sys.uptime_seconds)}`;
+    $("hostSubline").textContent = `${sys.hostname || "host"} · ${sys.os}/${sys.arch}`;
+    $("uptimeMeta").textContent = `Uptime: ${fmtUptime(sys.uptime_seconds)}`;
 
-    // Memory
     const mem = sys.memory || {};
     if (mem.total_bytes > 0) {
-      const pct = mem.used_percent || 0;
-      $("ramPct").textContent = `${pct.toFixed(0)}%`;
-      setRing($("ramRing"), pct, 75, 88);
-      pushHistory(state.history.ram, pct);
-      const ramColor = pct >= 88 ? "#f43f5e" : pct >= 75 ? "#f59e0b" : "#10b981";
-      renderSparkline($("ramSpark"), state.history.ram, ramColor);
-
+      $("ramPct").textContent = `${mem.used_percent.toFixed(0)}%`;
+      setBar($("ramBar"), mem.used_percent, 75, 88);
       let meta = `${fmtBytes(mem.used_bytes)} / ${fmtBytes(mem.total_bytes)}`;
-      if (mem.swap_total_bytes > 0) {
-        meta += ` · Swap ${fmtBytes(mem.swap_used_bytes)}`;
-      }
+      if (mem.swap_total_bytes > 0) meta += ` · Swap ${fmtBytes(mem.swap_used_bytes)}`;
       $("ramMeta").textContent = meta;
-
-      const highRam = pct >= 85;
-      $("ramAlert").classList.toggle("hidden", !highRam);
-      if (highRam) {
-        $("ramAlertText").textContent = `High memory (${pct.toFixed(0)}% — ${fmtBytes(mem.available_bytes)} free). Stop unused services to prevent OOM kills.`;
-      }
+      $("ramAlert").classList.toggle("hidden", mem.used_percent < 85);
     } else {
       $("ramPct").textContent = "N/A";
       $("ramMeta").textContent = "Linux /proc/meminfo";
       $("ramAlert").classList.add("hidden");
     }
 
-    // CPU
     const cpu = sys.cpu_percent || 0;
     $("cpuPct").textContent = `${cpu.toFixed(1)}%`;
-    setRing($("cpuRing"), cpu, 70, 90);
-    pushHistory(state.history.cpu, cpu);
-    const cpuColor = cpu >= 90 ? "#f43f5e" : cpu >= 70 ? "#f59e0b" : "#38bdf8";
-    renderSparkline($("cpuSpark"), state.history.cpu, cpuColor);
+    setBar($("cpuBar"), cpu, 70, 90);
     const load = sys.load_avg || [0, 0, 0];
-    $("loadMeta").textContent = `Load ${load[0].toFixed(2)} · ${load[1].toFixed(2)} · ${load[2].toFixed(2)}`;
+    $("loadMeta").textContent = `Load: ${load[0].toFixed(2)}  ${load[1].toFixed(2)}  ${load[2].toFixed(2)}`;
 
-    // Temp
     if (typeof sys.temp_celsius === "number") {
-      const tPct = (sys.temp_celsius / 85) * 100;
       $("tempVal").textContent = `${sys.temp_celsius.toFixed(1)}°C`;
-      setRing($("tempRing"), tPct, 75, 88);
-      setMiniBar($("tempBar"), tPct, 75, 88);
+      setBar($("tempBar"), (sys.temp_celsius / 85) * 100, 75, 88);
+      $("tempSub").textContent = sys.temp_celsius >= 70 ? "Running warm" : "Normal thermal range";
     } else {
       $("tempVal").textContent = "N/A";
-      setRing($("tempRing"), 0, 75, 88);
-      setMiniBar($("tempBar"), 0, 75, 88);
+      setBar($("tempBar"), 0, 75, 88);
     }
-    $("uptimeMeta").textContent = `Up ${fmtUptime(sys.uptime_seconds)}`;
 
-    // Disks
     const disks = sys.disks || [];
     if (disks.length > 0) {
-      const primary = disks[0];
-      $("diskPct").textContent = `${primary.used_percent.toFixed(0)}%`;
-      setRing($("diskRing"), primary.used_percent, 80, 92);
-      setMiniBar($("diskBar"), primary.used_percent, 80, 92);
-      const summary = disks
-        .map((d) => `${d.path} ${fmtBytes(d.used_bytes)}/${fmtBytes(d.total_bytes)}`)
-        .join(" · ");
+      const d0 = disks[0];
+      $("diskPct").textContent = `${d0.used_percent.toFixed(0)}%`;
+      setBar($("diskBar"), d0.used_percent, 80, 92);
+      const summary = disks.map((d) => `${d.path} ${fmtBytes(d.used_bytes)}/${fmtBytes(d.total_bytes)}`).join(" · ");
       $("diskMeta").textContent = summary;
       $("diskMeta").title = summary;
     } else {
@@ -328,79 +248,71 @@
     }
   }
 
-  function renderCategoryFilters() {
-    const cats = ["All"];
-    for (const s of state.services) {
-      const c = s.category || "General";
-      if (!cats.includes(c)) cats.push(c);
-    }
-    if (!cats.includes(state.selectedCategory)) {
-      state.selectedCategory = "All";
-    }
-
-    const wrap = $("categoryFilters");
-    wrap.innerHTML = "";
-    for (const cat of cats) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.role = "tab";
-      btn.ariaSelected = String(cat === state.selectedCategory);
-      btn.className = `filter-pill${cat === state.selectedCategory ? " active" : ""}`;
-      btn.textContent = cat;
-      btn.addEventListener("click", () => {
-        state.selectedCategory = cat;
-        renderCategoryFilters();
-        renderServices();
-      });
-      wrap.appendChild(btn);
-    }
-  }
-
-  function renderServices() {
+  function renderServiceGroups() {
     const runningCount = state.services.filter((s) => s.state === "running").length;
-    $("serviceSummaryText").textContent = `${runningCount} / ${state.services.length} running`;
-
-    const totalAppMem = state.services.reduce((acc, s) => acc + (s.memory_bytes || 0), 0);
-    if (totalAppMem > 0) {
-      $("appsRamPill").textContent = `Apps RAM: ${fmtBytes(totalAppMem)}`;
-      $("appsRamPill").classList.remove("hidden");
-    } else {
-      $("appsRamPill").classList.add("hidden");
-    }
+    $("serviceSummaryText").textContent = `${runningCount} / ${state.services.length} online`;
 
     const q = state.search.trim().toLowerCase();
-    const list = state.services.filter((s) => {
-      if (state.selectedCategory !== "All" && (s.category || "General") !== state.selectedCategory) {
-        return false;
-      }
-      if (q) {
-        const hay = `${s.name} ${s.id} ${s.description || ""} ${s.unit || ""} ${s.category || ""} ${s.port || ""}`.toLowerCase();
-        return hay.includes(q);
-      }
-      return true;
+    const filtered = state.services.filter((s) => {
+      if (!q) return true;
+      const hay = `${s.name} ${s.id} ${s.description || ""} ${s.unit || ""} ${s.category || ""} ${s.port || ""}`.toLowerCase();
+      return hay.includes(q);
     });
 
-    const grid = $("servicesGrid");
-    grid.innerHTML = "";
+    const container = $("serviceGroups");
+    container.innerHTML = "";
 
-    if (list.length === 0) {
+    if (filtered.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = "No services match your filter.";
-      grid.appendChild(empty);
+      empty.textContent = "No services match your search.";
+      container.appendChild(empty);
       return;
     }
 
-    const hostTotalMem = state.system?.memory?.total_bytes || 0;
-    for (const svc of list) {
-      grid.appendChild(buildServiceCard(svc, hostTotalMem));
+    // Group services by category while preserving config order
+    const groups = new Map();
+    for (const svc of filtered) {
+      const cat = svc.category || "Services";
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat).push(svc);
+    }
+
+    for (const [cat, list] of groups.entries()) {
+      const section = document.createElement("section");
+      section.className = "group-section";
+
+      const heading = document.createElement("h2");
+      heading.className = "group-heading";
+
+      const icSpan = document.createElement("span");
+      icSpan.className = "group-icon";
+      icSpan.innerHTML = categoryIcon(cat);
+      heading.appendChild(icSpan);
+
+      heading.appendChild(document.createTextNode(cat));
+
+      const countSpan = document.createElement("span");
+      countSpan.className = "group-count";
+      countSpan.textContent = `(${list.length})`;
+      heading.appendChild(countSpan);
+
+      section.appendChild(heading);
+
+      const grid = document.createElement("div");
+      grid.className = "cards-grid";
+      for (const svc of list) {
+        grid.appendChild(buildServiceCard(svc));
+      }
+      section.appendChild(grid);
+      container.appendChild(section);
     }
   }
 
-  function makeBtn(cls, iconHtml, label, onClick, disabled = false) {
+  function makeTagBtn(cls, iconHtml, label, onClick, disabled = false) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = cls;
+    btn.className = `tag-btn ${cls}`;
     btn.disabled = disabled;
     btn.innerHTML = `${iconHtml}<span></span>`;
     btn.querySelector("span").textContent = label;
@@ -408,93 +320,74 @@
     return btn;
   }
 
-  function buildServiceCard(svc, hostTotalMem) {
+  function buildServiceCard(svc) {
     const card = document.createElement("article");
     const st = svc.state || "unknown";
     card.className = `service-card state-${st}`;
 
     const isBusy = state.busy.has(svc.id);
     const isRunning = st === "running" || st === "starting";
+    const url = serviceUrl(svc);
 
-    // Top row
-    const top = document.createElement("div");
-    top.className = "card-top";
+    const main = document.createElement("div");
+    main.className = "card-main";
+    main.appendChild(buildServiceIconEl(svc));
 
-    const identity = document.createElement("div");
-    identity.className = "card-identity";
-    identity.appendChild(buildServiceIconEl(svc));
+    const info = document.createElement("div");
+    info.className = "card-info";
 
-    const titleWrap = document.createElement("div");
-    titleWrap.className = "card-title-wrap";
+    const titleLine = document.createElement("div");
+    titleLine.className = "card-title-line";
 
-    const title = document.createElement("h3");
-    title.className = "card-title";
-    title.textContent = svc.name;
-
-    const typeBadge = document.createElement("span");
-    typeBadge.className = "badge badge-type";
-    typeBadge.textContent = svc.type === "command" ? "cmd" : svc.type;
-    title.appendChild(typeBadge);
-    titleWrap.appendChild(title);
-
-    if (svc.description) {
-      const desc = document.createElement("p");
-      desc.className = "card-desc";
-      desc.textContent = svc.description;
-      titleWrap.appendChild(desc);
+    if (url) {
+      const a = document.createElement("a");
+      a.className = "card-name";
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = svc.name;
+      titleLine.appendChild(a);
+    } else {
+      const span = document.createElement("span");
+      span.className = "card-name";
+      span.textContent = svc.name;
+      titleLine.appendChild(span);
     }
 
-    identity.appendChild(titleWrap);
-
-    const statusBadge = document.createElement("span");
-    statusBadge.className = `status-badge status-${st}`;
+    const status = document.createElement("span");
+    status.className = `status-inline status-${st}`;
     const dot = document.createElement("span");
     dot.className = "status-dot";
-    statusBadge.appendChild(dot);
-    statusBadge.appendChild(document.createTextNode(st));
+    status.appendChild(dot);
+    status.appendChild(document.createTextNode(st === "running" ? "online" : st));
+    titleLine.appendChild(status);
 
-    top.appendChild(identity);
-    top.appendChild(statusBadge);
-    card.appendChild(top);
+    info.appendChild(titleLine);
 
-    // Telemetry chips + subtle RAM share micro-bar
-    const telemetry = document.createElement("div");
-    telemetry.className = "card-telemetry";
-
-    const chips = document.createElement("div");
-    chips.className = "stat-chips";
-    const items = [];
-    if (svc.memory_bytes > 0) items.push(["RAM", fmtBytes(svc.memory_bytes)]);
-    if (svc.uptime_seconds > 0) items.push(["Up", fmtUptime(svc.uptime_seconds)]);
-    if (svc.pid > 0) items.push(["PID", String(svc.pid)]);
-    if (svc.port > 0) items.push(["Port", `:${svc.port}`]);
-    if (items.length === 0) {
-      items.push(["Target", svc.unit || svc.command || svc.id]);
+    // Compact Homer smart-card telemetry line
+    const sub = document.createElement("div");
+    sub.className = "card-sub";
+    const parts = [];
+    if (svc.memory_bytes > 0) parts.push(fmtBytes(svc.memory_bytes));
+    if (svc.uptime_seconds > 0) parts.push(`up ${fmtUptime(svc.uptime_seconds)}`);
+    if (svc.port > 0) parts.push(`:${svc.port}`);
+    if (parts.length > 0) {
+      parts.forEach((p, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement("span");
+          sep.className = "sep";
+          sep.textContent = "|";
+          sub.appendChild(sep);
+        }
+        sub.appendChild(document.createTextNode(p));
+      });
+    } else {
+      sub.textContent = svc.description || svc.unit || svc.command || svc.type;
     }
-    for (const [k, v] of items) {
-      const chip = document.createElement("span");
-      chip.className = "stat-chip";
-      chip.appendChild(document.createTextNode(`${k} `));
-      const strong = document.createElement("strong");
-      strong.textContent = v;
-      chip.appendChild(strong);
-      chips.appendChild(chip);
-    }
-    telemetry.appendChild(chips);
+    info.appendChild(sub);
 
-    if (svc.memory_bytes > 0 && hostTotalMem > 0) {
-      const pct = Math.max(2, Math.min(100, (svc.memory_bytes / hostTotalMem) * 100));
-      const track = document.createElement("div");
-      track.className = "ram-share-track";
-      track.title = `${pct.toFixed(1)}% of total Pi RAM`;
-      const fill = document.createElement("div");
-      fill.className = "ram-share-fill";
-      fill.style.width = `${pct.toFixed(1)}%`;
-      track.appendChild(fill);
-      telemetry.appendChild(track);
-    }
-
-    card.appendChild(telemetry);
+    main.appendChild(info);
+    card.appendChild(main);
 
     if (svc.error) {
       const errBox = document.createElement("div");
@@ -503,14 +396,14 @@
       card.appendChild(errBox);
     }
 
-    // Actions bar
-    const actions = document.createElement("div");
-    actions.className = "card-actions";
+    // Compact Homer-style action tag strip
+    const tags = document.createElement("div");
+    tags.className = "card-tags";
 
     if (isRunning) {
-      actions.appendChild(
-        makeBtn(
-          "btn btn-stop btn-sm",
+      tags.appendChild(
+        makeTagBtn(
+          "tag-stop",
           isBusy ? ICONS.spinner : ICONS.stop,
           isBusy ? "Stopping..." : "Stop",
           () => runServiceAction(svc, "stop"),
@@ -518,9 +411,9 @@
         )
       );
     } else {
-      actions.appendChild(
-        makeBtn(
-          "btn btn-start btn-sm",
+      tags.appendChild(
+        makeTagBtn(
+          "tag-start",
           isBusy ? ICONS.spinner : ICONS.play,
           isBusy ? "Starting..." : "Start",
           () => runServiceAction(svc, "start"),
@@ -529,64 +422,44 @@
       );
     }
 
-    actions.appendChild(
-      makeBtn(
-        "btn btn-sm",
-        ICONS.restart,
-        "Restart",
-        () => runServiceAction(svc, "restart"),
-        isBusy
-      )
+    tags.appendChild(
+      makeTagBtn("tag-restart", ICONS.restart, "Restart", () => runServiceAction(svc, "restart"), isBusy)
     );
 
-    actions.appendChild(
-      makeBtn(
-        "btn btn-sm",
-        ICONS.logs,
-        "Logs",
-        () => openLogs(svc.id, svc.name, svc.unit || svc.command || svc.type)
-      )
+    tags.appendChild(
+      makeTagBtn("tag-logs", ICONS.logs, "Logs", () => openLogs(svc.id, svc.name, svc.unit || svc.command || svc.type))
     );
 
-    const url = serviceUrl(svc);
     if (url) {
-      const spacer = document.createElement("span");
-      spacer.className = "spacer";
-      actions.appendChild(spacer);
-
       const link = document.createElement("a");
-      link.className = "btn btn-open btn-sm";
+      link.className = "tag-btn tag-open";
       link.href = url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.innerHTML = `<span>Open</span>${ICONS.external}`;
-      actions.appendChild(link);
+      link.innerHTML = `${ICONS.external}<span>Open</span>`;
+      tags.appendChild(link);
     }
 
-    card.appendChild(actions);
+    card.appendChild(tags);
     return card;
   }
 
   async function runServiceAction(svc, action) {
     if (state.busy.has(svc.id)) return;
     state.busy.add(svc.id);
-    renderServices();
+    renderServiceGroups();
 
     try {
-      const res = await fetch(`/api/services/${encodeURIComponent(svc.id)}/${action}`, {
-        method: "POST",
-      });
+      const res = await fetch(`/api/services/${encodeURIComponent(svc.id)}/${action}`, { method: "POST" });
       const data = await res.json();
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
       toast(`${svc.name}: ${action}ed`, "ok");
       await fetchOverview();
     } catch (err) {
       toast(`${svc.name} ${action} failed: ${err.message}`, "err");
     } finally {
       state.busy.delete(svc.id);
-      renderServices();
+      renderServiceGroups();
     }
   }
 
@@ -595,8 +468,6 @@
     closeStream();
     state.log.open = true;
     state.log.target = target;
-    state.log.title = title;
-    state.log.subtitle = subtitle || "";
     state.log.lines = [];
 
     $("logTitle").textContent = `${title} Logs`;
@@ -647,9 +518,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         state.log.lines = data.lines || [];
-        if (data.warning) {
-          state.log.lines.push(`[pidash warning] ${data.warning}`);
-        }
+        if (data.warning) state.log.lines.push(`[pidash warning] ${data.warning}`);
         renderAllLogLines();
       } catch (err) {
         state.log.lines = [`[pidash error] ${err.message}`];
@@ -659,38 +528,30 @@
   }
 
   function startLogStream(lines) {
-    const url = `${logBasePath()}/stream?lines=${encodeURIComponent(lines)}`;
-    const es = new EventSource(url);
+    const es = new EventSource(`${logBasePath()}/stream?lines=${encodeURIComponent(lines)}`);
     state.log.es = es;
     $("liveIndicator").classList.remove("hidden");
 
     es.addEventListener("log", (ev) => {
       let line = ev.data;
-      try {
-        line = JSON.parse(ev.data);
-      } catch (_) {}
+      try { line = JSON.parse(ev.data); } catch (_) {}
       appendLogLine(line);
     });
 
     es.addEventListener("stream_error", (ev) => {
       let msg = ev.data;
-      try {
-        msg = JSON.parse(ev.data);
-      } catch (_) {}
+      try { msg = JSON.parse(ev.data); } catch (_) {}
       appendLogLine(`[stream error] ${msg}`);
     });
 
     es.onerror = () => {
-      if (es.readyState === EventSource.CLOSED) {
-        $("liveIndicator").classList.add("hidden");
-      }
+      if (es.readyState === EventSource.CLOSED) $("liveIndicator").classList.add("hidden");
     };
   }
 
   function buildLogLineEl(line) {
     const div = document.createElement("div");
     div.className = `log-line ${levelClass(line)}`;
-    // Subtly dim leading ISO or bracketed timestamps so message stands out.
     const match = line.match(/^(\[?\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[^\s\]]*\]?|\[\d{2}:\d{2}:\d{2}\])(\s+)(.*)$/);
     if (match) {
       const ts = document.createElement("span");
@@ -712,37 +573,26 @@
 
   function updateJumpButton() {
     const term = $("logTerminal");
-    const distFromBottom = term.scrollHeight - term.scrollTop - term.clientHeight;
-    $("btnJumpBottom").classList.toggle("hidden", distFromBottom < 80);
+    const dist = term.scrollHeight - term.scrollTop - term.clientHeight;
+    $("btnJumpBottom").classList.toggle("hidden", dist < 80);
   }
 
   function appendLogLine(line) {
     state.log.lines.push(line);
-    if (state.log.lines.length > MAX_DOM_LOG_LINES) {
-      state.log.lines.shift();
-    }
+    if (state.log.lines.length > MAX_DOM_LOG_LINES) state.log.lines.shift();
 
     const filter = state.log.filter.trim().toLowerCase();
-    if (filter && !line.toLowerCase().includes(filter)) {
-      return;
-    }
+    if (filter && !line.toLowerCase().includes(filter)) return;
 
     const term = $("logTerminal");
     if (term.firstElementChild && term.firstElementChild.classList.contains("log-empty")) {
       term.innerHTML = "";
     }
-
     term.appendChild(buildLogLineEl(line));
+    while (term.childElementCount > MAX_DOM_LOG_LINES) term.removeChild(term.firstElementChild);
 
-    while (term.childElementCount > MAX_DOM_LOG_LINES) {
-      term.removeChild(term.firstElementChild);
-    }
-
-    if ($("chkAutoScroll").checked) {
-      scrollLogsToBottom();
-    } else {
-      updateJumpButton();
-    }
+    if ($("chkAutoScroll").checked) scrollLogsToBottom();
+    else updateJumpButton();
   }
 
   function renderAllLogLines() {
@@ -762,42 +612,38 @@
     }
 
     const frag = document.createDocumentFragment();
-    for (const line of filtered) {
-      frag.appendChild(buildLogLineEl(line));
-    }
+    for (const line of filtered) frag.appendChild(buildLogLineEl(line));
     term.appendChild(frag);
-    if ($("chkAutoScroll").checked) {
-      scrollLogsToBottom();
-    }
+    if ($("chkAutoScroll").checked) scrollLogsToBottom();
   }
 
-  // Polling lifecycle
   function startPolling() {
-    stopPolling();
+    if (state.pollTimer) clearInterval(state.pollTimer);
     state.pollTimer = setInterval(() => {
       if (!document.hidden) fetchOverview();
     }, POLL_MS);
   }
 
-  function stopPolling() {
-    if (state.pollTimer) {
-      clearInterval(state.pollTimer);
-      state.pollTimer = null;
-    }
-  }
-
   function init() {
-    initTheme();
+    applyTheme(localStorage.getItem("pidash-theme") === "light" ? "light" : "dark");
+    applyLayout(localStorage.getItem("pidash-layout") === "list");
 
     $("btnRefresh").addEventListener("click", () => fetchOverview(true));
     $("btnTheme").addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-theme");
       applyTheme(cur === "dark" ? "light" : "dark");
     });
-    $("btnSystemLogs").addEventListener("click", () => openLogs("system", "System Journal", "journalctl host logs"));
+    $("btnLayout").addEventListener("click", () => {
+      applyLayout(!document.body.classList.contains("layout-list"));
+    });
+
+    const openSysLogs = () => openLogs("system", "System Journal", "journalctl host logs");
+    $("btnSystemLogs").addEventListener("click", openSysLogs);
+    $("btnFooterLogs").addEventListener("click", openSysLogs);
+
     $("serviceSearch").addEventListener("input", (e) => {
       state.search = e.target.value;
-      renderServices();
+      renderServiceGroups();
     });
 
     $("btnCloseLogs").addEventListener("click", closeLogs);
@@ -827,9 +673,7 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && state.log.open) {
-        closeLogs();
-      }
+      if (e.key === "Escape" && state.log.open) closeLogs();
     });
 
     document.addEventListener("visibilitychange", () => {
