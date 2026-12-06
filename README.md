@@ -19,7 +19,7 @@ Want to see how it looks before installing it on your Pi?
 1. Install [Go](https://go.dev/dl/) (version 1.22 or newer) if you don't have it.
 2. Open Terminal and run:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/pidash.git
+   git clone https://github.com/HypertextAssassinRajith/pidash.git
    cd pidash
    make dev
    ```
