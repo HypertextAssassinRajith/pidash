@@ -3,13 +3,15 @@
 
   const POLL_MS = 3000;
   const MAX_DOM_LOG_LINES = 2000;
+  const MAX_SPARK_POINTS = 24;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 18; // r=18 -> ~113.097
 
   const ICONS = {
     play: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`,
-    stop: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>`,
+    stop: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"></rect></svg>`,
     restart: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`,
     logs: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`,
-    external: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`,
+    external: `<svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><polyline points="7 7 17 7 17 17"></polyline></svg>`,
     spinner: `<svg class="ic ic-sm spinning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`,
     sun: `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`,
     moon: `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`,
@@ -18,7 +20,7 @@
   // Built-in brand & category SVG icons (100% offline, zero external requests)
   const SERVICE_ICONS = {
     qbittorrent: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3.5"></circle><path d="M11.5 8.5v9.5"></path><path d="M14.5 6v12"></path><path d="M14.5 12c0-2 1.4-3.5 3.3-3.5s3.2 1.5 3.2 3.5-1.3 3.5-3.2 3.5-3.3-1.5-3.3-3.5z"></path></svg>`,
-    jellyfin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5C9.2 2.5 3.3 14.5 4.7 17.5c1.4 3 13.2 3 14.6 0 1.4-3-4.5-15-7.3-15z"></path><path d="M12 8.2c-1.4 0-4.2 5.6-3.5 7 .7 1.4 6.3 1.4 7 0 .7-1.4-2.1-7-3.5-7z" fill="currentColor" stroke="none" opacity="0.9"></path></svg>`,
+    jellyfin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5C9.2 2.5 3.3 14.5 4.7 17.5c1.4 3 13.2 3 14.6 0 1.4-3-4.5-15-7.3-15z"></path><path d="M12 8.2c-1.4 0-4.2 5.6-3.5 7 .7 1.4 6.3 1.4 7 0 .7-1.4-2.1-7-3.5-7z" fill="currentColor" stroke="none" opacity="0.92"></path></svg>`,
     copyparty: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path><path d="M12 16v-5"></path><path d="M9.5 13.5 12 11l2.5 2.5"></path></svg>`,
     samba: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.8"></rect><line x1="7" y1="7" x2="7.01" y2="7"></line><path d="M12 10v4"></path><path d="M6 17h12"></path><circle cx="6" cy="18.5" r="2"></circle><circle cx="12" cy="18.5" r="2"></circle><circle cx="18" cy="18.5" r="2"></circle></svg>`,
     v2raya: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 12 19.5 19.5 6.5"></path><path d="M8.5 6.5 12 12.5 15.5 6.5"></path><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"></circle></svg>`,
@@ -32,6 +34,30 @@
     network: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>`,
     server: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.8"></rect><rect x="3" y="14" width="18" height="6" rx="1.8"></rect><line x1="7" y1="7" x2="7.01" y2="7"></line><line x1="7" y1="17" x2="7.01" y2="17"></line></svg>`,
   };
+
+  const state = {
+    services: [],
+    system: null,
+    selectedCategory: "All",
+    search: "",
+    busy: new Set(),
+    pollTimer: null,
+    history: {
+      ram: [],
+      cpu: [],
+    },
+    log: {
+      open: false,
+      target: null,
+      title: "",
+      subtitle: "",
+      lines: [],
+      es: null,
+      filter: "",
+    },
+  };
+
+  const $ = (id) => document.getElementById(id);
 
   function resolveServiceIcon(svc) {
     const raw = (svc.icon || "").trim();
@@ -77,33 +103,13 @@
     return el;
   }
 
-  const state = {
-    services: [],
-    system: null,
-    selectedCategory: "All",
-    search: "",
-    busy: new Set(),
-    pollTimer: null,
-    log: {
-      open: false,
-      target: null,
-      title: "",
-      subtitle: "",
-      lines: [],
-      es: null,
-      filter: "",
-    },
-  };
-
-  const $ = (id) => document.getElementById(id);
-
   // Theme management
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("pidash-theme", theme);
     $("themeIcon").innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "dark" ? "#090d16" : "#f1f5f9");
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#070a12" : "#f4f7fb");
   }
 
   function initTheme() {
@@ -153,13 +159,63 @@
     return "";
   }
 
-  function setBar(el, pct, warnAt, critAt) {
+  function sevClass(pct, warnAt, critAt) {
+    if (pct >= critAt) return "crit";
+    if (pct >= warnAt) return "warn";
+    return "ok";
+  }
+
+  function setRing(el, pct, warnAt, critAt) {
+    if (!el) return;
+    const clamped = Math.max(0, Math.min(100, pct || 0));
+    const offset = RING_CIRCUMFERENCE * (1 - clamped / 100);
+    el.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    el.style.strokeDashoffset = String(offset);
+    el.classList.remove("ok", "warn", "crit");
+    el.classList.add(sevClass(clamped, warnAt, critAt));
+  }
+
+  function setMiniBar(el, pct, warnAt, critAt) {
+    if (!el) return;
     const clamped = Math.max(0, Math.min(100, pct || 0));
     el.style.width = `${clamped}%`;
     el.classList.remove("ok", "warn", "crit");
-    if (clamped >= critAt) el.classList.add("crit");
-    else if (clamped >= warnAt) el.classList.add("warn");
-    else el.classList.add("ok");
+    el.classList.add(sevClass(clamped, warnAt, critAt));
+  }
+
+  function pushHistory(arr, val) {
+    arr.push(Math.max(0, Math.min(100, val || 0)));
+    if (arr.length > MAX_SPARK_POINTS) arr.shift();
+  }
+
+  function renderSparkline(svgEl, points, color) {
+    if (!svgEl || points.length === 0) return;
+    const w = 120;
+    const h = 22;
+    const pad = 2;
+    const pts = points.length === 1 ? [points[0], points[0]] : points;
+    const coords = pts.map((v, idx) => {
+      const x = (idx / (pts.length - 1)) * w;
+      const y = h - pad - (v / 100) * (h - pad * 2);
+      return [x, y];
+    });
+
+    const linePath = coords
+      .map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`)
+      .join(" ");
+    const areaPath = `${linePath} L${w},${h} L0,${h} Z`;
+    const gradId = `${svgEl.id}-grad`;
+
+    svgEl.innerHTML = `
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.32"></stop>
+          <stop offset="100%" stop-color="${color}" stop-opacity="0.0"></stop>
+        </linearGradient>
+      </defs>
+      <path d="${areaPath}" fill="url(#${gradId})"></path>
+      <path d="${linePath}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+    `;
   }
 
   function toast(msg, kind = "ok") {
@@ -196,7 +252,7 @@
       $("connDot").title = `Disconnected: ${err.message}`;
       $("hostSubline").textContent = `Offline · ${err.message}`;
     } finally {
-      if (manual) setTimeout(() => $("refreshIcon").classList.remove("spinning"), 250);
+      if (manual) setTimeout(() => $("refreshIcon").classList.remove("spinning"), 260);
     }
   }
 
@@ -207,18 +263,23 @@
     // Memory
     const mem = sys.memory || {};
     if (mem.total_bytes > 0) {
-      $("ramPct").textContent = `${mem.used_percent.toFixed(0)}%`;
-      setBar($("ramBar"), mem.used_percent, 75, 88);
+      const pct = mem.used_percent || 0;
+      $("ramPct").textContent = `${pct.toFixed(0)}%`;
+      setRing($("ramRing"), pct, 75, 88);
+      pushHistory(state.history.ram, pct);
+      const ramColor = pct >= 88 ? "#f43f5e" : pct >= 75 ? "#f59e0b" : "#10b981";
+      renderSparkline($("ramSpark"), state.history.ram, ramColor);
+
       let meta = `${fmtBytes(mem.used_bytes)} / ${fmtBytes(mem.total_bytes)}`;
       if (mem.swap_total_bytes > 0) {
         meta += ` · Swap ${fmtBytes(mem.swap_used_bytes)}`;
       }
       $("ramMeta").textContent = meta;
 
-      const highRam = mem.used_percent >= 85;
+      const highRam = pct >= 85;
       $("ramAlert").classList.toggle("hidden", !highRam);
       if (highRam) {
-        $("ramAlertText").textContent = `High memory (${mem.used_percent.toFixed(0)}% — ${fmtBytes(mem.available_bytes)} free). Stop unused services to prevent OOM kills.`;
+        $("ramAlertText").textContent = `High memory (${pct.toFixed(0)}% — ${fmtBytes(mem.available_bytes)} free). Stop unused services to prevent OOM kills.`;
       }
     } else {
       $("ramPct").textContent = "N/A";
@@ -229,17 +290,23 @@
     // CPU
     const cpu = sys.cpu_percent || 0;
     $("cpuPct").textContent = `${cpu.toFixed(1)}%`;
-    setBar($("cpuBar"), cpu, 70, 90);
+    setRing($("cpuRing"), cpu, 70, 90);
+    pushHistory(state.history.cpu, cpu);
+    const cpuColor = cpu >= 90 ? "#f43f5e" : cpu >= 70 ? "#f59e0b" : "#38bdf8";
+    renderSparkline($("cpuSpark"), state.history.cpu, cpuColor);
     const load = sys.load_avg || [0, 0, 0];
     $("loadMeta").textContent = `Load ${load[0].toFixed(2)} · ${load[1].toFixed(2)} · ${load[2].toFixed(2)}`;
 
     // Temp
     if (typeof sys.temp_celsius === "number") {
+      const tPct = (sys.temp_celsius / 85) * 100;
       $("tempVal").textContent = `${sys.temp_celsius.toFixed(1)}°C`;
-      setBar($("tempBar"), (sys.temp_celsius / 85) * 100, 75, 88);
+      setRing($("tempRing"), tPct, 75, 88);
+      setMiniBar($("tempBar"), tPct, 75, 88);
     } else {
       $("tempVal").textContent = "N/A";
-      setBar($("tempBar"), 0, 75, 88);
+      setRing($("tempRing"), 0, 75, 88);
+      setMiniBar($("tempBar"), 0, 75, 88);
     }
     $("uptimeMeta").textContent = `Up ${fmtUptime(sys.uptime_seconds)}`;
 
@@ -248,7 +315,8 @@
     if (disks.length > 0) {
       const primary = disks[0];
       $("diskPct").textContent = `${primary.used_percent.toFixed(0)}%`;
-      setBar($("diskBar"), primary.used_percent, 80, 92);
+      setRing($("diskRing"), primary.used_percent, 80, 92);
+      setMiniBar($("diskBar"), primary.used_percent, 80, 92);
       const summary = disks
         .map((d) => `${d.path} ${fmtBytes(d.used_bytes)}/${fmtBytes(d.total_bytes)}`)
         .join(" · ");
@@ -290,7 +358,15 @@
 
   function renderServices() {
     const runningCount = state.services.filter((s) => s.state === "running").length;
-    $("serviceSummary").textContent = `${runningCount} / ${state.services.length} running`;
+    $("serviceSummaryText").textContent = `${runningCount} / ${state.services.length} running`;
+
+    const totalAppMem = state.services.reduce((acc, s) => acc + (s.memory_bytes || 0), 0);
+    if (totalAppMem > 0) {
+      $("appsRamPill").textContent = `Apps RAM: ${fmtBytes(totalAppMem)}`;
+      $("appsRamPill").classList.remove("hidden");
+    } else {
+      $("appsRamPill").classList.add("hidden");
+    }
 
     const q = state.search.trim().toLowerCase();
     const list = state.services.filter((s) => {
@@ -315,8 +391,9 @@
       return;
     }
 
+    const hostTotalMem = state.system?.memory?.total_bytes || 0;
     for (const svc of list) {
-      grid.appendChild(buildServiceCard(svc));
+      grid.appendChild(buildServiceCard(svc, hostTotalMem));
     }
   }
 
@@ -331,7 +408,7 @@
     return btn;
   }
 
-  function buildServiceCard(svc) {
+  function buildServiceCard(svc, hostTotalMem) {
     const card = document.createElement("article");
     const st = svc.state || "unknown";
     card.className = `service-card state-${st}`;
@@ -339,7 +416,7 @@
     const isBusy = state.busy.has(svc.id);
     const isRunning = st === "running" || st === "starting";
 
-    // Header
+    // Top row
     const top = document.createElement("div");
     top.className = "card-top";
 
@@ -380,9 +457,12 @@
     top.appendChild(statusBadge);
     card.appendChild(top);
 
-    // Meta bar
-    const meta = document.createElement("div");
-    meta.className = "card-meta";
+    // Telemetry chips + subtle RAM share micro-bar
+    const telemetry = document.createElement("div");
+    telemetry.className = "card-telemetry";
+
+    const chips = document.createElement("div");
+    chips.className = "stat-chips";
     const items = [];
     if (svc.memory_bytes > 0) items.push(["RAM", fmtBytes(svc.memory_bytes)]);
     if (svc.uptime_seconds > 0) items.push(["Up", fmtUptime(svc.uptime_seconds)]);
@@ -392,15 +472,29 @@
       items.push(["Target", svc.unit || svc.command || svc.id]);
     }
     for (const [k, v] of items) {
-      const span = document.createElement("span");
-      span.className = "meta-item";
-      span.appendChild(document.createTextNode(`${k}: `));
+      const chip = document.createElement("span");
+      chip.className = "stat-chip";
+      chip.appendChild(document.createTextNode(`${k} `));
       const strong = document.createElement("strong");
       strong.textContent = v;
-      span.appendChild(strong);
-      meta.appendChild(span);
+      chip.appendChild(strong);
+      chips.appendChild(chip);
     }
-    card.appendChild(meta);
+    telemetry.appendChild(chips);
+
+    if (svc.memory_bytes > 0 && hostTotalMem > 0) {
+      const pct = Math.max(2, Math.min(100, (svc.memory_bytes / hostTotalMem) * 100));
+      const track = document.createElement("div");
+      track.className = "ram-share-track";
+      track.title = `${pct.toFixed(1)}% of total Pi RAM`;
+      const fill = document.createElement("div");
+      fill.className = "ram-share-fill";
+      fill.style.width = `${pct.toFixed(1)}%`;
+      track.appendChild(fill);
+      telemetry.appendChild(track);
+    }
+
+    card.appendChild(telemetry);
 
     if (svc.error) {
       const errBox = document.createElement("div");
@@ -409,7 +503,7 @@
       card.appendChild(errBox);
     }
 
-    // Actions
+    // Actions bar
     const actions = document.createElement("div");
     actions.className = "card-actions";
 
@@ -593,6 +687,23 @@
     };
   }
 
+  function buildLogLineEl(line) {
+    const div = document.createElement("div");
+    div.className = `log-line ${levelClass(line)}`;
+    // Subtly dim leading ISO or bracketed timestamps so message stands out.
+    const match = line.match(/^(\[?\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[^\s\]]*\]?|\[\d{2}:\d{2}:\d{2}\])(\s+)(.*)$/);
+    if (match) {
+      const ts = document.createElement("span");
+      ts.className = "log-ts";
+      ts.textContent = match[1] + match[2];
+      div.appendChild(ts);
+      div.appendChild(document.createTextNode(match[3]));
+    } else {
+      div.textContent = line;
+    }
+    return div;
+  }
+
   function scrollLogsToBottom() {
     const term = $("logTerminal");
     term.scrollTop = term.scrollHeight;
@@ -621,10 +732,7 @@
       term.innerHTML = "";
     }
 
-    const div = document.createElement("div");
-    div.className = `log-line ${levelClass(line)}`;
-    div.textContent = line;
-    term.appendChild(div);
+    term.appendChild(buildLogLineEl(line));
 
     while (term.childElementCount > MAX_DOM_LOG_LINES) {
       term.removeChild(term.firstElementChild);
@@ -655,10 +763,7 @@
 
     const frag = document.createDocumentFragment();
     for (const line of filtered) {
-      const div = document.createElement("div");
-      div.className = `log-line ${levelClass(line)}`;
-      div.textContent = line;
-      frag.appendChild(div);
+      frag.appendChild(buildLogLineEl(line));
     }
     term.appendChild(frag);
     if ($("chkAutoScroll").checked) {

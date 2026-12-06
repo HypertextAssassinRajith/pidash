@@ -3,26 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d16">
+  <meta name="theme-color" content="#070a12">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PiDash">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Crect x='6' y='8' width='20' height='6' rx='2' fill='%233b82f6'/%3E%3Crect x='6' y='18' width='20' height='6' rx='2' fill='%2322c55e'/%3E%3Ccircle cx='10' cy='11' r='1.5' fill='%23fff'/%3E%3Ccircle cx='10' cy='21' r='1.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Crect x='7' y='9' width='18' height='5.5' rx='2' fill='%23fff' fill-opacity='.92'/%3E%3Crect x='7' y='17.5' width='18' height='5.5' rx='2' fill='%23fff' fill-opacity='.72'/%3E%3Ccircle cx='10.5' cy='11.75' r='1.3' fill='%234f46e5'/%3E%3Ccircle cx='10.5' cy='20.25' r='1.3' fill='%230891b2'/%3E%3C/svg%3E">
   <title>PiDash — Home Server</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-grid"></div>
+  </div>
 
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
+        <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="7" rx="2"></rect>
-            <rect x="2" y="14" width="20" height="7" rx="2"></rect>
-            <line x1="6" y1="6.5" x2="6.01" y2="6.5"></line>
-            <line x1="6" y1="17.5" x2="6.01" y2="17.5"></line>
+            <rect x="3" y="4" width="18" height="6.5" rx="2"></rect>
+            <rect x="3" y="13.5" width="18" height="6.5" rx="2"></rect>
+            <circle cx="7" cy="7.25" r="0.8" fill="currentColor"></circle>
+            <circle cx="7" cy="16.75" r="0.8" fill="currentColor"></circle>
           </svg>
           <span class="conn-dot" id="connDot" title="Connected"></span>
         </div>
@@ -36,21 +40,21 @@
       </div>
 
       <div class="topbar-actions">
-        <button class="btn btn-ghost btn-icon-label" id="btnSystemLogs" type="button" title="View host system journal logs">
+        <button class="btn btn-glass btn-icon-label" id="btnSystemLogs" type="button" title="View host system journal logs">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="4 17 10 11 4 5"></polyline>
             <line x1="12" y1="19" x2="20" y2="19"></line>
           </svg>
           <span class="hide-xs">System Logs</span>
         </button>
-        <button class="btn btn-ghost btn-icon-only" id="btnRefresh" type="button" title="Refresh now" aria-label="Refresh">
+        <button class="btn btn-glass btn-icon-only" id="btnRefresh" type="button" title="Refresh now" aria-label="Refresh">
           <svg class="ic" id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="23 4 23 10 17 10"></polyline>
             <polyline points="1 20 1 14 7 14"></polyline>
             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
           </svg>
         </button>
-        <button class="btn btn-ghost btn-icon-only" id="btnTheme" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <button class="btn btn-glass btn-icon-only" id="btnTheme" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
           <svg class="ic" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -68,7 +72,7 @@
   </header>
 
   <main class="container">
-    <!-- High-RAM warning banner (for 1GB Pi safety) -->
+    <!-- High-RAM warning banner (1GB Pi OOM guard) -->
     <div class="alert-banner hidden" id="ramAlert" role="status">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
@@ -78,71 +82,115 @@
       <span id="ramAlertText">Memory usage is high on your Pi. Consider stopping unused services to avoid OOM kills.</span>
     </div>
 
-    <!-- System Vitals (2x2 compact grid on mobile, 4x1 on desktop) -->
+    <!-- Bento System Vitals -->
     <section class="vitals-grid" aria-label="System Vitals">
       <article class="vital-card">
-        <div class="vital-head">
-          <span class="vital-label">
-            <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg>
-            Memory
-          </span>
-          <span class="vital-value" id="ramPct">--%</span>
+        <div class="vital-body">
+          <div class="vital-info">
+            <span class="vital-label">
+              <svg class="ic ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path></svg>
+              Memory
+            </span>
+            <div class="vital-value" id="ramPct">--%</div>
+            <div class="vital-meta" id="ramMeta">-- / --</div>
+          </div>
+          <div class="ring-wrap" aria-hidden="true">
+            <svg class="ring" viewBox="0 0 44 44">
+              <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+              <circle class="ring-fill ok" id="ramRing" cx="22" cy="22" r="18"></circle>
+            </svg>
+          </div>
         </div>
-        <div class="bar"><div class="bar-fill" id="ramBar"></div></div>
-        <div class="vital-meta" id="ramMeta">-- / --</div>
+        <div class="spark-wrap" aria-hidden="true">
+          <svg class="spark" id="ramSpark" viewBox="0 0 120 22" preserveAspectRatio="none"></svg>
+        </div>
       </article>
 
       <article class="vital-card">
-        <div class="vital-head">
-          <span class="vital-label">
-            <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-            CPU
-          </span>
-          <span class="vital-value" id="cpuPct">--%</span>
+        <div class="vital-body">
+          <div class="vital-info">
+            <span class="vital-label">
+              <svg class="ic ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              CPU
+            </span>
+            <div class="vital-value" id="cpuPct">--%</div>
+            <div class="vital-meta" id="loadMeta">Load --</div>
+          </div>
+          <div class="ring-wrap" aria-hidden="true">
+            <svg class="ring" viewBox="0 0 44 44">
+              <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+              <circle class="ring-fill ok" id="cpuRing" cx="22" cy="22" r="18"></circle>
+            </svg>
+          </div>
         </div>
-        <div class="bar"><div class="bar-fill" id="cpuBar"></div></div>
-        <div class="vital-meta" id="loadMeta">Load: --</div>
+        <div class="spark-wrap" aria-hidden="true">
+          <svg class="spark" id="cpuSpark" viewBox="0 0 120 22" preserveAspectRatio="none"></svg>
+        </div>
       </article>
 
       <article class="vital-card">
-        <div class="vital-head">
-          <span class="vital-label">
-            <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg>
-            Temp
-          </span>
-          <span class="vital-value" id="tempVal">--</span>
+        <div class="vital-body">
+          <div class="vital-info">
+            <span class="vital-label">
+              <svg class="ic ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path></svg>
+              Temperature
+            </span>
+            <div class="vital-value" id="tempVal">--</div>
+            <div class="vital-meta" id="uptimeMeta">Uptime --</div>
+          </div>
+          <div class="ring-wrap" aria-hidden="true">
+            <svg class="ring" viewBox="0 0 44 44">
+              <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+              <circle class="ring-fill ok" id="tempRing" cx="22" cy="22" r="18"></circle>
+            </svg>
+          </div>
         </div>
-        <div class="bar"><div class="bar-fill" id="tempBar"></div></div>
-        <div class="vital-meta" id="uptimeMeta">Uptime: --</div>
+        <div class="bar-mini"><div class="bar-mini-fill ok" id="tempBar"></div></div>
       </article>
 
       <article class="vital-card">
-        <div class="vital-head">
-          <span class="vital-label">
-            <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
-            Storage
-          </span>
-          <span class="vital-value" id="diskPct">--%</span>
+        <div class="vital-body">
+          <div class="vital-info">
+            <span class="vital-label">
+              <svg class="ic ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+              Storage
+            </span>
+            <div class="vital-value" id="diskPct">--%</div>
+            <div class="vital-meta" id="diskMeta">--</div>
+          </div>
+          <div class="ring-wrap" aria-hidden="true">
+            <svg class="ring" viewBox="0 0 44 44">
+              <circle class="ring-track" cx="22" cy="22" r="18"></circle>
+              <circle class="ring-fill ok" id="diskRing" cx="22" cy="22" r="18"></circle>
+            </svg>
+          </div>
         </div>
-        <div class="bar"><div class="bar-fill" id="diskBar"></div></div>
-        <div class="vital-meta" id="diskMeta">--</div>
+        <div class="bar-mini"><div class="bar-mini-fill ok" id="diskBar"></div></div>
       </article>
     </section>
 
-    <!-- Services Toolbar -->
-    <section class="toolbar">
-      <div class="toolbar-top">
-        <div class="filters" id="categoryFilters" role="tablist" aria-label="Service categories"></div>
-        <span class="summary-pill" id="serviceSummary">0 / 0 running</span>
+    <!-- Section Header + Filters -->
+    <section class="section-head">
+      <div class="section-title-group">
+        <h2>Services</h2>
+        <span class="summary-pill" id="serviceSummary">
+          <span class="summary-dot"></span>
+          <span id="serviceSummaryText">0 / 0 running</span>
+        </span>
       </div>
       <div class="search-wrap">
         <svg class="ic ic-sm search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="search" id="serviceSearch" class="input search-input" placeholder="Search services, units, ports..." autocomplete="off">
+        <input type="search" id="serviceSearch" class="input search-input" placeholder="Search apps, units, ports..." autocomplete="off">
       </div>
     </section>
+
+    <div class="filters-bar">
+      <div class="filters" id="categoryFilters" role="tablist" aria-label="Service categories"></div>
+      <span class="apps-ram-pill hidden" id="appsRamPill"></span>
+    </div>
 
     <!-- Services Grid -->
     <section class="services-grid" id="servicesGrid" aria-label="Services">
@@ -150,7 +198,7 @@
     </section>
   </main>
 
-  <!-- Slide-over / Mobile Full-Screen Log Viewer -->
+  <!-- Slide-over / Mobile Sheet Log Viewer -->
   <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
   <aside class="drawer hidden" id="logDrawer" role="dialog" aria-modal="true" aria-label="Service Logs">
     <div class="drawer-handle" aria-hidden="true"><span></span></div>
@@ -164,7 +212,7 @@
         </div>
         <div class="drawer-sub" id="logSubtitle"></div>
       </div>
-      <button class="btn btn-ghost btn-icon-only" id="btnCloseLogs" type="button" aria-label="Close logs">
+      <button class="btn btn-glass btn-icon-only" id="btnCloseLogs" type="button" aria-label="Close logs">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -196,10 +244,10 @@
       <div class="controls-row">
         <div class="search-wrap search-wrap-sm">
           <svg class="ic ic-sm search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="search" id="logFilter" class="input input-sm search-input" placeholder="Filter log lines..." autocomplete="off">
+          <input type="search" id="logFilter" class="input input-sm search-input" placeholder="Filter log output..." autocomplete="off">
         </div>
-        <button class="btn btn-ghost btn-sm" id="btnLogRefresh" type="button" title="Reload logs">Reload</button>
-        <button class="btn btn-ghost btn-sm" id="btnLogCopy" type="button" title="Copy logs">Copy</button>
+        <button class="btn btn-glass btn-sm" id="btnLogRefresh" type="button">Reload</button>
+        <button class="btn btn-glass btn-sm" id="btnLogCopy" type="button">Copy</button>
       </div>
     </div>
 
@@ -208,7 +256,7 @@
         <div class="log-empty">Select a service to view logs.</div>
       </div>
       <button class="jump-bottom hidden" id="btnJumpBottom" type="button">
-        ↓ Latest logs
+        ↓ Jump to latest
       </button>
     </div>
   </aside>
