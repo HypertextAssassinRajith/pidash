@@ -57,7 +57,7 @@ var validIDRe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$`)
 // Default returns a sensible default configuration matching common Pi services.
 func Default() *Config {
 	return &Config{
-		Listen:         "0.0.0.0:8090",
+		Listen:         "0.0.0.0:9090",
 		Title:          "Pi Home Server",
 		Disks:          []string{"/"},
 		UseSudo:        false,
@@ -81,7 +81,7 @@ func Default() *Config {
 				Icon:        "jellyfin",
 				Type:        "systemd",
 				Unit:        "jellyfin.service",
-				Port:        8096,
+				Port:        8090,
 			},
 			{
 				ID:          "copyparty",
@@ -148,7 +148,7 @@ func Load(path string) (*Config, error) {
 // NormalizeAndValidate fills defaults and checks for invalid settings.
 func (c *Config) NormalizeAndValidate() error {
 	if strings.TrimSpace(c.Listen) == "" {
-		c.Listen = "0.0.0.0:8090"
+		c.Listen = "0.0.0.0:9090"
 	}
 	if strings.TrimSpace(c.Title) == "" {
 		c.Title = "PiDash"

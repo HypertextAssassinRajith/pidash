@@ -1,5 +1,5 @@
 {
-  "listen": "0.0.0.0:8090",
+  "listen": "0.0.0.0:9090",
   "title": "Pi Home Server",
   "disks": [
     "/"
@@ -25,7 +25,7 @@
       "icon": "jellyfin",
       "type": "systemd",
       "unit": "jellyfin.service",
-      "port": 8096
+      "port": 8090
     },
     {
       "id": "copyparty",

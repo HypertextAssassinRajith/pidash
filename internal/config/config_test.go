@@ -11,8 +11,8 @@ func TestDefaultConfigValid(t *testing.T) {
 	if err := cfg.NormalizeAndValidate(); err != nil {
 		t.Fatalf("default config should be valid: %v", err)
 	}
-	if cfg.Listen != "0.0.0.0:8090" {
-		t.Fatalf("expected default listen 0.0.0.0:8090, got %q", cfg.Listen)
+	if cfg.Listen != "0.0.0.0:9090" {
+		t.Fatalf("expected default listen 0.0.0.0:9090, got %q", cfg.Listen)
 	}
 	if len(cfg.Services) < 6 {
 		t.Fatalf("expected at least 6 default services, got %d", len(cfg.Services))

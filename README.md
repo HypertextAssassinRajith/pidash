@@ -24,7 +24,7 @@ Want to see how it looks before installing it on your Pi?
    make dev
    ```
 3. Open your web browser and go to:
-   **`http://127.0.0.1:8090`**
+   **`http://127.0.0.1:9090`**
 
 This runs in **Demo (Mock) mode** with fake services so you can click Start, Stop, Restart, and Logs safely.  
 Press `Ctrl + C` in Terminal when you want to stop it.
@@ -85,7 +85,7 @@ sudo ~/install.sh ~/pidash-linux-arm64
 Open any browser on your phone or laptop (connected to the same Wi-Fi or VPN) and go to:
 
 ```
-http://192.168.1.50:8090
+http://192.168.1.50:9090
 ```
 
 > **Phone Tip:** In Safari (iPhone) or Chrome (Android), tap **Share / Menu → Add to Home Screen** to use PiDash like a regular mobile app!
@@ -130,7 +130,7 @@ PiDash supports **3 easy ways** to control an app:
 
 ```json
 {
-  "listen": "0.0.0.0:8090",
+  "listen": "0.0.0.0:9090",
   "title": "Pi Home Server",
   "disks": ["/"],
   "services": [
@@ -152,7 +152,7 @@ PiDash supports **3 easy ways** to control an app:
       "icon": "jellyfin",
       "type": "systemd",
       "unit": "jellyfin.service",
-      "port": 8096
+      "port": 8090
     },
     {
       "id": "copyparty",
@@ -218,12 +218,12 @@ Set `"icon"` to any of these built-in names (or paste an image URL like `"https:
 ## Accessing Your Pi Away From Home (Safely)
 
 PiDash does **not** have a login screen (so it stays super fast and light on a 1GB Pi).  
-**Do not port-forward port `8090` directly to the public internet.**
+**Do not port-forward port `9090` directly to the public internet.**
 
 Instead, install **[Tailscale](https://tailscale.com/)** (free for personal use) on your Raspberry Pi and your phone:
 
 1. Install Tailscale on your Pi and phone.
-2. Open `http://<your-pi-tailscale-ip>:8090` from anywhere in the world — all the **Open** buttons for Jellyfin, qBittorrent, CopyParty, and v2rayA will automatically work over Tailscale too!
+2. Open `http://<your-pi-tailscale-ip>:9090` from anywhere in the world — all the **Open** buttons for Jellyfin, qBittorrent, CopyParty, and v2rayA will automatically work over Tailscale too!
 
 ---
 
@@ -241,12 +241,12 @@ Instead, install **[Tailscale](https://tailscale.com/)** (free for personal use)
 
 ## Troubleshooting
 
-- **Can't open `http://<pi-ip>:8090` in the browser?**
+- **Can't open `http://<pi-ip>:9090` in the browser?**
   - Run `sudo systemctl status pidash` on the Pi to make sure it says `active (running)`.
-  - If you use `ufw` firewall, allow port 8090: `sudo ufw allow 8090/tcp`.
+  - If you use `ufw` firewall, allow port 9090: `sudo ufw allow 9090/tcp`.
 - **A service shows `unknown` or `unit not found`?**
   - The `"unit"` name in `/etc/pidash/config.json` doesn't match your Pi. Run `systemctl list-unit-files --type=service` to find the exact name, update `config.json`, and run `sudo systemctl restart pidash`.
-- **Port `8090` is already in use?**
-  - Change `"listen": "0.0.0.0:8090"` in `/etc/pidash/config.json` to another port like `"0.0.0.0:9090"` and restart PiDash.
+- **Port `9090` is already in use?**
+  - Change `"listen": "0.0.0.0:9090"` in `/etc/pidash/config.json` to another port like `"0.0.0.0:9091"` and restart PiDash.
 - **Pi feels slow or apps keep closing?**
   - Check the **Memory** card at the top of PiDash and click **System Logs** to check for `OOM` (Out of Memory) messages. Stop heavy services like Jellyfin when you aren't watching media to free up RAM on a 1GB Pi.

@@ -6,7 +6,7 @@ LDFLAGS := -s -w
 
 help:
 	@echo "Targets:"
-	@echo "  make dev            - Run locally in mock mode on http://127.0.0.1:8090"
+	@echo "  make dev            - Run locally in mock mode on http://127.0.0.1:9090"
 	@echo "  make build          - Build for current OS/arch"
 	@echo "  make build-pi       - Cross-compile static binary for Raspberry Pi 64-bit (linux/arm64)"
 	@echo "  make build-pi-arm32 - Cross-compile static binary for Raspberry Pi 32-bit (linux/arm v7)"
@@ -14,7 +14,7 @@ help:
 	@echo "  make clean          - Remove dist/ artifacts"
 
 dev:
-	go run ./cmd/pidash -mock -listen 127.0.0.1:8090
+	go run ./cmd/pidash -mock -listen 127.0.0.1:9090
 
 build:
 	mkdir -p $(DIST_DIR)

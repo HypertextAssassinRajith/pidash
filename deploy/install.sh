@@ -37,4 +37,4 @@ systemctl enable --now pidash.service
 systemctl status pidash.service --no-pager
 
 echo ""
-echo "PiDash installed! Open http://$(hostname -I | awk '{print $1}'):8090"
+echo "PiDash installed! Open http://$(hostname -I | awk '{print $1}'):9090"

@@ -25,7 +25,7 @@ var version = "0.1.0"
 func main() {
 	var (
 		configPath = flag.String("config", "config.json", "path to JSON configuration file")
-		listenAddr = flag.String("listen", "", "override listen address (e.g. 0.0.0.0:8090)")
+		listenAddr = flag.String("listen", "", "override listen address (e.g. 0.0.0.0:9090)")
 		mockMode   = flag.Bool("mock", false, "run in mock mode (for local testing without systemd)")
 		initConfig = flag.Bool("init-config", false, "write a sample config.json to -config path and exit")
 		showVer    = flag.Bool("version", false, "print version and exit")
