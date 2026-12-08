@@ -60,11 +60,12 @@ type Collector struct {
 	prevIdle   uint64
 	prevTot    uint64
 	hasPrev    bool
-	prevNetRx  uint64
-	prevNetTx  uint64
-	prevNetAt  time.Time
-	hasPrevNet bool
-	started    time.Time
+	prevNetRx   uint64
+	prevNetTx   uint64
+	prevNetAt   time.Time
+	hasPrevNet  bool
+	hotspotPrev map[string]hotspotSample
+	started     time.Time
 }
 
 // NewCollector creates a system metrics collector for the given mount paths.
