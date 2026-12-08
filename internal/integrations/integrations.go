@@ -70,6 +70,8 @@ func InferKind(svc config.ServiceConfig) string {
 		return "qbittorrent"
 	case strings.Contains(hay, "jellyfin"):
 		return "jellyfin"
+	case strings.Contains(hay, "plex"):
+		return "plex"
 	case strings.Contains(hay, "redis"):
 		return "redis"
 	case strings.Contains(hay, "pihole"):
@@ -98,7 +100,11 @@ func (c *Client) Fetch(ctx context.Context, svc config.ServiceConfig, overrideKi
 	if c.mock {
 		res = mockResult(svc, kind)
 	} else {
-		fctx, cancel := context.WithTimeout(ctx, 2500*time.Millisecond)
+		timeout := 2500 * time.Millisecond
+		if kind == "plex" {
+			timeout = 4 * time.Second
+		}
+		fctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
 		res = fetchLive(fctx, svc, kind)
 	}
@@ -147,6 +153,8 @@ func fetchLive(ctx context.Context, svc config.ServiceConfig, kind string) Resul
 		data, err = fetchQBittorrent(ctx, svc)
 	case "jellyfin":
 		data, err = fetchJellyfin(ctx, svc)
+	case "plex":
+		data, err = fetchPlex(ctx, svc)
 	case "redis":
 		data, err = fetchRedis(ctx, svc)
 	case "pihole":
@@ -583,6 +591,8 @@ func mockResult(svc config.ServiceConfig, kind string) Result {
 				"songs":    1260,
 			},
 		}
+	case "plex":
+		res.Data = mockPlexData()
 	case "redis":
 		res.Data = map[string]any{
 			"version":           "7.2.5",

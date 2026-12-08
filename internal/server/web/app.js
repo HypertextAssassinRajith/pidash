@@ -24,6 +24,9 @@
     network: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1"></circle></svg>`,
     download: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`,
     media: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"></polygon></svg>`,
+    plex: `<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4h4.2l5.8 8-5.8 8H8.5l5.8-8L8.5 4z"></path></svg>`,
+    library: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
+    recent: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="7" y1="4" x2="7" y2="20"></line><line x1="17" y1="4" x2="17" y2="20"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>`,
     database: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"></ellipse><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13"></path></svg>`,
     note: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>`,
   };
@@ -31,6 +34,7 @@
   const SERVICE_ICONS = {
     qbittorrent: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="3.5"></circle><path d="M11.5 8.5v9.5"></path><path d="M14.5 6v12"></path><path d="M14.5 12c0-2 1.4-3.5 3.3-3.5s3.2 1.5 3.2 3.5-1.3 3.5-3.2 3.5-3.3-1.5-3.3-3.5z"></path></svg>`,
     jellyfin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5C9.2 2.5 3.3 14.5 4.7 17.5c1.4 3 13.2 3 14.6 0 1.4-3-4.5-15-7.3-15z"></path><path d="M12 8.2c-1.4 0-4.2 5.6-3.5 7 .7 1.4 6.3 1.4 7 0 .7-1.4-2.1-7-3.5-7z" fill="currentColor" stroke="none" opacity="0.92"></path></svg>`,
+    plex: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4h4.2l5.8 8-5.8 8H8.5l5.8-8L8.5 4z"></path></svg>`,
     copyparty: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path><path d="M12 16v-5"></path><path d="M9.5 13.5 12 11l2.5 2.5"></path></svg>`,
     samba: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.8"></rect><line x1="7" y1="7" x2="7.01" y2="7"></line><path d="M12 10v4"></path><path d="M6 17h12"></path><circle cx="6" cy="18.5" r="2"></circle><circle cx="12" cy="18.5" r="2"></circle><circle cx="18" cy="18.5" r="2"></circle></svg>`,
     v2raya: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 12 19.5 19.5 6.5"></path><path d="M8.5 6.5 12 12.5 15.5 6.5"></path><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"></circle></svg>`,
@@ -63,6 +67,7 @@
     { key: "server", label: "Server" },
     { key: "qbittorrent", label: "qBittorrent" },
     { key: "jellyfin", label: "Jellyfin" },
+    { key: "plex", label: "Plex" },
     { key: "copyparty", label: "CopyParty" },
     { key: "samba", label: "Samba" },
     { key: "v2raya", label: "v2rayA" },
@@ -98,6 +103,9 @@
     { type: "network_io", title: "Network Throughput", desc: "Live host RX/TX bandwidth speeds & sparkline", defaultCols: 6, defaultRows: 2, icon: "network" },
     { type: "qbittorrent", title: "qBittorrent Downloads", desc: "Live torrent queue, progress bars & DL/UL speed", defaultCols: 6, defaultRows: 3, icon: "download", integrationKind: "qbittorrent" },
     { type: "jellyfin", title: "Jellyfin Streams", desc: "Now playing sessions, transcode status & library counts", defaultCols: 6, defaultRows: 3, icon: "media", integrationKind: "jellyfin" },
+    { type: "plex", title: "Plex Streams & Activity", desc: "Now playing posters, LAN/WAN bandwidth & HW transcode status", defaultCols: 6, defaultRows: 3, icon: "plex", integrationKind: "plex" },
+    { type: "plex_libraries", title: "Plex Libraries & Scan", desc: "Movies, TV shows & music counts with one-click library scans", defaultCols: 6, defaultRows: 3, icon: "library", integrationKind: "plex" },
+    { type: "plex_recent", title: "Plex Recently Added", desc: "Poster grid of newly added movies, episodes & albums", defaultCols: 12, defaultRows: 2, icon: "recent", integrationKind: "plex" },
     { type: "redis", title: "Redis Cache Stats", desc: "Memory used, total keys, clients & cache hit rate", defaultCols: 6, defaultRows: 2, icon: "database", integrationKind: "redis" },
     { type: "pihole", title: "Pi-hole DNS Stats", desc: "Queries today, ads blocked & blocklist size", defaultCols: 6, defaultRows: 2, icon: "shield", integrationKind: "pihole" },
     { type: "clock", title: "Clock & Uptime", desc: "Clean Homarr-style local clock, date & host uptime", defaultCols: 3, defaultRows: 2, icon: "clock" },
@@ -116,6 +124,9 @@
 
       // Media tab (2)
       { id: "w-launch-media", type: "launchpad", title: "Apps & Media", tab: "media", cols: 12, rows: 1 },
+      { id: "w-plex", type: "plex", title: "Plex Streams & Activity", tab: "media", cols: 6, rows: 3, service_id: "auto" },
+      { id: "w-plex-libs", type: "plex_libraries", title: "Plex Libraries & Scan", tab: "media", cols: 6, rows: 3, service_id: "auto" },
+      { id: "w-plex-recent", type: "plex_recent", title: "Plex Recently Added", tab: "media", cols: 12, rows: 2, service_id: "auto" },
       { id: "w-jellyfin", type: "jellyfin", title: "Jellyfin Streams", tab: "media", cols: 6, rows: 3, service_id: "auto" },
       { id: "w-qbit", type: "qbittorrent", title: "qBittorrent Downloads", tab: "media", cols: 6, rows: 3, service_id: "auto" },
       { id: "w-switches-media", type: "service_switches", title: "Media & Download Switches", tab: "media", cols: 12, rows: 2 },
@@ -139,6 +150,7 @@
     hasCustomLayout: false,
     switchCategoryByWidget: new Map(),
     busy: new Set(),
+    plexScanning: new Set(),
     heartbeatHistory: new Map(), // serviceId -> Array<'up'|'stopped'|'down'>
     netHistory: [], // Array<rxBytesPerSec>
     integrations: new Map(), // widgetId -> { loading, res }
@@ -205,7 +217,8 @@
 
     const hay = `${svc.id || ""} ${svc.name || ""} ${svc.unit || ""} ${svc.category || ""}`.toLowerCase();
     if (hay.includes("qbit") || hay.includes("torrent") || hay.includes("transmission")) return { svg: SERVICE_ICONS.qbittorrent, key: "qbittorrent" };
-    if (hay.includes("jellyfin") || hay.includes("plex") || hay.includes("emby")) return { svg: SERVICE_ICONS.jellyfin, key: "jellyfin" };
+    if (hay.includes("plex")) return { svg: SERVICE_ICONS.plex, key: "plex" };
+    if (hay.includes("jellyfin") || hay.includes("emby")) return { svg: SERVICE_ICONS.jellyfin, key: "jellyfin" };
     if (hay.includes("copyparty")) return { svg: SERVICE_ICONS.copyparty, key: "copyparty" };
     if (hay.includes("smb") || hay.includes("samba")) return { svg: SERVICE_ICONS.samba, key: "samba" };
     if (hay.includes("v2ray") || hay.includes("xray") || hay.includes("clash") || hay.includes("sing-box")) return { svg: SERVICE_ICONS.v2raya, key: "v2raya" };
@@ -354,8 +367,13 @@
     }
   }
 
+  function integrationKindForWidget(type) {
+    const entry = WIDGET_CATALOG.find((c) => c.type === type);
+    return (entry && entry.integrationKind) || "";
+  }
+
   function isIntegrationWidget(type) {
-    return type === "qbittorrent" || type === "jellyfin" || type === "redis" || type === "pihole";
+    return Boolean(integrationKindForWidget(type));
   }
 
   async function pollVisibleIntegrations(force = false) {
@@ -363,15 +381,24 @@
     const visible = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard && isIntegrationWidget(w.type));
     if (visible.length === 0) return;
 
+    // Deduplicate identical integration requests (e.g. multiple Plex widgets sharing one backend fetch).
+    const inflight = new Map();
     await Promise.all(visible.map(async (w) => {
       const targetId = w.service_id || "auto";
-      try {
-        const res = await fetch(`/api/integrations/${encodeURIComponent(targetId)}?kind=${encodeURIComponent(w.type)}`, { cache: "no-store" });
-        const data = await res.json();
-        state.integrations.set(w.id, { loading: false, res: data });
-      } catch (err) {
-        state.integrations.set(w.id, { loading: false, res: { ok: false, error: err.message } });
+      const kind = integrationKindForWidget(w.type) || w.type;
+      const reqKey = `${targetId}::${kind}`;
+      if (!inflight.has(reqKey)) {
+        inflight.set(reqKey, (async () => {
+          try {
+            const res = await fetch(`/api/integrations/${encodeURIComponent(targetId)}?kind=${encodeURIComponent(kind)}`, { cache: "no-store" });
+            return await res.json();
+          } catch (err) {
+            return { ok: false, error: err.message };
+          }
+        })());
       }
+      const data = await inflight.get(reqKey);
+      state.integrations.set(w.id, { loading: false, res: data });
     }));
 
     if (!state.dragWidgetId) renderBoard();
@@ -724,6 +751,15 @@
         break;
       case "jellyfin":
         renderJellyfinWidget(w, body, metaSlot);
+        break;
+      case "plex":
+        renderPlexStreamsWidget(w, body, metaSlot);
+        break;
+      case "plex_libraries":
+        renderPlexLibrariesWidget(w, body, metaSlot);
+        break;
+      case "plex_recent":
+        renderPlexRecentWidget(w, body, metaSlot);
         break;
       case "redis":
         renderRedisWidget(w, body, metaSlot);
@@ -1173,9 +1209,11 @@
     if (w.service_id && w.service_id !== "auto") {
       return state.services.find((s) => s.id === w.service_id) || null;
     }
+    const kind = integrationKindForWidget(w.type) || w.type;
     return state.services.find((s) => {
+      if (s.integration && s.integration.kind && s.integration.kind.toLowerCase() === kind) return true;
       const hay = `${s.id} ${s.name} ${s.icon || ""} ${s.unit || ""}`.toLowerCase();
-      return hay.includes(w.type);
+      return hay.includes(kind);
     }) || null;
   }
 
@@ -1294,6 +1332,444 @@
       <span>${res.mock ? "Demo Integration" : `${res.latency_ms || 0}ms`}</span>
     `;
     body.appendChild(foot);
+  }
+
+  const PLEX_LIB_ICONS = {
+    movie: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="7" y1="4" x2="7" y2="20"></line><line x1="17" y1="4" x2="17" y2="20"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>`,
+    show: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>`,
+    artist: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>`,
+    photo: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`,
+    default: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path></svg>`,
+  };
+
+  function fmtBandwidthKbps(kbps) {
+    if (!kbps || kbps <= 0) return "0 Mbps";
+    if (kbps < 1000) return `${kbps} kbps`;
+    return `${(kbps / 1000).toFixed(1)} Mbps`;
+  }
+
+  function fmtDurationMs(ms) {
+    if (!ms || ms <= 0) return "0:00";
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  }
+
+  function fmtTimeAgo(unixSec) {
+    if (!unixSec || unixSec <= 0) return "";
+    const diff = Math.max(0, Math.floor(Date.now() / 1000) - unixSec);
+    if (diff < 60) return "just now";
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    const days = Math.floor(diff / 86400);
+    if (days === 1) return "yesterday";
+    if (days < 30) return `${days}d ago`;
+    return `${Math.floor(days / 30)}mo ago`;
+  }
+
+  function plexTargetId(w) {
+    return (w && w.service_id) ? w.service_id : "auto";
+  }
+
+  function plexThumbUrl(w, thumbPath, width, height) {
+    return `/api/integrations/${encodeURIComponent(plexTargetId(w))}/plex/thumb?path=${encodeURIComponent(thumbPath)}&w=${width}&h=${height}`;
+  }
+
+  function plexWebBase(d) {
+    if (!d) return "";
+    if (d.web_url) return d.web_url;
+    if (d.web_port) {
+      const scheme = d.web_scheme || "http";
+      return `${scheme}://${window.location.hostname}:${d.web_port}/web`;
+    }
+    return "";
+  }
+
+  function plexItemUrl(d, ratingKey) {
+    const base = plexWebBase(d);
+    if (!base) return "";
+    const mid = d.server && d.server.machine_id;
+    if (!mid || !ratingKey) return base;
+    return `${base}/#!/server/${encodeURIComponent(mid)}/details?key=${encodeURIComponent(`/library/metadata/${ratingKey}`)}`;
+  }
+
+  async function scanPlexSection(w, sectionKey, label) {
+    const targetId = plexTargetId(w);
+    const busyKey = `${targetId}:${sectionKey}`;
+    if (state.plexScanning.has(busyKey)) return;
+    state.plexScanning.add(busyKey);
+    renderBoard();
+
+    try {
+      const res = await fetch(`/api/integrations/${encodeURIComponent(targetId)}/plex/scan?section=${encodeURIComponent(sectionKey)}`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+      toast(`Plex: scanning ${label}`, "ok");
+      if (data.integration) {
+        for (const wid of state.widgets) {
+          if (integrationKindForWidget(wid.type) === "plex" && plexTargetId(wid) === targetId) {
+            state.integrations.set(wid.id, { loading: false, res: data.integration });
+          }
+        }
+      } else {
+        await pollVisibleIntegrations(true);
+      }
+    } catch (err) {
+      toast(`Plex scan failed: ${err.message}`, "err");
+    } finally {
+      state.plexScanning.delete(busyKey);
+      renderBoard();
+    }
+  }
+
+  function renderPlexStreamsWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to Plex...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    const streams = d.streams || [];
+    const sum = d.summary || {};
+    const counts = d.counts || {};
+    const bwText = sum.total_bandwidth_kbps > 0 ? ` · ${fmtBandwidthKbps(sum.total_bandwidth_kbps)}` : "";
+    metaSlot.innerHTML = `<span class="widget-meta-pill ${streams.length > 0 ? "ok" : ""}">${streams.length} streaming${escapeHtml(bwText)}</span>`;
+
+    if (streams.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "integ-empty";
+      empty.textContent = "No active Plex streams right now.";
+      body.appendChild(empty);
+    } else {
+      const list = document.createElement("div");
+      list.className = "plex-stream-list";
+
+      for (const s of streams) {
+        const row = document.createElement("div");
+        row.className = "plex-stream-row";
+
+        const poster = document.createElement("div");
+        poster.className = "plex-poster";
+        if (s.thumb_path) {
+          const img = document.createElement("img");
+          img.src = plexThumbUrl(w, s.thumb_path, 120, 180);
+          img.alt = "";
+          img.loading = "lazy";
+          poster.appendChild(img);
+        } else {
+          poster.innerHTML = ICONS.plex;
+        }
+        row.appendChild(poster);
+
+        const main = document.createElement("div");
+        main.className = "plex-stream-main";
+
+        const head = document.createElement("div");
+        head.className = "plex-stream-head";
+
+        const link = plexItemUrl(d, s.rating_key);
+        const titleEl = document.createElement(link ? "a" : "span");
+        titleEl.className = "plex-stream-title";
+        if (link) {
+          titleEl.href = link;
+          titleEl.target = "_blank";
+          titleEl.rel = "noopener noreferrer";
+        }
+        titleEl.textContent = s.subtitle ? `${s.title} · ${s.subtitle}` : (s.title || "Untitled");
+        titleEl.title = titleEl.textContent;
+        head.appendChild(titleEl);
+
+        const tags = document.createElement("div");
+        tags.className = "plex-stream-tags";
+        if (s.paused) {
+          const pTag = document.createElement("span");
+          pTag.className = "state-tag paused";
+          pTag.textContent = "PAUSED";
+          tags.appendChild(pTag);
+        }
+        const decTag = document.createElement("span");
+        if (s.stream_decision === "transcode") {
+          decTag.className = "state-tag transcode";
+          decTag.textContent = s.hw_transcode ? "TRANSCODE HW" : "TRANSCODE";
+        } else if (s.stream_decision === "direct_stream") {
+          decTag.className = "state-tag direct";
+          decTag.textContent = "DIRECT STREAM";
+        } else {
+          decTag.className = "state-tag direct";
+          decTag.textContent = "DIRECT PLAY";
+        }
+        tags.appendChild(decTag);
+        head.appendChild(tags);
+        main.appendChild(head);
+
+        const metaParts = [s.user, s.device];
+        if (s.location) metaParts.push(String(s.location).toUpperCase());
+        if (s.resolution) metaParts.push(s.resolution);
+        if (s.bandwidth_kbps > 0) metaParts.push(fmtBandwidthKbps(s.bandwidth_kbps));
+        const meta = document.createElement("div");
+        meta.className = "plex-stream-meta";
+        meta.textContent = metaParts.filter(Boolean).join(" · ");
+        main.appendChild(meta);
+
+        const prog = document.createElement("div");
+        prog.className = "mini-prog";
+        const pct = Math.max(0, Math.min(100, Number(s.progress || 0)));
+        const track = document.createElement("div");
+        track.className = "mini-prog-track";
+        const fill = document.createElement("div");
+        fill.className = `mini-prog-fill ${s.paused ? "warn" : "plex"}`;
+        fill.style.width = `${pct}%`;
+        track.appendChild(fill);
+        prog.appendChild(track);
+
+        const timeLbl = document.createElement("span");
+        timeLbl.className = "stream-device";
+        timeLbl.textContent = s.duration_ms > 0
+          ? `${fmtDurationMs(s.view_offset_ms)} / ${fmtDurationMs(s.duration_ms)}`
+          : `${pct}%`;
+        prog.appendChild(timeLbl);
+        main.appendChild(prog);
+
+        row.appendChild(main);
+        list.appendChild(row);
+      }
+      body.appendChild(list);
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "integ-footer";
+    const srv = d.server || {};
+    const leftHtml = `
+      <div class="lib-counts">
+        <span>LAN <strong>${escapeHtml(fmtBandwidthKbps(sum.lan_bandwidth_kbps))}</strong></span>
+        <span>WAN <strong>${escapeHtml(fmtBandwidthKbps(sum.wan_bandwidth_kbps))}</strong></span>
+        <span>Movies <strong>${counts.movies || 0}</strong></span>
+        <span>Shows <strong>${counts.shows || 0}</strong></span>
+      </div>
+    `;
+    const rightTxt = res.mock ? `Demo · v${srv.version || "?"}` : `v${srv.version || "?"} · ${res.latency_ms || 0}ms`;
+    foot.innerHTML = `${leftHtml}<span>${escapeHtml(rightTxt)}</span>`;
+    body.appendChild(foot);
+  }
+
+  function renderPlexLibrariesWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to Plex...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    const libs = d.libraries || [];
+    const srv = d.server || {};
+    const targetId = plexTargetId(w);
+    const scanningAll = state.plexScanning.has(`${targetId}:all`);
+
+    metaSlot.innerHTML = "";
+    const countPill = document.createElement("span");
+    countPill.className = "widget-meta-pill";
+    countPill.textContent = `${libs.length} libraries`;
+    metaSlot.appendChild(countPill);
+
+    const scanAllBtn = document.createElement("button");
+    scanAllBtn.type = "button";
+    scanAllBtn.className = "sw-btn plex-scan-btn";
+    scanAllBtn.disabled = scanningAll;
+    scanAllBtn.innerHTML = `${ICONS.restart}<span>${scanningAll ? "Scanning..." : "Scan All"}</span>`;
+    scanAllBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      scanPlexSection(w, "all", "all libraries");
+    });
+    metaSlot.appendChild(scanAllBtn);
+
+    if (libs.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "integ-empty";
+      empty.textContent = "No Plex libraries found.";
+      body.appendChild(empty);
+    } else {
+      const list = document.createElement("div");
+      list.className = "plex-lib-list";
+
+      for (const lib of libs) {
+        const row = document.createElement("div");
+        row.className = "plex-lib-row";
+
+        const left = document.createElement("div");
+        left.className = "plex-lib-left";
+
+        const ic = document.createElement("div");
+        ic.className = "plex-lib-icon";
+        ic.innerHTML = PLEX_LIB_ICONS[lib.type] || PLEX_LIB_ICONS.default;
+        left.appendChild(ic);
+
+        const info = document.createElement("div");
+        info.className = "plex-lib-info";
+        const name = document.createElement("div");
+        name.className = "plex-lib-title";
+        name.textContent = lib.title || "Library";
+        info.appendChild(name);
+
+        const parts = [];
+        if (lib.type === "movie") parts.push(`${Number(lib.count || 0).toLocaleString()} movies`);
+        else if (lib.type === "show") parts.push(`${Number(lib.count || 0).toLocaleString()} shows`);
+        else if (lib.type === "artist") parts.push(`${Number(lib.count || 0).toLocaleString()} artists`);
+        else parts.push(`${Number(lib.count || 0).toLocaleString()} items`);
+        if (lib.child_count > 0 && lib.child_label) {
+          parts.push(`${Number(lib.child_count).toLocaleString()} ${lib.child_label}`);
+        }
+        if (lib.scanned_at > 0) {
+          parts.push(`scanned ${fmtTimeAgo(lib.scanned_at)}`);
+        }
+        const sub = document.createElement("div");
+        sub.className = "plex-lib-sub";
+        sub.textContent = parts.join(" · ");
+        info.appendChild(sub);
+
+        left.appendChild(info);
+        row.appendChild(left);
+
+        const busy = scanningAll || state.plexScanning.has(`${targetId}:${lib.key}`);
+        if (lib.refreshing || busy) {
+          const tag = document.createElement("span");
+          tag.className = "state-tag plex";
+          tag.textContent = "SCANNING...";
+          row.appendChild(tag);
+        } else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sw-btn plex-scan-btn";
+          btn.innerHTML = `${ICONS.restart}<span>Scan</span>`;
+          btn.addEventListener("click", () => scanPlexSection(w, lib.key, lib.title || `library ${lib.key}`));
+          row.appendChild(btn);
+        }
+
+        list.appendChild(row);
+      }
+      body.appendChild(list);
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "integ-footer";
+    const srvMeta = [srv.name || "Plex", srv.platform].filter(Boolean).join(" · ");
+    const webBase = plexWebBase(d);
+    foot.innerHTML = `<span>${escapeHtml(srvMeta)}</span>`;
+    if (webBase) {
+      const a = document.createElement("a");
+      a.className = "sw-btn sw-open";
+      a.href = webBase;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.innerHTML = `${ICONS.external}<span>Open Plex</span>`;
+      foot.appendChild(a);
+    }
+    body.appendChild(foot);
+  }
+
+  function renderPlexRecentWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to Plex...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    const recent = d.recently_added || [];
+    metaSlot.innerHTML = `<span class="widget-meta-pill">${recent.length} items</span>`;
+
+    if (recent.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "integ-empty";
+      empty.textContent = "No recently added Plex media.";
+      body.appendChild(empty);
+      return;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "plex-recent-grid";
+
+    for (const item of recent) {
+      const link = plexItemUrl(d, item.rating_key);
+      const tile = document.createElement(link ? "a" : "div");
+      tile.className = "plex-recent-tile";
+      if (link) {
+        tile.href = link;
+        tile.target = "_blank";
+        tile.rel = "noopener noreferrer";
+      }
+
+      const poster = document.createElement("div");
+      poster.className = "plex-recent-poster";
+      if (item.thumb_path) {
+        const img = document.createElement("img");
+        img.src = plexThumbUrl(w, item.thumb_path, 220, 330);
+        img.alt = item.title || "";
+        img.loading = "lazy";
+        poster.appendChild(img);
+      } else {
+        poster.innerHTML = ICONS.plex;
+      }
+      if (item.library) {
+        const badge = document.createElement("span");
+        badge.className = "plex-recent-lib";
+        badge.textContent = item.library;
+        poster.appendChild(badge);
+      }
+      tile.appendChild(poster);
+
+      const meta = document.createElement("div");
+      meta.className = "plex-recent-meta";
+
+      const title = document.createElement("div");
+      title.className = "plex-recent-title";
+      title.textContent = item.title || "Untitled";
+      title.title = item.title || "";
+      meta.appendChild(title);
+
+      if (item.subtitle) {
+        const sub = document.createElement("div");
+        sub.className = "plex-recent-sub";
+        sub.textContent = item.subtitle;
+        sub.title = item.subtitle;
+        meta.appendChild(sub);
+      }
+
+      if (item.added_at > 0) {
+        const age = document.createElement("div");
+        age.className = "plex-recent-age";
+        age.textContent = `Added ${fmtTimeAgo(item.added_at)}`;
+        meta.appendChild(age);
+      }
+
+      tile.appendChild(meta);
+      grid.appendChild(tile);
+    }
+
+    body.appendChild(grid);
   }
 
   function renderRedisWidget(w, body, metaSlot) {

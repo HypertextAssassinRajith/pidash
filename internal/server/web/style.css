@@ -19,6 +19,8 @@
   --green: #37b24d;
   --green-soft: #69db7c;
   --amber: #f59f00;
+  --plex: #e5a00d;
+  --plex-soft: rgba(229, 160, 13, 0.16);
   --red: #fa5252;
   --red-soft: #ff8787;
   --footer-bg: #191a1d;
@@ -50,6 +52,8 @@
   --green: #2b8a3e;
   --green-soft: #2b8a3e;
   --amber: #d97706;
+  --plex: #c88000;
+  --plex-soft: rgba(200, 128, 0, 0.14);
   --red: #c92a2a;
   --red-soft: #c92a2a;
   --footer-bg: #e9ecef;
@@ -498,6 +502,7 @@ body.edit-mode .widget-card:hover {
 .widget-meta-slot {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -1315,6 +1320,7 @@ a.switch-name:hover { color: var(--accent-bright); }
 
 .mini-prog-fill.dl { background: var(--blue-accent); }
 .mini-prog-fill.warn { background: var(--amber); }
+.mini-prog-fill.plex { background: var(--plex); }
 
 .state-tag {
   display: inline-block;
@@ -1332,6 +1338,254 @@ a.switch-name:hover { color: var(--accent-bright); }
 .state-tag.leeching { background: rgba(76, 141, 255, 0.18); color: var(--blue-accent); }
 .state-tag.stalled, .state-tag.transcode { background: rgba(245, 159, 0, 0.18); color: var(--amber); }
 .state-tag.paused { background: rgba(128, 128, 128, 0.2); color: var(--muted); }
+.state-tag.plex { background: var(--plex-soft); color: var(--plex); }
+
+/* ============================================================
+   Plex Integration Widgets (Streams, Libraries & Recently Added)
+   ============================================================ */
+.widget-plex .widget-title-icon,
+.widget-plex_libraries .widget-title-icon,
+.widget-plex_recent .widget-title-icon {
+  color: var(--plex);
+}
+
+.plex-stream-list,
+.plex-lib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.plex-stream-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--tile-bg);
+  border: 1px solid var(--card-border);
+  min-width: 0;
+}
+
+.plex-poster {
+  width: 40px;
+  height: 60px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--card-header);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--plex);
+}
+
+.plex-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.plex-stream-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.plex-stream-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.plex-stream-title {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-strong);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+a.plex-stream-title:hover { color: var(--plex); }
+
+.plex-stream-meta {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.plex-stream-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.plex-lib-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--tile-bg);
+  border: 1px solid var(--card-border);
+}
+
+.plex-lib-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.plex-lib-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: var(--plex-soft);
+  color: var(--plex);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.plex-lib-info { min-width: 0; }
+
+.plex-lib-title {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plex-lib-sub {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plex-scan-btn {
+  color: var(--plex);
+  border-color: rgba(229, 160, 13, 0.3);
+}
+
+.plex-scan-btn:hover:not(:disabled) {
+  border-color: var(--plex);
+  color: var(--plex);
+}
+
+.plex-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+}
+
+.plex-recent-tile {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--tile-bg);
+  border: 1px solid var(--card-border);
+  min-width: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.plex-recent-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--plex);
+}
+
+.plex-recent-poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  background: var(--card-header);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--plex);
+}
+
+.plex-recent-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.plex-recent-lib {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(12, 12, 14, 0.78);
+  color: #ffffff;
+  max-width: calc(100% - 10px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plex-recent-meta {
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.plex-recent-title {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plex-recent-sub {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plex-recent-age {
+  font-size: 10px;
+  color: var(--plex);
+  font-weight: 600;
+}
 
 .integ-footer {
   display: flex;
@@ -1484,6 +1738,7 @@ a.switch-name:hover { color: var(--accent-bright); }
 
 .svc-icon.ic-qbittorrent { background: #2f67ba; }
 .svc-icon.ic-jellyfin    { background: linear-gradient(135deg, #aa5cc3, #00a4dc); }
+.svc-icon.ic-plex        { background: linear-gradient(135deg, #e5a00d, #c87614); }
 .svc-icon.ic-copyparty   { background: #0f9d58; }
 .svc-icon.ic-samba       { background: #d9534f; }
 .svc-icon.ic-v2raya      { background: #5c6bc0; }

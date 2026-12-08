@@ -302,4 +302,64 @@ func TestConfigAndServiceCRUD(t *testing.T) {
 	if !intPayload.OK || intPayload.Kind != "qbittorrent" || intPayload.Data == nil {
 		t.Fatalf("unexpected integration payload: %+v", intPayload)
 	}
+
+	// GET /api/integrations/auto?kind=plex
+	plexRes, err := http.Get(ts.URL + "/api/integrations/auto?kind=plex")
+	if err != nil {
+		t.Fatalf("GET plex integration: %v", err)
+	}
+	defer plexRes.Body.Close()
+	if plexRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on plex integration, got %d", plexRes.StatusCode)
+	}
+	var plexPayload struct {
+		OK   bool           `json:"ok"`
+		Kind string         `json:"kind"`
+		Data map[string]any `json:"data"`
+	}
+	if err := json.NewDecoder(plexRes.Body).Decode(&plexPayload); err != nil {
+		t.Fatalf("decode plex integration: %v", err)
+	}
+	if !plexPayload.OK || plexPayload.Kind != "plex" || plexPayload.Data["streams"] == nil || plexPayload.Data["libraries"] == nil || plexPayload.Data["recently_added"] == nil {
+		t.Fatalf("unexpected plex integration payload: %+v", plexPayload)
+	}
+
+	// POST /api/integrations/auto/plex/scan?section=1
+	scanRes, err := http.Post(ts.URL+"/api/integrations/auto/plex/scan?section=1", "application/json", nil)
+	if err != nil {
+		t.Fatalf("POST plex scan: %v", err)
+	}
+	defer scanRes.Body.Close()
+	if scanRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on plex scan, got %d", scanRes.StatusCode)
+	}
+
+	// Invalid section key -> 400
+	badScan, err := http.Post(ts.URL+"/api/integrations/auto/plex/scan?section=bad", "application/json", nil)
+	if err != nil {
+		t.Fatalf("POST invalid plex scan: %v", err)
+	}
+	defer badScan.Body.Close()
+	if badScan.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on invalid plex scan section, got %d", badScan.StatusCode)
+	}
+
+	// GET /api/integrations/auto/plex/thumb (valid & traversal rejected)
+	thumbRes, err := http.Get(ts.URL + "/api/integrations/auto/plex/thumb?path=/library/mock/dune&w=200&h=300")
+	if err != nil {
+		t.Fatalf("GET plex thumb: %v", err)
+	}
+	defer thumbRes.Body.Close()
+	if thumbRes.StatusCode != http.StatusOK || !strings.Contains(thumbRes.Header.Get("Content-Type"), "image/") {
+		t.Fatalf("expected 200 image on plex thumb, got status=%d ct=%q", thumbRes.StatusCode, thumbRes.Header.Get("Content-Type"))
+	}
+
+	badThumb, err := http.Get(ts.URL + "/api/integrations/auto/plex/thumb?path=/etc/passwd")
+	if err != nil {
+		t.Fatalf("GET bad plex thumb: %v", err)
+	}
+	defer badThumb.Body.Close()
+	if badThumb.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on invalid plex thumb path, got %d", badThumb.StatusCode)
+	}
 }

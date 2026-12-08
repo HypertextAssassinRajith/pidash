@@ -29,7 +29,7 @@ type DashboardConfig struct {
 // WidgetConfig defines one draggable, resizable widget tile on the dashboard.
 type WidgetConfig struct {
 	ID        string `json:"id"`
-	Type      string `json:"type"`                 // clock, system_rings, service_switches, launchpad, health_monitor, network_io, qbittorrent, jellyfin, redis, pihole, notes
+	Type      string `json:"type"`                 // clock, system_rings, service_switches, launchpad, health_monitor, network_io, qbittorrent, jellyfin, plex, plex_libraries, plex_recent, redis, pihole, notes
 	Title     string `json:"title,omitempty"`
 	Tab       string `json:"tab,omitempty"`        // home, media, systems
 	Cols      int    `json:"cols,omitempty"`       // 3..12 (12-column grid)
@@ -41,11 +41,11 @@ type WidgetConfig struct {
 
 // IntegrationConfig holds optional live-status integration credentials for a service.
 type IntegrationConfig struct {
-	Kind     string `json:"kind,omitempty"`     // qbittorrent, jellyfin, redis, pihole, http
+	Kind     string `json:"kind,omitempty"`     // qbittorrent, jellyfin, plex, redis, pihole, http
 	URL      string `json:"url,omitempty"`      // optional override (defaults to http://127.0.0.1:<port>)
 	Username string `json:"username,omitempty"` // e.g. qBittorrent username
 	Password string `json:"password,omitempty"` // e.g. qBittorrent or Redis password
-	APIKey   string `json:"api_key,omitempty"`  // e.g. Jellyfin or Pi-hole API key
+	APIKey   string `json:"api_key,omitempty"`  // e.g. Jellyfin API key, Plex X-Plex-Token (or $PLEX_TOKEN), or Pi-hole token
 }
 
 // ServiceConfig describes one managed service.
