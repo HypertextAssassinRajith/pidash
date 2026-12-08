@@ -22,6 +22,7 @@
     launchpad: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>`,
     shield: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path></svg>`,
     network: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1"></circle></svg>`,
+    hotspot: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"></circle><path d="M16.24 7.76a6 6 0 0 1 0 8.48"></path><path d="M7.76 16.24a6 6 0 0 1 0-8.48"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M4.93 19.07a10 10 0 0 1 0-14.14"></path></svg>`,
     download: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`,
     media: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"></polygon></svg>`,
     plex: `<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4h4.2l5.8 8-5.8 8H8.5l5.8-8L8.5 4z"></path></svg>`,
@@ -108,6 +109,7 @@
     { type: "launchpad", title: "App Launchpad", desc: "Quick-launch tiles with live online status dots", defaultCols: 4, defaultRows: 2, icon: "launchpad", supportsCategory: true },
     { type: "health_monitor", title: "Service Health Monitor", desc: "Uptime status summary and rolling heartbeat bar strip", defaultCols: 6, defaultRows: 3, icon: "shield" },
     { type: "network_io", title: "Network Throughput", desc: "Live host RX/TX bandwidth speeds & sparkline", defaultCols: 6, defaultRows: 2, icon: "network" },
+    { type: "hotspot", title: "Pi Hotspot Clients", desc: "Connected Wi-Fi hotspot devices with live upload & download speeds", defaultCols: 6, defaultRows: 3, icon: "hotspot", supportsInterface: true },
     { type: "disk_tree", title: "Storage Tree (TreeSize)", desc: "Expandable folder size tree to find what is using disk space", defaultCols: 12, defaultRows: 3, icon: "diskTree", supportsPath: true },
     { type: "qbittorrent", title: "qBittorrent Downloads", desc: "Live torrent queue, progress bars & DL/UL speed", defaultCols: 6, defaultRows: 3, icon: "download", integrationKind: "qbittorrent" },
     { type: "jellyfin", title: "Jellyfin Streams", desc: "Now playing sessions, transcode status & library counts", defaultCols: 6, defaultRows: 3, icon: "media", integrationKind: "jellyfin" },
@@ -144,8 +146,9 @@
       { id: "w-sys-full", type: "system_rings", title: "System & Storage", tab: "systems", cols: 8, rows: 2 },
       { id: "w-net-sys", type: "network_io", title: "Network Interfaces", tab: "systems", cols: 4, rows: 2 },
       { id: "w-disktree-sys", type: "disk_tree", title: "Storage Tree (TreeSize)", tab: "systems", cols: 12, rows: 3 },
-      { id: "w-health-sys", type: "health_monitor", title: "Uptime & Service Health", tab: "systems", cols: 6, rows: 3 },
+      { id: "w-hotspot-sys", type: "hotspot", title: "Pi Hotspot Clients", tab: "systems", cols: 6, rows: 3 },
       { id: "w-tailscale-sys", type: "tailscale", title: "Tailscale Mesh", tab: "systems", cols: 6, rows: 3, service_id: "auto" },
+      { id: "w-health-sys", type: "health_monitor", title: "Uptime & Service Health", tab: "systems", cols: 6, rows: 3 },
       { id: "w-redis-sys", type: "redis", title: "Redis Cache", tab: "systems", cols: 6, rows: 3, service_id: "auto" },
       { id: "w-switches-sys", type: "service_switches", title: "All Services", tab: "systems", cols: 12, rows: 2 },
     ];
@@ -166,6 +169,8 @@
     netHistory: [], // Array<rxBytesPerSec>
     integrations: new Map(), // widgetId -> { loading, res }
     diskTrees: new Map(), // widgetId -> { path, loading, error, data, expanded: Set, loadingPaths: Set }
+    hotspots: new Map(), // widgetId -> HotspotStatus
+    hotspotSort: new Map(), // widgetId -> "speed" | "total" | "signal"
     pollTimer: null,
     integTimer: null,
     clockTimer: null,
@@ -372,6 +377,7 @@
       }
 
       renderBoard();
+      pollVisibleHotspots();
     } catch (err) {
       $("connDot").classList.add("offline");
       $("hostSubline").textContent = `Offline · ${err.message}`;
@@ -428,6 +434,7 @@
     }
     renderBoard();
     pollVisibleIntegrations(true);
+    pollVisibleHotspots();
     loadVisibleDiskTrees();
   }
 
@@ -759,6 +766,9 @@
         break;
       case "network_io":
         renderNetworkWidget(body, metaSlot);
+        break;
+      case "hotspot":
+        renderHotspotWidget(w, body, metaSlot);
         break;
       case "disk_tree":
         renderDiskTreeWidget(w, body, metaSlot);
@@ -1204,6 +1214,218 @@
         </div>
       </div>
     `;
+  }
+
+  // ============================================================
+  // Pi Hotspot Clients Widget (Connected Devices DL / UL)
+  // ============================================================
+  async function pollVisibleHotspots() {
+    if (document.hidden || state.dragWidgetId) return;
+    const visible = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard && w.type === "hotspot");
+    if (visible.length === 0) return;
+
+    const inflight = new Map();
+    await Promise.all(visible.map(async (w) => {
+      const iface = (w.interface || "").trim();
+      if (!inflight.has(iface)) {
+        inflight.set(iface, (async () => {
+          try {
+            const url = iface ? `/api/system/hotspot?iface=${encodeURIComponent(iface)}` : "/api/system/hotspot";
+            const res = await fetch(url, { cache: "no-store" });
+            return await res.json();
+          } catch (err) {
+            return { active: false, warning: err.message, clients: [] };
+          }
+        })());
+      }
+      const data = await inflight.get(iface);
+      state.hotspots.set(w.id, data);
+    }));
+
+    if (!state.dragWidgetId) renderBoard();
+  }
+
+  function renderHotspotWidget(w, body, metaSlot) {
+    const data = state.hotspots.get(w.id);
+    if (!data) {
+      body.innerHTML = `<div class="integ-empty">Scanning Pi hotspot clients...</div>`;
+      return;
+    }
+
+    const clientsRaw = data.clients || [];
+    const sortMode = state.hotspotSort.get(w.id) || "speed";
+    const clients = [...clientsRaw];
+    if (sortMode === "total") {
+      clients.sort((a, b) => (b.down_total_bytes + b.up_total_bytes) - (a.down_total_bytes + a.up_total_bytes));
+    } else if (sortMode === "signal") {
+      clients.sort((a, b) => (b.signal_percent || 0) - (a.signal_percent || 0));
+    } else {
+      clients.sort((a, b) => (b.down_bytes_per_sec + b.up_bytes_per_sec) - (a.down_bytes_per_sec + a.up_bytes_per_sec));
+    }
+
+    // Header meta pills: SSID/iface + client count
+    metaSlot.innerHTML = "";
+    if (data.ssid || data.interface) {
+      const apPill = document.createElement("span");
+      apPill.className = "widget-meta-pill";
+      apPill.textContent = data.ssid ? `${data.ssid} · ${data.interface || "AP"}` : data.interface;
+      metaSlot.appendChild(apPill);
+    }
+    const cntPill = document.createElement("span");
+    cntPill.className = `widget-meta-pill ${data.active ? "ok" : "warn"}`;
+    cntPill.textContent = `${clients.length} ${clients.length === 1 ? "device" : "devices"}`;
+    metaSlot.appendChild(cntPill);
+
+    if (data.warning) {
+      const warn = document.createElement("div");
+      warn.className = "ts-health-warn";
+      warn.textContent = data.warning;
+      body.appendChild(warn);
+    }
+
+    // Total Download & Upload Summary Strip
+    const sumGrid = document.createElement("div");
+    sumGrid.className = "hs-summary-grid";
+    sumGrid.innerHTML = `
+      <div class="hs-stat-tile dl">
+        <span class="hs-stat-speed dl">↓ ${escapeHtml(fmtRate(data.total_down_bytes_per_sec))}</span>
+        <span class="hs-stat-tot">${escapeHtml(fmtBytes(data.total_down_bytes))}</span>
+      </div>
+      <div class="hs-stat-tile ul">
+        <span class="hs-stat-speed ul">↑ ${escapeHtml(fmtRate(data.total_up_bytes_per_sec))}</span>
+        <span class="hs-stat-tot">${escapeHtml(fmtBytes(data.total_up_bytes))}</span>
+      </div>
+    `;
+    body.appendChild(sumGrid);
+
+    if (clients.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "integ-empty";
+      empty.textContent = data.active
+        ? "No devices currently connected to the Pi hotspot."
+        : "Hotspot AP is inactive or no clients detected.";
+      body.appendChild(empty);
+    } else {
+      const list = document.createElement("div");
+      list.className = "hs-client-list";
+
+      const maxSpeed = Math.max(
+        1024,
+        ...clients.map((c) => (c.down_bytes_per_sec || 0) + (c.up_bytes_per_sec || 0))
+      );
+
+      for (const cl of clients) {
+        const row = document.createElement("div");
+        row.className = "hs-client-row";
+
+        const top = document.createElement("div");
+        top.className = "hs-client-top";
+
+        const ident = document.createElement("div");
+        ident.className = "hs-client-ident";
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "hs-client-name-row";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "hs-client-name";
+        nameEl.textContent = cl.hostname || cl.ip || cl.mac;
+        nameEl.title = `${cl.hostname || ""} (${cl.mac})`;
+        nameRow.appendChild(nameEl);
+
+        if (typeof cl.signal_dbm === "number") {
+          const sig = document.createElement("span");
+          const sigCls = cl.signal_dbm >= -58 ? "good" : (cl.signal_dbm >= -70 ? "mid" : "weak");
+          sig.className = `hs-sig-pill ${sigCls}`;
+          sig.textContent = `${cl.signal_dbm} dBm`;
+          sig.title = cl.link_mbps ? `Signal ${cl.signal_percent}% · ${cl.link_mbps} Mbps link` : `Signal ${cl.signal_percent}%`;
+          nameRow.appendChild(sig);
+        }
+        ident.appendChild(nameRow);
+
+        const sub = document.createElement("div");
+        sub.className = "hs-client-sub";
+        if (cl.ip) {
+          const ipBtn = document.createElement("button");
+          ipBtn.type = "button";
+          ipBtn.className = "ts-peer-ip";
+          ipBtn.textContent = cl.ip;
+          ipBtn.title = `Copy IP · MAC ${cl.mac}`;
+          ipBtn.addEventListener("click", () => copyTextWithToast(cl.ip, cl.hostname || "device IP"));
+          sub.appendChild(ipBtn);
+        } else {
+          const macEl = document.createElement("span");
+          macEl.textContent = cl.mac;
+          sub.appendChild(macEl);
+        }
+        if (cl.connected_seconds > 0) {
+          const upEl = document.createElement("span");
+          upEl.textContent = `· ${fmtUptime(cl.connected_seconds)}`;
+          sub.appendChild(upEl);
+        }
+        if (cl.link_mbps > 0) {
+          const linkEl = document.createElement("span");
+          linkEl.textContent = `· ${cl.link_mbps} Mbps`;
+          sub.appendChild(linkEl);
+        }
+        ident.appendChild(sub);
+        top.appendChild(ident);
+
+        // Live DL / UL rates + session totals
+        const rates = document.createElement("div");
+        rates.className = "hs-rates";
+        rates.innerHTML = `
+          <div class="hs-rate-col">
+            <span class="hs-rate-live dl">↓ ${escapeHtml(fmtRate(cl.down_bytes_per_sec))}</span>
+            <span class="hs-rate-total">${escapeHtml(fmtBytes(cl.down_total_bytes))}</span>
+          </div>
+          <div class="hs-rate-col">
+            <span class="hs-rate-live ul">↑ ${escapeHtml(fmtRate(cl.up_bytes_per_sec))}</span>
+            <span class="hs-rate-total">${escapeHtml(fmtBytes(cl.up_total_bytes))}</span>
+          </div>
+        `;
+        top.appendChild(rates);
+        row.appendChild(top);
+
+        // Proportional live bandwidth bar (DL green + UL red)
+        const dlPct = Math.min(100, ((cl.down_bytes_per_sec || 0) / maxSpeed) * 100);
+        const ulPct = Math.min(100 - dlPct, ((cl.up_bytes_per_sec || 0) / maxSpeed) * 100);
+        const bar = document.createElement("div");
+        bar.className = "hs-share-bar";
+        bar.innerHTML = `
+          <div class="hs-share-dl" style="width:${dlPct.toFixed(1)}%"></div>
+          <div class="hs-share-ul" style="width:${ulPct.toFixed(1)}%"></div>
+        `;
+        row.appendChild(bar);
+
+        list.appendChild(row);
+      }
+      body.appendChild(list);
+    }
+
+    // Footer with AP info + Sort switcher
+    const foot = document.createElement("div");
+    foot.className = "integ-footer";
+    const metaParts = [data.interface, data.channel, data.ip].filter(Boolean);
+    if (data.mock) metaParts.push("Demo");
+    const leftSpan = document.createElement("span");
+    leftSpan.textContent = metaParts.join(" · ") || "Pi Hotspot";
+    foot.appendChild(leftSpan);
+
+    const sortBtn = document.createElement("button");
+    sortBtn.type = "button";
+    sortBtn.className = "sw-btn";
+    const labels = { speed: "Sort: Speed", total: "Sort: Total", signal: "Sort: Signal" };
+    sortBtn.textContent = labels[sortMode] || "Sort: Speed";
+    sortBtn.title = "Switch client sort order";
+    sortBtn.addEventListener("click", () => {
+      const order = ["speed", "total", "signal"];
+      const next = order[(order.indexOf(sortMode) + 1) % order.length];
+      state.hotspotSort.set(w.id, next);
+      renderBoard();
+    });
+    foot.appendChild(sortBtn);
+    body.appendChild(foot);
   }
 
   // ============================================================
@@ -2568,6 +2790,7 @@
         persistDashboardLayout(`Added "${item.title}" widget`);
         if (isIntegrationWidget(newW.type)) pollVisibleIntegrations(true);
         if (newW.type === "disk_tree") loadDiskTree(newW, newW.path || "", false);
+        if (newW.type === "hotspot") pollVisibleHotspots();
       });
       gallery.appendChild(btn);
     }
@@ -2612,6 +2835,9 @@
 
     $("widPathField").classList.toggle("hidden", !meta.supportsPath);
     $("widPath").value = w.path || "";
+
+    $("widIfaceField").classList.toggle("hidden", !meta.supportsInterface);
+    $("widIface").value = w.interface || "";
 
     $("widTextField").classList.toggle("hidden", !meta.supportsText);
     $("widText").value = w.text || "";
@@ -3483,12 +3709,16 @@
           state.diskTrees.delete(w.id);
         }
       }
+      if (meta.supportsInterface) {
+        w.interface = $("widIface").value.trim();
+      }
       if (meta.supportsText) w.text = $("widText").value;
       closeAllModals();
       renderBoard();
       persistDashboardLayout("Widget updated");
       if (isIntegrationWidget(w.type)) pollVisibleIntegrations(true);
       if (w.type === "disk_tree") loadDiskTree(w, w.path || "", false);
+      if (w.type === "hotspot") pollVisibleHotspots();
     });
 
     $("btnDeleteWidget").addEventListener("click", () => {

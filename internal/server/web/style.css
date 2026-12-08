@@ -2050,6 +2050,187 @@ a.plex-stream-title:hover { color: var(--plex); }
   flex-shrink: 0;
 }
 
+/* ============================================================
+   Pi Hotspot Clients Widget (Connected Devices DL / UL)
+   ============================================================ */
+.widget-hotspot .widget-title-icon {
+  color: var(--green-soft);
+}
+
+.hs-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.hs-stat-tile {
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: var(--tile-bg);
+  border: 1px solid var(--card-border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hs-stat-tile.dl {
+  border-color: rgba(55, 178, 77, 0.28);
+  background: linear-gradient(180deg, rgba(55, 178, 77, 0.08), var(--tile-bg));
+}
+
+.hs-stat-tile.ul {
+  border-color: rgba(250, 82, 82, 0.28);
+  background: linear-gradient(180deg, rgba(250, 82, 82, 0.08), var(--tile-bg));
+}
+
+.hs-stat-speed {
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hs-stat-speed.dl { color: var(--green-soft); }
+.hs-stat-speed.ul { color: var(--red-soft); }
+
+.hs-stat-tot {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hs-client-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.hs-client-row {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--tile-bg);
+  border: 1px solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hs-client-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hs-client-ident {
+  min-width: 0;
+  flex: 1;
+}
+
+.hs-client-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hs-client-name {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hs-sig-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 650;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.16);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hs-sig-pill.good { color: var(--green-soft); background: rgba(55, 178, 77, 0.14); }
+.hs-sig-pill.mid  { color: var(--amber); background: rgba(245, 159, 0, 0.15); }
+.hs-sig-pill.weak { color: var(--red-soft); background: rgba(250, 82, 82, 0.15); }
+
+.hs-client-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-rates {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-rate-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 68px;
+}
+
+.hs-rate-live {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hs-rate-live.dl { color: var(--green-soft); }
+.hs-rate-live.ul { color: var(--red-soft); }
+
+.hs-rate-total {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.hs-share-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(128, 128, 128, 0.18);
+  overflow: hidden;
+  display: flex;
+}
+
+.hs-share-dl {
+  height: 100%;
+  background: var(--green);
+  transition: width 0.3s ease;
+}
+
+.hs-share-ul {
+  height: 100%;
+  background: var(--red);
+  transition: width 0.3s ease;
+}
+
 @media (max-width: 720px) {
   .dtree-head-row,
   .dtree-row {

@@ -400,4 +400,31 @@ func TestConfigAndServiceCRUD(t *testing.T) {
 	if !tsPayload.OK || tsPayload.Kind != "tailscale" || tsPayload.Data["peers"] == nil || tsPayload.Data["self"] == nil {
 		t.Fatalf("unexpected tailscale payload: %+v", tsPayload)
 	}
+
+	// GET /api/system/hotspot
+	hsRes, err := http.Get(ts.URL + "/api/system/hotspot")
+	if err != nil {
+		t.Fatalf("GET hotspot: %v", err)
+	}
+	defer hsRes.Body.Close()
+	if hsRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on hotspot, got %d", hsRes.StatusCode)
+	}
+	var hsPayload system.HotspotStatus
+	if err := json.NewDecoder(hsRes.Body).Decode(&hsPayload); err != nil {
+		t.Fatalf("decode hotspot: %v", err)
+	}
+	if !hsPayload.Active || len(hsPayload.Clients) == 0 || hsPayload.TotalDownBps <= 0 {
+		t.Fatalf("unexpected hotspot payload: %+v", hsPayload)
+	}
+
+	// Invalid iface -> 400
+	badHS, err := http.Get(ts.URL + "/api/system/hotspot?iface=--evil")
+	if err != nil {
+		t.Fatalf("GET bad hotspot iface: %v", err)
+	}
+	defer badHS.Body.Close()
+	if badHS.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on invalid hotspot iface, got %d", badHS.StatusCode)
+	}
 }

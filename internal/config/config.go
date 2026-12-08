@@ -29,7 +29,7 @@ type DashboardConfig struct {
 // WidgetConfig defines one draggable, resizable widget tile on the dashboard.
 type WidgetConfig struct {
 	ID        string `json:"id"`
-	Type      string `json:"type"`                 // clock, system_rings, service_switches, launchpad, health_monitor, network_io, disk_tree, qbittorrent, jellyfin, plex, plex_libraries, plex_recent, redis, pihole, tailscale, notes
+	Type      string `json:"type"`                 // clock, system_rings, service_switches, launchpad, health_monitor, network_io, disk_tree, hotspot, qbittorrent, jellyfin, plex, plex_libraries, plex_recent, redis, pihole, tailscale, notes
 	Title     string `json:"title,omitempty"`
 	Tab       string `json:"tab,omitempty"`        // home, media, systems
 	Cols      int    `json:"cols,omitempty"`       // 3..12 (12-column grid)
@@ -37,6 +37,7 @@ type WidgetConfig struct {
 	ServiceID string `json:"service_id,omitempty"` // linked service ID for integration widgets
 	Category  string `json:"category,omitempty"`   // optional category filter
 	Path      string `json:"path,omitempty"`       // optional root path for disk_tree widget
+	Interface string `json:"interface,omitempty"`  // optional Wi-Fi AP interface for hotspot widget (e.g. wlan0, uap0)
 	Text      string `json:"text,omitempty"`       // custom note content
 }
 
@@ -404,6 +405,7 @@ func (c *Config) NormalizeAndValidate() error {
 			w.ServiceID = strings.TrimSpace(w.ServiceID)
 			w.Category = strings.TrimSpace(w.Category)
 			w.Path = strings.TrimSpace(w.Path)
+			w.Interface = strings.TrimSpace(w.Interface)
 			if w.Type == "" {
 				continue
 			}

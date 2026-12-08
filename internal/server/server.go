@@ -58,6 +58,7 @@ func New(cfg *config.Config, configPath string, mgr *manager.Manager, sys *syste
 	mux.HandleFunc("GET /api/overview", s.handleOverview)
 	mux.HandleFunc("GET /api/system", s.handleSystem)
 	mux.HandleFunc("GET /api/system/storage/tree", s.handleStorageTree)
+	mux.HandleFunc("GET /api/system/hotspot", s.handleHotspot)
 	mux.HandleFunc("GET /api/system/logs", s.handleSystemLogs)
 	mux.HandleFunc("GET /api/system/logs/stream", s.handleSystemLogsStream)
 	mux.HandleFunc("GET /api/system/units", s.handleSystemUnits)
@@ -511,6 +512,34 @@ func (s *Server) handleStorageTree(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+func isValidIfaceName(s string) bool {
+	if s == "" {
+		return true
+	}
+	if len(s) > 32 || s[0] == '-' {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		ok := (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-'
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func (s *Server) handleHotspot(w http.ResponseWriter, r *http.Request) {
+	iface := r.URL.Query().Get("iface")
+	if !isValidIfaceName(iface) {
+		writeError(w, http.StatusBadRequest, "invalid network interface name")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+	defer cancel()
+	writeJSON(w, http.StatusOK, s.sys.Hotspot(ctx, iface))
 }
 
 func (s *Server) handleServices(w http.ResponseWriter, r *http.Request) {

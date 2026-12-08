@@ -3,7 +3,7 @@
 **PiDash** is a tiny, fast web dashboard for your **1GB Raspberry Pi**.  
 Open it from your phone or laptop to:
 
-- Check your Pi's **RAM, CPU, Temperature, and Storage** at a glance — including a **TreeSize-style Storage Tree** widget to drill down and find which folders are using disk space
+- Check your Pi's **RAM, CPU, Temperature, and Storage** at a glance — including a **TreeSize-style Storage Tree** widget and a **Pi Hotspot Clients** monitor showing per-device live upload & download speeds
 - Monitor **Plex Media Server** (Now Playing streams, bandwidth, library scan triggers & recently added posters), **Tailscale** (mesh status, MagicDNS, exit nodes & peers), Jellyfin, qBittorrent, Redis, and Pi-hole with draggable, resizable widgets
 - **Start, Stop, or Restart** your apps (qBittorrent, Jellyfin, Plex, CopyParty, Samba, v2rayA, NetPong, etc.)
 - **Add, Edit, Reorder, or Delete services & customize icons** right from the dashboard — including a built-in **`config.json` editor** with live hot-reload (no SSH/terminal needed!)
