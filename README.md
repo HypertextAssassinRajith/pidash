@@ -10,6 +10,14 @@ Open it from your phone or laptop to:
 
 It uses only **~10 MB of RAM**, needs **no Docker, Python, or Node.js** on the Pi, and works great on phones and computers in both **Dark** and **Light** mode.
 
+### Dashboard Preview
+
+| Services Overview | System Vitals |
+|---|---|
+| ![PiDash Services](docs/screenshots/pidash-dashboard-services.png) | ![PiDash Vitals](docs/screenshots/pidash-dashboard-2.png) |
+
+![PiDash Full View](docs/screenshots/pidash-dashboard-3.webp)
+
 ---
 
 ## Try It First on Your Computer (No Raspberry Pi Needed)
