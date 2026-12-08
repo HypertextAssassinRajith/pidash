@@ -2,32 +2,30 @@
   "use strict";
 
   const POLL_MS = 3000;
+  const INTEG_POLL_MS = 6000;
   const MAX_DOM_LOG_LINES = 2000;
+  const MAX_HISTORY_TICKS = 20;
+  const WIDTH_STEPS = [2, 3, 4, 5, 6, 8, 9, 12];
+  const MIN_ROWS = 1;
+  const MAX_ROWS = 6;
+  const GRID_ROW_UNIT = 146; // 132px row + 14px gap
 
   const ICONS = {
-    play: `<svg class="ic-xs" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`,
-    stop: `<svg class="ic-xs" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>`,
     restart: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`,
     logs: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`,
     edit: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`,
     external: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`,
-    spinner: `<svg class="ic-xs spinning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>`,
-    grid: `<rect x="3" y="4" width="7" height="7" rx="1"></rect><rect x="14" y="4" width="7" height="7" rx="1"></rect><rect x="3" y="13" width="7" height="7" rx="1"></rect><rect x="14" y="13" width="7" height="7" rx="1"></rect>`,
-    list: `<line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>`,
-  };
-
-  const CATEGORY_ICONS = {
-    downloads: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`,
+    gear: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
+    clock: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>`,
+    activity: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`,
+    switches: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="7"></rect><circle cx="15" cy="12" r="3" fill="currentColor"></circle></svg>`,
+    launchpad: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>`,
+    shield: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path></svg>`,
+    network: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><circle cx="12" cy="20" r="1"></circle></svg>`,
+    download: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`,
     media: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"></polygon></svg>`,
-    files: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path></svg>`,
-    network: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><line x1="3" y1="12" x2="21" y2="12"></line><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>`,
-    database: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"></path><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"></path></svg>`,
-    monitoring: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`,
-    "smart home": `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path><path d="M9.5 20v-6h5v6"></path></svg>`,
-    cloud: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>`,
-    tools: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>`,
-    system: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.8"></rect><rect x="3" y="14" width="18" height="6" rx="1.8"></rect></svg>`,
-    default: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`,
+    database: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"></ellipse><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13"></path></svg>`,
+    note: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>`,
   };
 
   const SERVICE_ICONS = {
@@ -92,36 +90,110 @@
     { key: "network", label: "Network" },
   ];
 
+  const WIDGET_CATALOG = [
+    { type: "service_switches", title: "Server Control Switches", desc: "Toggle services on/off, restart, open Web UI & view logs", defaultCols: 12, defaultRows: 2, icon: "switches", supportsCategory: true },
+    { type: "system_rings", title: "System Vitals & Storage", desc: "Circular gauges for CPU, Temp, RAM & Disk mount bars", defaultCols: 6, defaultRows: 2, icon: "activity" },
+    { type: "launchpad", title: "App Launchpad", desc: "Quick-launch tiles with live online status dots", defaultCols: 4, defaultRows: 2, icon: "launchpad", supportsCategory: true },
+    { type: "health_monitor", title: "Service Health Monitor", desc: "Uptime status summary and rolling heartbeat bar strip", defaultCols: 6, defaultRows: 3, icon: "shield" },
+    { type: "network_io", title: "Network Throughput", desc: "Live host RX/TX bandwidth speeds & sparkline", defaultCols: 6, defaultRows: 2, icon: "network" },
+    { type: "qbittorrent", title: "qBittorrent Downloads", desc: "Live torrent queue, progress bars & DL/UL speed", defaultCols: 6, defaultRows: 3, icon: "download", integrationKind: "qbittorrent" },
+    { type: "jellyfin", title: "Jellyfin Streams", desc: "Now playing sessions, transcode status & library counts", defaultCols: 6, defaultRows: 3, icon: "media", integrationKind: "jellyfin" },
+    { type: "redis", title: "Redis Cache Stats", desc: "Memory used, total keys, clients & cache hit rate", defaultCols: 6, defaultRows: 2, icon: "database", integrationKind: "redis" },
+    { type: "pihole", title: "Pi-hole DNS Stats", desc: "Queries today, ads blocked & blocklist size", defaultCols: 6, defaultRows: 2, icon: "shield", integrationKind: "pihole" },
+    { type: "clock", title: "Clock & Uptime", desc: "Clean Homarr-style local clock, date & host uptime", defaultCols: 3, defaultRows: 2, icon: "clock" },
+    { type: "notes", title: "Quick Notes Banner", desc: "Editable homelab welcome memo or quick reminders", defaultCols: 12, defaultRows: 1, icon: "note", supportsText: true },
+  ];
+
+  function defaultWidgets() {
+    return [
+      // Home tab (1)
+      { id: "w-clock", type: "clock", title: "Clock", tab: "home", cols: 3, rows: 2 },
+      { id: "w-sys-home", type: "system_rings", title: "System Vitals", tab: "home", cols: 5, rows: 2 },
+      { id: "w-launch-home", type: "launchpad", title: "Launchpad", tab: "home", cols: 4, rows: 2 },
+      { id: "w-switches-home", type: "service_switches", title: "Server Controls", tab: "home", cols: 12, rows: 2 },
+      { id: "w-health-home", type: "health_monitor", title: "Service Health", tab: "home", cols: 6, rows: 3 },
+      { id: "w-net-home", type: "network_io", title: "Network Traffic", tab: "home", cols: 6, rows: 3 },
+
+      // Media tab (2)
+      { id: "w-launch-media", type: "launchpad", title: "Apps & Media", tab: "media", cols: 12, rows: 1 },
+      { id: "w-jellyfin", type: "jellyfin", title: "Jellyfin Streams", tab: "media", cols: 6, rows: 3, service_id: "auto" },
+      { id: "w-qbit", type: "qbittorrent", title: "qBittorrent Downloads", tab: "media", cols: 6, rows: 3, service_id: "auto" },
+      { id: "w-switches-media", type: "service_switches", title: "Media & Download Switches", tab: "media", cols: 12, rows: 2 },
+
+      // Systems tab (3)
+      { id: "w-sys-full", type: "system_rings", title: "System & Storage", tab: "systems", cols: 8, rows: 2 },
+      { id: "w-net-sys", type: "network_io", title: "Network Interfaces", tab: "systems", cols: 4, rows: 2 },
+      { id: "w-health-sys", type: "health_monitor", title: "Uptime & Service Health", tab: "systems", cols: 6, rows: 3 },
+      { id: "w-redis-sys", type: "redis", title: "Redis Cache", tab: "systems", cols: 6, rows: 3, service_id: "auto" },
+      { id: "w-switches-sys", type: "service_switches", title: "All Services", tab: "systems", cols: 12, rows: 2 },
+    ];
+  }
+
   const state = {
     services: [],
     system: null,
     search: "",
+    activeBoard: localStorage.getItem("pidash-board") || "home",
+    editMode: false,
+    widgets: defaultWidgets(),
+    hasCustomLayout: false,
+    switchCategoryByWidget: new Map(),
     busy: new Set(),
+    heartbeatHistory: new Map(), // serviceId -> Array<'up'|'stopped'|'down'>
+    netHistory: [], // Array<rxBytesPerSec>
+    integrations: new Map(), // widgetId -> { loading, res }
     pollTimer: null,
-    log: {
-      open: false,
-      target: null,
-      lines: [],
-      es: null,
-      filter: "",
-    },
-    cfg: {
-      open: false,
-      tab: "visual",
-      data: null,
-      path: "",
-      persisted: false,
-      restartRequired: false,
-    },
-    modal: {
-      open: false,
-      editId: null,
-      idTouched: false,
-    },
+    integTimer: null,
+    clockTimer: null,
+    dragWidgetId: null,
+    log: { open: false, target: null, lines: [], es: null, filter: "" },
+    cfg: { open: false, tab: "visual", data: null, path: "", persisted: false, restartRequired: false },
+    modal: { open: false, kind: null, editId: null, idTouched: false, editWidgetId: null },
     systemdUnits: null,
   };
 
   const $ = (id) => document.getElementById(id);
+
+  // ============================================================
+  // Formatting & Icon Helpers
+  // ============================================================
+  function fmtBytes(bytes) {
+    if (!bytes || bytes <= 0) return "0 B";
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    let i = 0;
+    let v = bytes;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+    return `${v >= 100 || i === 0 ? v.toFixed(0) : v.toFixed(1)} ${units[i]}`;
+  }
+
+  function fmtRate(bps) {
+    if (!bps || bps < 1) return "0 B/s";
+    return `${fmtBytes(bps)}/s`;
+  }
+
+  function fmtUptime(sec) {
+    if (!sec || sec < 1) return "—";
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    if (d > 0) return `${d}d ${h}h`;
+    if (h > 0) return `${h}h ${m}m`;
+    return `${Math.max(1, m)}m`;
+  }
+
+  function serviceUrl(svc) {
+    if (svc.url) return svc.url;
+    if (!svc.port) return "";
+    const scheme = svc.url_scheme || "http";
+    const path = svc.url_path || "/";
+    return `${scheme}://${window.location.hostname}:${svc.port}${path}`;
+  }
+
+  function pctLevel(pct, warnAt, critAt) {
+    if (pct >= critAt) return "crit";
+    if (pct >= warnAt) return "warn";
+    return "ok";
+  }
 
   function resolveServiceIcon(svc) {
     const raw = (svc.icon || "").trim();
@@ -170,7 +242,10 @@
       el.className = `svc-icon svc-icon-btn ic-${info.key}`;
       el.title = `Edit ${svc.name || svc.id} & icon`;
       el.setAttribute("aria-label", `Edit ${svc.name || svc.id}`);
-      el.addEventListener("click", onClick);
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onClick();
+      });
     } else {
       el.className = `svc-icon ic-${info.key}`;
       el.setAttribute("aria-hidden", "true");
@@ -192,72 +267,6 @@
     return el;
   }
 
-  function categoryIcon(name) {
-    const key = (name || "").toLowerCase();
-    return CATEGORY_ICONS[key] || CATEGORY_ICONS.default;
-  }
-
-  // Theme & Layout
-  function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("pidash-theme", theme);
-  }
-
-  function applyLayout(listMode) {
-    document.body.classList.toggle("layout-list", listMode);
-    localStorage.setItem("pidash-layout", listMode ? "list" : "grid");
-    $("layoutIcon").innerHTML = listMode ? ICONS.grid : ICONS.list;
-  }
-
-  // Formatting
-  function fmtBytes(bytes) {
-    if (!bytes || bytes <= 0) return "0 B";
-    const units = ["B", "KB", "MB", "GB", "TB"];
-    let i = 0;
-    let v = bytes;
-    while (v >= 1024 && i < units.length - 1) {
-      v /= 1024;
-      i++;
-    }
-    return `${v >= 100 || i === 0 ? v.toFixed(0) : v.toFixed(1)} ${units[i]}`;
-  }
-
-  function fmtUptime(sec) {
-    if (!sec || sec < 1) return "—";
-    const d = Math.floor(sec / 86400);
-    const h = Math.floor((sec % 86400) / 3600);
-    const m = Math.floor((sec % 3600) / 60);
-    if (d > 0) return `${d}d ${h}h`;
-    if (h > 0) return `${h}h ${m}m`;
-    return `${Math.max(1, m)}m`;
-  }
-
-  function serviceUrl(svc) {
-    if (svc.url) return svc.url;
-    if (!svc.port) return "";
-    const scheme = svc.url_scheme || "http";
-    const path = svc.url_path || "/";
-    return `${scheme}://${window.location.hostname}:${svc.port}${path}`;
-  }
-
-  function setBar(el, pct, warnAt, critAt) {
-    const clamped = Math.max(0, Math.min(100, pct || 0));
-    el.style.width = `${clamped}%`;
-    el.classList.remove("ok", "warn", "crit");
-    if (clamped >= critAt) el.classList.add("crit");
-    else if (clamped >= warnAt) el.classList.add("warn");
-    else el.classList.add("ok");
-  }
-
-  function levelClass(line) {
-    const up = line.toUpperCase();
-    if (up.includes("ERROR") || up.includes("FATAL") || up.includes("PANIC") || up.includes("OOM") || up.includes("FAILED")) {
-      return "lvl-err";
-    }
-    if (up.includes("WARN")) return "lvl-warn";
-    return "";
-  }
-
   function toast(msg, kind = "ok") {
     const container = $("toastContainer");
     const el = document.createElement("div");
@@ -267,8 +276,32 @@
     setTimeout(() => el.remove(), 3500);
   }
 
-  // Fetch & render overview
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("pidash-theme", theme);
+  }
+
+  function syncBodyScroll() {
+    const locked = state.log.open || state.cfg.open || state.modal.open;
+    document.body.style.overflow = locked ? "hidden" : "";
+  }
+
+  function filteredServices(categoryFilter = "") {
+    const q = state.search.trim().toLowerCase();
+    const catF = (categoryFilter || "").trim().toLowerCase();
+    return state.services.filter((s) => {
+      if (catF && (s.category || "General").toLowerCase() !== catF) return false;
+      if (!q) return true;
+      const hay = `${s.name} ${s.id} ${s.description || ""} ${s.unit || ""} ${s.category || ""} ${s.port || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  // ============================================================
+  // Data Fetching (Overview + Lazy Per-Tab Integrations)
+  // ============================================================
   async function fetchOverview(manual = false) {
+    if (state.dragWidgetId) return; // avoid re-rendering mid-drag
     if (manual) $("refreshIcon").classList.add("spinning");
     try {
       const res = await fetch("/api/overview", { cache: "no-store" });
@@ -283,8 +316,36 @@
       state.system = data.system;
       state.services = data.services || [];
 
-      renderSystem(state.system);
-      renderServiceGroups();
+      if (data.dashboard && Array.isArray(data.dashboard.widgets) && data.dashboard.widgets.length > 0) {
+        if (!state.editMode) {
+          state.widgets = data.dashboard.widgets;
+          state.hasCustomLayout = true;
+        }
+      }
+
+      // Update header summary
+      if (state.system) {
+        $("hostSubline").textContent = `${state.system.hostname || "host"} · ${state.system.os}/${state.system.arch}`;
+        const rx = (state.system.network && state.system.network.rx_bytes_per_sec) || 0;
+        state.netHistory.push(rx);
+        if (state.netHistory.length > MAX_HISTORY_TICKS) state.netHistory.shift();
+      }
+      const runningCount = state.services.filter((s) => s.state === "running").length;
+      $("serviceSummaryText").textContent = `${runningCount} / ${state.services.length} online`;
+
+      // Record lightweight heartbeat ticks in browser memory
+      for (const svc of state.services) {
+        let hist = state.heartbeatHistory.get(svc.id);
+        if (!hist) {
+          hist = [];
+          state.heartbeatHistory.set(svc.id, hist);
+        }
+        const tick = svc.state === "running" ? "up" : (svc.state === "failed" ? "down" : "stopped");
+        hist.push(tick);
+        if (hist.length > MAX_HISTORY_TICKS) hist.shift();
+      }
+
+      renderBoard();
     } catch (err) {
       $("connDot").classList.add("offline");
       $("hostSubline").textContent = `Offline · ${err.message}`;
@@ -293,268 +354,1048 @@
     }
   }
 
-  function renderSystem(sys) {
-    if (!sys) return;
-    $("hostSubline").textContent = `${sys.hostname || "host"} · ${sys.os}/${sys.arch}`;
-    $("uptimeMeta").textContent = `Uptime: ${fmtUptime(sys.uptime_seconds)}`;
+  function isIntegrationWidget(type) {
+    return type === "qbittorrent" || type === "jellyfin" || type === "redis" || type === "pihole";
+  }
 
-    const mem = sys.memory || {};
-    if (mem.total_bytes > 0) {
-      $("ramPct").textContent = `${mem.used_percent.toFixed(0)}%`;
-      setBar($("ramBar"), mem.used_percent, 75, 88);
-      let meta = `${fmtBytes(mem.used_bytes)} / ${fmtBytes(mem.total_bytes)}`;
-      if (mem.swap_total_bytes > 0) meta += ` · Swap ${fmtBytes(mem.swap_used_bytes)}`;
-      $("ramMeta").textContent = meta;
-      $("ramAlert").classList.toggle("hidden", mem.used_percent < 85);
-    } else {
-      $("ramPct").textContent = "N/A";
-      $("ramMeta").textContent = "Linux /proc/meminfo";
-      $("ramAlert").classList.add("hidden");
+  async function pollVisibleIntegrations(force = false) {
+    if (document.hidden || state.dragWidgetId) return;
+    const visible = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard && isIntegrationWidget(w.type));
+    if (visible.length === 0) return;
+
+    await Promise.all(visible.map(async (w) => {
+      const targetId = w.service_id || "auto";
+      try {
+        const res = await fetch(`/api/integrations/${encodeURIComponent(targetId)}?kind=${encodeURIComponent(w.type)}`, { cache: "no-store" });
+        const data = await res.json();
+        state.integrations.set(w.id, { loading: false, res: data });
+      } catch (err) {
+        state.integrations.set(w.id, { loading: false, res: { ok: false, error: err.message } });
+      }
+    }));
+
+    if (!state.dragWidgetId) renderBoard();
+  }
+
+  // ============================================================
+  // Board Switching, Edit Mode & Layout Persistence
+  // ============================================================
+  function switchBoard(board) {
+    state.activeBoard = board;
+    localStorage.setItem("pidash-board", board);
+    for (const btn of document.querySelectorAll(".board-tab")) {
+      btn.classList.toggle("active", btn.dataset.board === board);
     }
+    renderBoard();
+    pollVisibleIntegrations(true);
+  }
 
-    const cpu = sys.cpu_percent || 0;
-    $("cpuPct").textContent = `${cpu.toFixed(1)}%`;
-    setBar($("cpuBar"), cpu, 70, 90);
-    const load = sys.load_avg || [0, 0, 0];
-    $("loadMeta").textContent = `Load: ${load[0].toFixed(2)}  ${load[1].toFixed(2)}  ${load[2].toFixed(2)}`;
+  function setEditMode(on) {
+    state.editMode = on;
+    document.body.classList.toggle("edit-mode", on);
+    $("btnEditBoard").classList.toggle("active", on);
+    $("editModeBar").classList.toggle("hidden", !on);
+    renderBoard();
+  }
 
-    if (typeof sys.temp_celsius === "number") {
-      $("tempVal").textContent = `${sys.temp_celsius.toFixed(1)}°C`;
-      setBar($("tempBar"), (sys.temp_celsius / 85) * 100, 75, 88);
-      $("tempSub").textContent = sys.temp_celsius >= 70 ? "Running warm" : "Normal thermal range";
-    } else {
-      $("tempVal").textContent = "N/A";
-      setBar($("tempBar"), 0, 75, 88);
-    }
-
-    const disks = sys.disks || [];
-    if (disks.length > 0) {
-      const d0 = disks[0];
-      $("diskPct").textContent = `${d0.used_percent.toFixed(0)}%`;
-      setBar($("diskBar"), d0.used_percent, 80, 92);
-      const summary = disks.map((d) => `${d.path} ${fmtBytes(d.used_bytes)}/${fmtBytes(d.total_bytes)}`).join(" · ");
-      $("diskMeta").textContent = summary;
-      $("diskMeta").title = summary;
-    } else {
-      $("diskPct").textContent = "N/A";
-      $("diskMeta").textContent = "No disks";
+  async function persistDashboardLayout(msg = "") {
+    try {
+      const res = await fetch("/api/dashboard", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ widgets: state.widgets }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+      state.hasCustomLayout = true;
+      if (data.dashboard && Array.isArray(data.dashboard.widgets)) {
+        state.widgets = data.dashboard.widgets;
+      }
+      if (msg) toast(msg, "ok");
+    } catch (err) {
+      toast(`Could not save layout: ${err.message}`, "err");
     }
   }
 
-  function renderServiceGroups() {
-    const runningCount = state.services.filter((s) => s.state === "running").length;
-    $("serviceSummaryText").textContent = `${runningCount} / ${state.services.length} online`;
+  function widgetRows(w) {
+    if (w.rows && w.rows >= MIN_ROWS && w.rows <= MAX_ROWS) return w.rows;
+    const meta = catalogEntry(w.type);
+    return meta.defaultRows || 2;
+  }
 
-    const q = state.search.trim().toLowerCase();
-    const filtered = state.services.filter((s) => {
-      if (!q) return true;
-      const hay = `${s.name} ${s.id} ${s.description || ""} ${s.unit || ""} ${s.category || ""} ${s.port || ""}`.toLowerCase();
-      return hay.includes(q);
+  function stepWidgetCols(widgetId, delta) {
+    const w = state.widgets.find((x) => x.id === widgetId);
+    if (!w) return;
+    const cur = w.cols || 6;
+    let idx = WIDTH_STEPS.findIndex((s) => s >= cur);
+    if (idx < 0) idx = WIDTH_STEPS.length - 1;
+    const nextIdx = Math.max(0, Math.min(WIDTH_STEPS.length - 1, idx + delta));
+    if (WIDTH_STEPS[nextIdx] === cur) return;
+    w.cols = WIDTH_STEPS[nextIdx];
+    renderBoard();
+    persistDashboardLayout();
+  }
+
+  function stepWidgetRows(widgetId, delta) {
+    const w = state.widgets.find((x) => x.id === widgetId);
+    if (!w) return;
+    const cur = widgetRows(w);
+    const next = Math.max(MIN_ROWS, Math.min(MAX_ROWS, cur + delta));
+    if (next === cur) return;
+    w.rows = next;
+    renderBoard();
+    persistDashboardLayout();
+  }
+
+  function reorderWidgets(srcId, dstId) {
+    if (!srcId || !dstId || srcId === dstId) return;
+    const srcIdx = state.widgets.findIndex((w) => w.id === srcId);
+    const dstIdx = state.widgets.findIndex((w) => w.id === dstId);
+    if (srcIdx < 0 || dstIdx < 0) return;
+    const [moved] = state.widgets.splice(srcIdx, 1);
+    state.widgets.splice(dstIdx, 0, moved);
+    renderBoard();
+    persistDashboardLayout("Widget order saved");
+  }
+
+  function attachCornerResize(handleEl, cardEl, widget) {
+    handleEl.addEventListener("pointerdown", (e) => {
+      if (!state.editMode) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const grid = $("widgetGrid");
+      const gridRect = grid.getBoundingClientRect();
+      const colWidth = gridRect.width / 12;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startCols = widget.cols || 6;
+      const startRows = widgetRows(widget);
+      let latestCols = startCols;
+      let latestRows = startRows;
+
+      cardEl.draggable = false;
+      cardEl.classList.add("resizing");
+      state.dragWidgetId = widget.id; // pause poll re-render while resizing
+
+      const onMove = (ev) => {
+        const diffCols = Math.round((ev.clientX - startX) / colWidth);
+        const diffRows = Math.round((ev.clientY - startY) / GRID_ROW_UNIT);
+        const nextCols = Math.max(2, Math.min(12, startCols + diffCols));
+        const nextRows = Math.max(MIN_ROWS, Math.min(MAX_ROWS, startRows + diffRows));
+        if (nextCols !== latestCols || nextRows !== latestRows) {
+          latestCols = nextCols;
+          latestRows = nextRows;
+          widget.cols = nextCols;
+          widget.rows = nextRows;
+          cardEl.style.setProperty("--cols", String(nextCols));
+          cardEl.style.setProperty("--rows", String(nextRows));
+          const lbl = cardEl.querySelector(".w-cols-lbl");
+          if (lbl) lbl.textContent = `${nextCols}×${nextRows}`;
+        }
+      };
+
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        state.dragWidgetId = null;
+        cardEl.classList.remove("resizing");
+        if (state.editMode) cardEl.draggable = true;
+        if (latestCols !== startCols || latestRows !== startRows) {
+          renderBoard();
+          persistDashboardLayout(`Resized to ${latestCols}×${latestRows}`);
+        }
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
     });
+  }
 
-    const container = $("serviceGroups");
-    container.innerHTML = "";
+  // ============================================================
+  // Board & Widget Renderers
+  // ============================================================
+  function catalogEntry(type) {
+    return WIDGET_CATALOG.find((c) => c.type === type) || WIDGET_CATALOG[0];
+  }
 
-    if (filtered.length === 0) {
+  function renderBoard() {
+    const grid = $("widgetGrid");
+    const tabWidgets = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard);
+    grid.innerHTML = "";
+
+    if (tabWidgets.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = "No services match your search.";
-      container.appendChild(empty);
+      empty.style.gridColumn = "span 12";
+      empty.innerHTML = `<div>No widgets on this board tab yet.</div>`;
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn-primary btn-sm";
+      addBtn.style.marginTop = "10px";
+      addBtn.textContent = "+ Add Widget";
+      addBtn.addEventListener("click", () => {
+        if (!state.editMode) setEditMode(true);
+        openAddWidgetModal();
+      });
+      empty.appendChild(addBtn);
+      grid.appendChild(empty);
       return;
     }
 
-    // Group services by category while preserving config order
-    const groups = new Map();
-    for (const svc of filtered) {
-      const cat = svc.category || "Services";
-      if (!groups.has(cat)) groups.set(cat, []);
-      groups.get(cat).push(svc);
-    }
-
-    for (const [cat, list] of groups.entries()) {
-      const section = document.createElement("section");
-      section.className = "group-section";
-
-      const heading = document.createElement("h2");
-      heading.className = "group-heading";
-
-      const icSpan = document.createElement("span");
-      icSpan.className = "group-icon";
-      icSpan.innerHTML = categoryIcon(cat);
-      heading.appendChild(icSpan);
-
-      heading.appendChild(document.createTextNode(cat));
-
-      const countSpan = document.createElement("span");
-      countSpan.className = "group-count";
-      countSpan.textContent = `(${list.length})`;
-      heading.appendChild(countSpan);
-
-      section.appendChild(heading);
-
-      const grid = document.createElement("div");
-      grid.className = "cards-grid";
-      for (const svc of list) {
-        grid.appendChild(buildServiceCard(svc));
-      }
-      section.appendChild(grid);
-      container.appendChild(section);
+    for (const w of tabWidgets) {
+      grid.appendChild(buildWidgetCard(w));
     }
   }
 
-  function makeTagBtn(cls, iconHtml, label, onClick, disabled = false) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `tag-btn ${cls}`;
-    btn.disabled = disabled;
-    btn.innerHTML = `${iconHtml}<span></span>`;
-    btn.querySelector("span").textContent = label;
-    btn.addEventListener("click", onClick);
-    return btn;
-  }
+  function buildWidgetCard(w) {
+    const meta = catalogEntry(w.type);
+    const card = document.createElement("section");
+    card.className = `widget-card widget-${w.type}`;
+    card.dataset.widgetId = w.id;
+    const colsVal = w.cols || meta.defaultCols || 6;
+    const rowsVal = widgetRows(w);
+    card.style.setProperty("--cols", String(colsVal));
+    card.style.setProperty("--rows", String(rowsVal));
 
-  function buildServiceCard(svc) {
-    const card = document.createElement("article");
-    const st = svc.state || "unknown";
-    card.className = `service-card state-${st}`;
-
-    const isBusy = state.busy.has(svc.id);
-    const isRunning = st === "running" || st === "starting";
-    const url = serviceUrl(svc);
-
-    const main = document.createElement("div");
-    main.className = "card-main";
-    main.appendChild(buildServiceIconEl(svc, () => openServiceModal(svc.id)));
-
-    const info = document.createElement("div");
-    info.className = "card-info";
-
-    const titleLine = document.createElement("div");
-    titleLine.className = "card-title-line";
-
-    if (url) {
-      const a = document.createElement("a");
-      a.className = "card-name";
-      a.href = url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = svc.name;
-      titleLine.appendChild(a);
-    } else {
-      const span = document.createElement("span");
-      span.className = "card-name";
-      span.textContent = svc.name;
-      titleLine.appendChild(span);
-    }
-
-    const titleRight = document.createElement("div");
-    titleRight.className = "card-title-right";
-
-    const status = document.createElement("span");
-    status.className = `status-inline status-${st}`;
-    const dot = document.createElement("span");
-    dot.className = "status-dot";
-    status.appendChild(dot);
-    status.appendChild(document.createTextNode(st === "running" ? "online" : st));
-    titleRight.appendChild(status);
-
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.className = "card-edit-btn";
-    editBtn.title = "Edit service & icon";
-    editBtn.setAttribute("aria-label", `Edit ${svc.name}`);
-    editBtn.innerHTML = ICONS.edit;
-    editBtn.addEventListener("click", () => openServiceModal(svc.id));
-    titleRight.appendChild(editBtn);
-
-    titleLine.appendChild(titleRight);
-
-    info.appendChild(titleLine);
-
-    // Compact Homer smart-card telemetry line
-    const sub = document.createElement("div");
-    sub.className = "card-sub";
-    const parts = [];
-    if (svc.memory_bytes > 0) parts.push(fmtBytes(svc.memory_bytes));
-    if (svc.uptime_seconds > 0) parts.push(`up ${fmtUptime(svc.uptime_seconds)}`);
-    if (svc.port > 0) parts.push(`:${svc.port}`);
-    if (parts.length > 0) {
-      parts.forEach((p, idx) => {
-        if (idx > 0) {
-          const sep = document.createElement("span");
-          sep.className = "sep";
-          sep.textContent = "|";
-          sub.appendChild(sep);
-        }
-        sub.appendChild(document.createTextNode(p));
+    if (state.editMode) {
+      card.draggable = true;
+      card.addEventListener("dragstart", (e) => {
+        state.dragWidgetId = w.id;
+        card.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", w.id);
       });
-    } else {
-      sub.textContent = svc.description || svc.unit || svc.command || svc.type;
-    }
-    info.appendChild(sub);
-
-    main.appendChild(info);
-    card.appendChild(main);
-
-    if (svc.error) {
-      const errBox = document.createElement("div");
-      errBox.className = "card-error";
-      errBox.textContent = svc.error;
-      card.appendChild(errBox);
-    }
-
-    // Compact Homer-style action tag strip
-    const tags = document.createElement("div");
-    tags.className = "card-tags";
-
-    if (isRunning) {
-      tags.appendChild(
-        makeTagBtn(
-          "tag-stop",
-          isBusy ? ICONS.spinner : ICONS.stop,
-          isBusy ? "Stopping..." : "Stop",
-          () => runServiceAction(svc, "stop"),
-          isBusy
-        )
-      );
-    } else {
-      tags.appendChild(
-        makeTagBtn(
-          "tag-start",
-          isBusy ? ICONS.spinner : ICONS.play,
-          isBusy ? "Starting..." : "Start",
-          () => runServiceAction(svc, "start"),
-          isBusy
-        )
-      );
+      card.addEventListener("dragend", () => {
+        state.dragWidgetId = null;
+        card.classList.remove("dragging");
+        for (const el of document.querySelectorAll(".widget-card.drag-over")) {
+          el.classList.remove("drag-over");
+        }
+      });
+      card.addEventListener("dragover", (e) => {
+        if (!state.dragWidgetId || state.dragWidgetId === w.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        card.classList.add("drag-over");
+      });
+      card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+      card.addEventListener("drop", (e) => {
+        e.preventDefault();
+        card.classList.remove("drag-over");
+        const srcId = state.dragWidgetId || e.dataTransfer.getData("text/plain");
+        reorderWidgets(srcId, w.id);
+      });
     }
 
-    tags.appendChild(
-      makeTagBtn("tag-restart", ICONS.restart, "Restart", () => runServiceAction(svc, "restart"), isBusy)
-    );
+    // Header
+    const head = document.createElement("div");
+    head.className = "widget-head";
 
-    tags.appendChild(
-      makeTagBtn("tag-logs", ICONS.logs, "Logs", () => openLogs(svc.id, svc.name, svc.unit || svc.command || svc.type))
-    );
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "widget-title-wrap";
+    const ic = document.createElement("span");
+    ic.className = "widget-title-icon";
+    ic.innerHTML = ICONS[meta.icon] || ICONS.activity;
+    titleWrap.appendChild(ic);
+    const h2 = document.createElement("h2");
+    h2.className = "widget-title";
+    h2.textContent = w.title || meta.title;
+    titleWrap.appendChild(h2);
+    head.appendChild(titleWrap);
 
-    if (url) {
-      const link = document.createElement("a");
-      link.className = "tag-btn tag-open";
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.innerHTML = `${ICONS.external}<span>Open</span>`;
-      tags.appendChild(link);
-    }
+    const headRight = document.createElement("div");
+    headRight.className = "widget-head-right";
 
-    card.appendChild(tags);
+    const metaSlot = document.createElement("span");
+    metaSlot.className = "widget-meta-slot";
+    headRight.appendChild(metaSlot);
+
+    // Edit Mode controls
+    const editCtrls = document.createElement("div");
+    editCtrls.className = "widget-edit-controls";
+
+    const grip = document.createElement("span");
+    grip.className = "w-drag-grip";
+    grip.title = "Drag to reorder";
+    grip.textContent = "⠿";
+    editCtrls.appendChild(grip);
+
+    const decW = document.createElement("button");
+    decW.type = "button";
+    decW.className = "w-ctrl-btn";
+    decW.title = "Narrower (width)";
+    decW.textContent = "◀";
+    decW.addEventListener("click", (e) => { e.stopPropagation(); stepWidgetCols(w.id, -1); });
+    editCtrls.appendChild(decW);
+
+    const incW = document.createElement("button");
+    incW.type = "button";
+    incW.className = "w-ctrl-btn";
+    incW.title = "Wider (width)";
+    incW.textContent = "▶";
+    incW.addEventListener("click", (e) => { e.stopPropagation(); stepWidgetCols(w.id, 1); });
+    editCtrls.appendChild(incW);
+
+    const decH = document.createElement("button");
+    decH.type = "button";
+    decH.className = "w-ctrl-btn";
+    decH.title = "Shorter (height)";
+    decH.textContent = "▲";
+    decH.addEventListener("click", (e) => { e.stopPropagation(); stepWidgetRows(w.id, -1); });
+    editCtrls.appendChild(decH);
+
+    const incH = document.createElement("button");
+    incH.type = "button";
+    incH.className = "w-ctrl-btn";
+    incH.title = "Taller (height)";
+    incH.textContent = "▼";
+    incH.addEventListener("click", (e) => { e.stopPropagation(); stepWidgetRows(w.id, 1); });
+    editCtrls.appendChild(incH);
+
+    const colsLbl = document.createElement("span");
+    colsLbl.className = "w-cols-lbl widget-meta-pill";
+    colsLbl.title = "Width × Height";
+    colsLbl.textContent = `${colsVal}×${rowsVal}`;
+    editCtrls.appendChild(colsLbl);
+
+    const cfgBtn = document.createElement("button");
+    cfgBtn.type = "button";
+    cfgBtn.className = "w-ctrl-btn";
+    cfgBtn.title = "Widget settings";
+    cfgBtn.innerHTML = ICONS.gear;
+    cfgBtn.addEventListener("click", (e) => { e.stopPropagation(); openEditWidgetModal(w.id); });
+    editCtrls.appendChild(cfgBtn);
+
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.className = "w-ctrl-btn danger";
+    rmBtn.title = "Remove widget";
+    rmBtn.textContent = "×";
+    rmBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.widgets = state.widgets.filter((x) => x.id !== w.id);
+      renderBoard();
+      persistDashboardLayout("Widget removed");
+    });
+    editCtrls.appendChild(rmBtn);
+
+    headRight.appendChild(editCtrls);
+    head.appendChild(headRight);
+    card.appendChild(head);
+
+    // Body
+    const body = document.createElement("div");
+    body.className = "widget-body";
+    renderWidgetBody(w, body, metaSlot);
+    card.appendChild(body);
+
+    // Resize handle
+    const resizer = document.createElement("div");
+    resizer.className = "widget-resize-handle";
+    resizer.title = "Drag to resize width & height";
+    attachCornerResize(resizer, card, w);
+    card.appendChild(resizer);
+
     return card;
   }
 
+  function renderWidgetBody(w, body, metaSlot) {
+    switch (w.type) {
+      case "clock":
+        renderClockWidget(body, metaSlot);
+        break;
+      case "system_rings":
+        renderSystemRingsWidget(body, metaSlot);
+        break;
+      case "service_switches":
+        renderServiceSwitchesWidget(w, body, metaSlot);
+        break;
+      case "launchpad":
+        renderLaunchpadWidget(w, body, metaSlot);
+        break;
+      case "health_monitor":
+        renderHealthMonitorWidget(body, metaSlot);
+        break;
+      case "network_io":
+        renderNetworkWidget(body, metaSlot);
+        break;
+      case "qbittorrent":
+        renderQbitWidget(w, body, metaSlot);
+        break;
+      case "jellyfin":
+        renderJellyfinWidget(w, body, metaSlot);
+        break;
+      case "redis":
+        renderRedisWidget(w, body, metaSlot);
+        break;
+      case "pihole":
+        renderPiholeWidget(w, body, metaSlot);
+        break;
+      case "notes":
+        renderNotesWidget(w, body);
+        break;
+      default:
+        body.textContent = `Unknown widget type: ${w.type}`;
+    }
+  }
+
+  function renderClockWidget(body, metaSlot) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const dateStr = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    const up = state.system ? `Up ${fmtUptime(state.system.uptime_seconds)}` : "Connecting...";
+    if (state.system && state.system.hostname) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill">${escapeHtml(state.system.hostname)}</span>`;
+    }
+    body.classList.add("clock-widget-body");
+    body.innerHTML = `
+      <div class="clock-time" data-clock-time>${hh}:${mm}</div>
+      <div class="clock-date" data-clock-date>${escapeHtml(dateStr)}</div>
+      <div class="clock-uptime">${escapeHtml(up)}</div>
+    `;
+  }
+
+  function buildRingSVG(pct, valText, label, subText, warnAt, critAt) {
+    const clamped = Math.max(0, Math.min(100, pct || 0));
+    const r = 27;
+    const circ = 2 * Math.PI * r;
+    const offset = circ - (clamped / 100) * circ;
+    const lvl = pctLevel(clamped, warnAt, critAt);
+    return `
+      <div class="ring-tile">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 68 68">
+            <circle class="ring-track" cx="34" cy="34" r="${r}"></circle>
+            <circle class="ring-progress ${lvl}" cx="34" cy="34" r="${r}" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-val">${escapeHtml(valText)}</span>
+          </div>
+        </div>
+        <div class="ring-lbl">${escapeHtml(label)}</div>
+        <div class="ring-sub" title="${escapeHtml(subText)}">${escapeHtml(subText)}</div>
+      </div>
+    `;
+  }
+
+  function renderSystemRingsWidget(body, metaSlot) {
+    const sys = state.system;
+    if (!sys) {
+      body.innerHTML = `<div class="integ-empty">Waiting for system telemetry...</div>`;
+      return;
+    }
+
+    const mem = sys.memory || {};
+    const cpu = sys.cpu_percent || 0;
+    const load = sys.load_avg || [0, 0, 0];
+    const hasTemp = typeof sys.temp_celsius === "number";
+    const tempPct = hasTemp ? (sys.temp_celsius / 85) * 100 : 0;
+    const disks = sys.disks || [];
+    const d0 = disks[0];
+
+    const memWarn = mem.used_percent >= 85;
+    metaSlot.innerHTML = memWarn
+      ? `<span class="widget-meta-pill warn">High RAM</span>`
+      : `<span class="widget-meta-pill">Load ${load[0].toFixed(2)}</span>`;
+
+    const ringsHTML = `
+      <div class="rings-grid">
+        ${buildRingSVG(cpu, `${cpu.toFixed(0)}%`, "CPU", `Load ${load[0].toFixed(2)} ${load[1].toFixed(2)}`, 70, 90)}
+        ${buildRingSVG(tempPct, hasTemp ? `${sys.temp_celsius.toFixed(0)}°C` : "N/A", "Temp", hasTemp ? (sys.temp_celsius >= 70 ? "Warm" : "Normal") : "SoC", 75, 88)}
+        ${buildRingSVG(mem.used_percent || 0, mem.total_bytes > 0 ? `${mem.used_percent.toFixed(0)}%` : "N/A", "Memory", mem.total_bytes > 0 ? `${fmtBytes(mem.used_bytes)}/${fmtBytes(mem.total_bytes)}` : "N/A", 75, 88)}
+        ${buildRingSVG(d0 ? d0.used_percent : 0, d0 ? `${d0.used_percent.toFixed(0)}%` : "N/A", "Storage", d0 ? `${fmtBytes(d0.free_bytes)} free` : "No disks", 80, 92)}
+      </div>
+    `;
+
+    let disksHTML = "";
+    if (disks.length > 0) {
+      disksHTML = `<div class="disk-bars-list">` + disks.map((d) => {
+        const lvl = pctLevel(d.used_percent, 80, 92);
+        return `
+          <div class="disk-bar-row">
+            <div class="disk-bar-top">
+              <span class="disk-path">${escapeHtml(d.path)}</span>
+              <span class="disk-pct">${d.used_percent.toFixed(0)}%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${lvl}" style="width:${Math.min(100, d.used_percent).toFixed(1)}%"></div></div>
+            <div class="disk-bar-foot">
+              <span>Used ${fmtBytes(d.used_bytes)}</span>
+              <span>${fmtBytes(d.free_bytes)} Available</span>
+            </div>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    }
+
+    body.innerHTML = ringsHTML + disksHTML;
+  }
+
+  function renderServiceSwitchesWidget(w, body, metaSlot) {
+    const baseList = filteredServices(w.category || "");
+    const categories = [];
+    const seen = new Set();
+    for (const s of baseList) {
+      const c = s.category || "General";
+      if (!seen.has(c)) { seen.add(c); categories.push(c); }
+    }
+
+    const activeCat = state.switchCategoryByWidget.get(w.id) || "All";
+    const visible = activeCat === "All"
+      ? baseList
+      : baseList.filter((s) => (s.category || "General") === activeCat);
+
+    const runningCount = visible.filter((s) => s.state === "running").length;
+    metaSlot.innerHTML = `<span class="widget-meta-pill ${runningCount > 0 ? "ok" : ""}">${runningCount}/${visible.length} active</span>`;
+
+    // Category pill bar (when multiple categories exist and widget isn't locked to one)
+    if (!w.category && categories.length > 1) {
+      const catBar = document.createElement("div");
+      catBar.className = "switch-cat-bar";
+      for (const cat of ["All", ...categories]) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `cat-chip ${activeCat === cat ? "active" : ""}`;
+        chip.textContent = cat;
+        chip.addEventListener("click", () => {
+          state.switchCategoryByWidget.set(w.id, cat);
+          renderBoard();
+        });
+        catBar.appendChild(chip);
+      }
+      body.appendChild(catBar);
+    }
+
+    if (visible.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "integ-empty";
+      empty.textContent = "No matching services.";
+      body.appendChild(empty);
+      return;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "switches-grid";
+
+    for (const svc of visible) {
+      const st = svc.state || "unknown";
+      const isRunning = st === "running" || st === "starting";
+      const isBusy = state.busy.has(svc.id);
+      const url = serviceUrl(svc);
+
+      const tile = document.createElement("article");
+      tile.className = `switch-tile state-${st}`;
+
+      const top = document.createElement("div");
+      top.className = "switch-top";
+
+      const ident = document.createElement("div");
+      ident.className = "switch-ident";
+      ident.appendChild(buildServiceIconEl(svc, () => openServiceModal(svc.id)));
+
+      const meta = document.createElement("div");
+      meta.className = "switch-meta";
+      if (url) {
+        const a = document.createElement("a");
+        a.className = "switch-name";
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = svc.name;
+        meta.appendChild(a);
+      } else {
+        const sp = document.createElement("span");
+        sp.className = "switch-name";
+        sp.textContent = svc.name;
+        meta.appendChild(sp);
+      }
+
+      const subParts = [];
+      if (svc.memory_bytes > 0) subParts.push(fmtBytes(svc.memory_bytes));
+      if (svc.uptime_seconds > 0) subParts.push(`up ${fmtUptime(svc.uptime_seconds)}`);
+      if (svc.port > 0) subParts.push(`:${svc.port}`);
+      const sub = document.createElement("div");
+      sub.className = "switch-sub";
+      sub.textContent = subParts.length > 0 ? subParts.join(" · ") : (svc.description || svc.unit || svc.type);
+      meta.appendChild(sub);
+
+      ident.appendChild(meta);
+      top.appendChild(ident);
+
+      // Homarr-style Power Toggle Switch
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = `power-switch ${isRunning ? "on" : ""}`;
+      toggle.disabled = isBusy;
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", String(isRunning));
+      toggle.title = isRunning ? `Stop ${svc.name}` : `Start ${svc.name}`;
+      toggle.setAttribute("aria-label", toggle.title);
+      toggle.addEventListener("click", () => runServiceAction(svc, isRunning ? "stop" : "start"));
+      top.appendChild(toggle);
+
+      tile.appendChild(top);
+
+      if (svc.error) {
+        const err = document.createElement("div");
+        err.className = "card-error";
+        err.textContent = svc.error;
+        tile.appendChild(err);
+      }
+
+      const bottom = document.createElement("div");
+      bottom.className = "switch-bottom";
+
+      const badge = document.createElement("span");
+      badge.className = `switch-state-badge status-${st}`;
+      badge.innerHTML = `<span class="status-dot"></span><span>${isBusy ? "working..." : (st === "running" ? "online" : st)}</span>`;
+      bottom.appendChild(badge);
+
+      const actions = document.createElement("div");
+      actions.className = "switch-actions";
+
+      const rstBtn = document.createElement("button");
+      rstBtn.type = "button";
+      rstBtn.className = "sw-btn";
+      rstBtn.disabled = isBusy;
+      rstBtn.title = "Restart";
+      rstBtn.innerHTML = `${ICONS.restart}`;
+      rstBtn.addEventListener("click", () => runServiceAction(svc, "restart"));
+      actions.appendChild(rstBtn);
+
+      const logBtn = document.createElement("button");
+      logBtn.type = "button";
+      logBtn.className = "sw-btn";
+      logBtn.title = "View Logs";
+      logBtn.innerHTML = `${ICONS.logs}<span>Logs</span>`;
+      logBtn.addEventListener("click", () => openLogs(svc.id, svc.name, svc.unit || svc.command || svc.type));
+      actions.appendChild(logBtn);
+
+      if (url) {
+        const openA = document.createElement("a");
+        openA.className = "sw-btn sw-open";
+        openA.href = url;
+        openA.target = "_blank";
+        openA.rel = "noopener noreferrer";
+        openA.title = `Open ${url}`;
+        openA.innerHTML = `${ICONS.external}<span>Open</span>`;
+        actions.appendChild(openA);
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "sw-btn";
+      editBtn.title = "Edit service & icon";
+      editBtn.innerHTML = ICONS.edit;
+      editBtn.addEventListener("click", () => openServiceModal(svc.id));
+      actions.appendChild(editBtn);
+
+      bottom.appendChild(actions);
+      tile.appendChild(bottom);
+      grid.appendChild(tile);
+    }
+
+    body.appendChild(grid);
+  }
+
+  function renderLaunchpadWidget(w, body, metaSlot) {
+    const list = filteredServices(w.category || "");
+    metaSlot.innerHTML = `<span class="widget-meta-pill">${list.length} apps</span>`;
+    if (list.length === 0) {
+      body.innerHTML = `<div class="integ-empty">No services to launch.</div>`;
+      return;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "launchpad-grid";
+
+    for (const svc of list) {
+      const url = serviceUrl(svc);
+      const tile = document.createElement(url ? "a" : "button");
+      tile.className = "launch-tile";
+      if (url) {
+        tile.href = url;
+        tile.target = "_blank";
+        tile.rel = "noopener noreferrer";
+      } else {
+        tile.type = "button";
+        tile.addEventListener("click", () => openServiceModal(svc.id));
+      }
+
+      tile.appendChild(buildServiceIconEl(svc));
+
+      const info = document.createElement("div");
+      info.className = "launch-info";
+      info.innerHTML = `
+        <div class="launch-name">${escapeHtml(svc.name)}</div>
+        <div class="launch-port">${svc.port ? `:${svc.port}` : escapeHtml(svc.category || svc.type)}</div>
+      `;
+      tile.appendChild(info);
+
+      const dot = document.createElement("span");
+      dot.className = `launch-dot ${svc.state || ""}`;
+      dot.title = svc.state || "unknown";
+      tile.appendChild(dot);
+
+      grid.appendChild(tile);
+    }
+
+    body.appendChild(grid);
+  }
+
+  function renderHealthMonitorWidget(body, metaSlot) {
+    const list = filteredServices("");
+    const upCount = list.filter((s) => s.state === "running").length;
+    const downCount = list.length - upCount;
+
+    metaSlot.innerHTML = downCount === 0 && list.length > 0
+      ? `<span class="widget-meta-pill ok">All healthy</span>`
+      : `<span class="widget-meta-pill warn">${upCount} Up · ${downCount} Off</span>`;
+
+    const summary = document.createElement("div");
+    summary.className = "health-summary";
+    summary.innerHTML = `
+      <div class="health-counts">
+        <span class="health-up">● ${upCount} Up</span>
+        <span class="health-down">● ${downCount} Stopped/Down</span>
+      </div>
+      <span>Live poll (${POLL_MS / 1000}s)</span>
+    `;
+    body.appendChild(summary);
+
+    const rows = document.createElement("div");
+    rows.className = "health-rows";
+
+    for (const svc of list) {
+      const st = svc.state || "unknown";
+      const row = document.createElement("div");
+      row.className = "health-row";
+
+      const left = document.createElement("div");
+      left.className = "health-row-left";
+      left.innerHTML = `
+        <span class="status-dot ${st === "running" ? "" : ""}" style="background:${st === "running" ? "var(--green-soft)" : (st === "failed" ? "var(--red)" : "#6c727f")}"></span>
+        <span class="health-row-name">${escapeHtml(svc.name)}</span>
+        <span class="health-row-state">${svc.memory_bytes > 0 ? fmtBytes(svc.memory_bytes) : escapeHtml(st)}</span>
+      `;
+      row.appendChild(left);
+
+      const right = document.createElement("div");
+      right.className = "health-row-right";
+
+      const strip = document.createElement("div");
+      strip.className = "heartbeat-strip";
+      const hist = state.heartbeatHistory.get(svc.id) || [];
+      const pad = Math.max(0, 14 - hist.length);
+      for (let i = 0; i < pad; i++) {
+        const b = document.createElement("span");
+        b.className = "hb-bar";
+        strip.appendChild(b);
+      }
+      for (const tick of hist.slice(-14)) {
+        const b = document.createElement("span");
+        b.className = `hb-bar ${tick}`;
+        strip.appendChild(b);
+      }
+      right.appendChild(strip);
+
+      const logBtn = document.createElement("button");
+      logBtn.type = "button";
+      logBtn.className = "sw-btn";
+      logBtn.innerHTML = ICONS.logs;
+      logBtn.title = `Logs for ${svc.name}`;
+      logBtn.addEventListener("click", () => openLogs(svc.id, svc.name, svc.unit || svc.command || svc.type));
+      right.appendChild(logBtn);
+
+      row.appendChild(right);
+      rows.appendChild(row);
+    }
+
+    body.appendChild(rows);
+  }
+
+  function renderNetworkWidget(body, metaSlot) {
+    const net = (state.system && state.system.network) || {};
+    const iface = net.interface || "eth0";
+    metaSlot.innerHTML = `<span class="widget-meta-pill">${escapeHtml(iface)}</span>`;
+
+    const samples = state.netHistory.length > 1 ? state.netHistory : [0, net.rx_bytes_per_sec || 0];
+    const maxVal = Math.max(1024, ...samples);
+    const pts = samples.map((v, i) => {
+      const x = (i / Math.max(1, samples.length - 1)) * 200;
+      const y = 40 - (v / maxVal) * 34;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+
+    body.innerHTML = `
+      <div class="net-stats-grid">
+        <div class="stat-tile accent-green">
+          <div class="stat-tile-val">↓ ${escapeHtml(fmtRate(net.rx_bytes_per_sec))}</div>
+          <div class="stat-tile-lbl">Download (RX)</div>
+        </div>
+        <div class="stat-tile accent-red">
+          <div class="stat-tile-val">↑ ${escapeHtml(fmtRate(net.tx_bytes_per_sec))}</div>
+          <div class="stat-tile-lbl">Upload (TX)</div>
+        </div>
+      </div>
+      <div class="sparkline-box">
+        <svg class="sparkline-svg" viewBox="0 0 200 44" preserveAspectRatio="none">
+          <polyline fill="none" stroke="var(--accent-bright)" stroke-width="2" stroke-linejoin="round" points="${pts}"></polyline>
+        </svg>
+        <div class="net-foot">
+          <span>Total RX: ${escapeHtml(fmtBytes(net.rx_total_bytes))}</span>
+          <span>Total TX: ${escapeHtml(fmtBytes(net.tx_total_bytes))}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderIntegrationError(w, body, res) {
+    const wrap = document.createElement("div");
+    wrap.className = "integ-empty";
+    const msg = document.createElement("div");
+    msg.textContent = (res && res.error) ? res.error : "Loading integration...";
+    wrap.appendChild(msg);
+
+    const svcMatch = findLinkedService(w);
+    if (svcMatch) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ctrl-btn";
+      btn.textContent = `Configure ${svcMatch.name} Integration`;
+      btn.addEventListener("click", () => openServiceModal(svcMatch.id));
+      wrap.appendChild(btn);
+    }
+    body.appendChild(wrap);
+  }
+
+  function findLinkedService(w) {
+    if (w.service_id && w.service_id !== "auto") {
+      return state.services.find((s) => s.id === w.service_id) || null;
+    }
+    return state.services.find((s) => {
+      const hay = `${s.id} ${s.name} ${s.icon || ""} ${s.unit || ""}`.toLowerCase();
+      return hay.includes(w.type);
+    }) || null;
+  }
+
+  function renderQbitWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to qBittorrent...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    const torrents = d.torrents || [];
+    metaSlot.innerHTML = `<span class="widget-meta-pill ${res.mock ? "" : "ok"}">${res.mock ? "Demo" : `${torrents.length} active`}</span>`;
+
+    if (torrents.length === 0) {
+      body.innerHTML = `<div class="integ-empty">No active torrents in qBittorrent.</div>`;
+    } else {
+      const rows = torrents.slice(0, 6).map((t) => {
+        const stLower = String(t.state || "").toLowerCase();
+        const barCls = stLower === "leeching" ? "dl" : (stLower === "stalled" ? "warn" : "");
+        return `
+          <tr>
+            <td class="torrent-name" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</td>
+            <td>
+              <div class="mini-prog">
+                <span>${t.progress}%</span>
+                <div class="mini-prog-track"><div class="mini-prog-fill ${barCls}" style="width:${t.progress}%"></div></div>
+              </div>
+            </td>
+            <td>${t.dl_speed > 0 ? escapeHtml(fmtRate(t.dl_speed)) : "—"}</td>
+            <td><span class="state-tag ${stLower}">${escapeHtml(t.state)}</span></td>
+          </tr>
+        `;
+      }).join("");
+
+      body.innerHTML = `
+        <table class="integ-table">
+          <thead><tr><th>Name</th><th>Progress</th><th>Down</th><th>State</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "integ-footer";
+    foot.innerHTML = `
+      <span>↓ ${escapeHtml(fmtRate(d.dl_speed))} · ↑ ${escapeHtml(fmtRate(d.up_speed))}</span>
+      <span>${torrents.length} torrents</span>
+    `;
+    body.appendChild(foot);
+  }
+
+  function renderJellyfinWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to Jellyfin...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    const streams = d.streams || [];
+    const counts = d.counts || {};
+    metaSlot.innerHTML = `<span class="widget-meta-pill ${streams.length > 0 ? "ok" : ""}">${streams.length} streaming</span>`;
+
+    if (streams.length === 0) {
+      body.innerHTML = `<div class="integ-empty">No active Jellyfin streams right now.</div>`;
+    } else {
+      const list = document.createElement("div");
+      list.className = "stream-list";
+      for (const s of streams.slice(0, 5)) {
+        const isTranscode = String(s.play_method || "").toLowerCase().includes("transcode");
+        const row = document.createElement("div");
+        row.className = "stream-row";
+        row.innerHTML = `
+          <div class="stream-user">
+            <div class="stream-user-name">${escapeHtml(s.user || "User")}</div>
+            <div class="stream-device">${escapeHtml(s.device || "")}</div>
+          </div>
+          <div class="stream-now">
+            <div class="stream-title">${escapeHtml(s.title || "")} ${s.paused ? `<span class="state-tag paused">PAUSED</span>` : ""}</div>
+            <div class="mini-prog">
+              <div class="mini-prog-track"><div class="mini-prog-fill ${s.paused ? "warn" : "dl"}" style="width:${s.progress || 0}%"></div></div>
+              <span>${s.progress || 0}%</span>
+            </div>
+          </div>
+          <div class="stream-badges">
+            <span class="state-tag ${isTranscode ? "transcode" : "direct"}">${isTranscode ? "TRANSCODE" : "DIRECT PLAY"}</span>
+            <span class="stream-device">${escapeHtml(s.resolution || "")}</span>
+          </div>
+        `;
+        list.appendChild(row);
+      }
+      body.appendChild(list);
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "integ-footer";
+    foot.innerHTML = `
+      <div class="lib-counts">
+        <span>Movies: <strong>${counts.movies || 0}</strong></span>
+        <span>Series: <strong>${counts.series || 0}</strong></span>
+        <span>Episodes: <strong>${counts.episodes || 0}</strong></span>
+      </div>
+      <span>${res.mock ? "Demo Integration" : `${res.latency_ms || 0}ms`}</span>
+    `;
+    body.appendChild(foot);
+  }
+
+  function renderRedisWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to Redis...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    metaSlot.innerHTML = `<span class="widget-meta-pill ok">v${escapeHtml(d.version || "?")}</span>`;
+    body.innerHTML = `
+      <div class="stats-4-grid">
+        <div class="stat-tile accent-red">
+          <div class="stat-tile-val">${escapeHtml(d.used_memory_human || "0B")}</div>
+          <div class="stat-tile-lbl">Memory Used</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-val">${Number(d.total_keys || 0).toLocaleString()}</div>
+          <div class="stat-tile-lbl">Total Keys</div>
+        </div>
+        <div class="stat-tile accent-green">
+          <div class="stat-tile-val">${d.hit_rate_percent || 0}%</div>
+          <div class="stat-tile-lbl">Cache Hit Rate</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-val">${d.connected_clients || 0} <span style="font-size:12px;color:var(--muted)">(${d.ops_per_sec || 0} ops/s)</span></div>
+          <div class="stat-tile-lbl">Clients / Throughput</div>
+        </div>
+      </div>
+      <div class="integ-footer">
+        <span>Redis Uptime: ${escapeHtml(fmtUptime(d.uptime_seconds))}</span>
+        <span>${res.mock ? "Demo Integration" : `${res.latency_ms || 0}ms`}</span>
+      </div>
+    `;
+  }
+
+  function renderPiholeWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to Pi-hole...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    metaSlot.innerHTML = `<span class="widget-meta-pill ok">${Number(d.percent_blocked || 0).toFixed(1)}% blocked</span>`;
+    body.innerHTML = `
+      <div class="stats-4-grid">
+        <div class="stat-tile accent-red">
+          <div class="stat-tile-val">${Number(d.blocked_today || 0).toLocaleString()}</div>
+          <div class="stat-tile-lbl">Blocked Today</div>
+        </div>
+        <div class="stat-tile accent-red">
+          <div class="stat-tile-val">${Number(d.percent_blocked || 0).toFixed(1)}%</div>
+          <div class="stat-tile-lbl">Percent Blocked</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-val">${Number(d.queries_today || 0).toLocaleString()}</div>
+          <div class="stat-tile-lbl">Queries Today</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-val">${Number(d.domains_on_blocklist || 0).toLocaleString()}</div>
+          <div class="stat-tile-lbl">Domains on Blocklist</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderNotesWidget(w, body) {
+    const div = document.createElement("div");
+    div.className = "notes-text";
+    div.textContent = w.text || "Click the pencil icon in the top bar to edit this note or drag & resize widgets.";
+    body.appendChild(div);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // ============================================================
+  // Service Start / Stop / Restart
+  // ============================================================
   async function runServiceAction(svc, action) {
     if (state.busy.has(svc.id)) return;
     state.busy.add(svc.id);
-    renderServiceGroups();
+    renderBoard();
 
     try {
       const res = await fetch(`/api/services/${encodeURIComponent(svc.id)}/${action}`, { method: "POST" });
@@ -562,20 +1403,124 @@
       if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
       toast(`${svc.name}: ${action}ed`, "ok");
       await fetchOverview();
+      pollVisibleIntegrations(true);
     } catch (err) {
       toast(`${svc.name} ${action} failed: ${err.message}`, "err");
     } finally {
       state.busy.delete(svc.id);
-      renderServiceGroups();
+      renderBoard();
     }
   }
 
-  function syncBodyScroll() {
-    const locked = state.log.open || state.cfg.open || state.modal.open;
-    document.body.style.overflow = locked ? "hidden" : "";
+  // ============================================================
+  // Widget Gallery & Widget Settings Modals
+  // ============================================================
+  function closeAllModals() {
+    state.modal.open = false;
+    state.modal.kind = null;
+    state.modal.editId = null;
+    state.modal.editWidgetId = null;
+    $("modalBackdrop").classList.add("hidden");
+    $("serviceModal").classList.add("hidden");
+    $("addWidgetModal").classList.add("hidden");
+    $("editWidgetModal").classList.add("hidden");
+    syncBodyScroll();
   }
 
+  function openAddWidgetModal() {
+    closeAllModals();
+    state.modal.open = true;
+    state.modal.kind = "addWidget";
+
+    const gallery = $("widgetGallery");
+    gallery.innerHTML = "";
+    for (const item of WIDGET_CATALOG) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gallery-card";
+      btn.innerHTML = `
+        <div class="gallery-ic">${ICONS[item.icon] || ICONS.activity}</div>
+        <div>
+          <div class="gallery-title">${escapeHtml(item.title)}</div>
+          <div class="gallery-desc">${escapeHtml(item.desc)}</div>
+        </div>
+      `;
+      btn.addEventListener("click", () => {
+        const newW = {
+          id: `w-${item.type}-${Date.now().toString(36)}`,
+          type: item.type,
+          title: item.title,
+          tab: state.activeBoard,
+          cols: item.defaultCols,
+          rows: item.defaultRows || 2,
+        };
+        if (item.integrationKind) newW.service_id = "auto";
+        if (item.supportsText) newW.text = "Homelab notes & reminders...";
+        state.widgets.push(newW);
+        closeAllModals();
+        renderBoard();
+        persistDashboardLayout(`Added "${item.title}" widget`);
+        if (isIntegrationWidget(newW.type)) pollVisibleIntegrations(true);
+      });
+      gallery.appendChild(btn);
+    }
+
+    $("modalBackdrop").classList.remove("hidden");
+    $("addWidgetModal").classList.remove("hidden");
+    syncBodyScroll();
+  }
+
+  function openEditWidgetModal(widgetId) {
+    const w = state.widgets.find((x) => x.id === widgetId);
+    if (!w) return;
+    closeAllModals();
+    state.modal.open = true;
+    state.modal.kind = "editWidget";
+    state.modal.editWidgetId = widgetId;
+
+    const meta = catalogEntry(w.type);
+    $("editWidgetModalTitle").textContent = `Edit ${meta.title}`;
+    $("widTitle").value = w.title || meta.title;
+    $("widTab").value = w.tab || "home";
+    $("widCols").value = String(w.cols || meta.defaultCols || 6);
+    $("widRows").value = String(widgetRows(w));
+
+    // Linked service dropdown for integration widgets
+    const isInteg = isIntegrationWidget(w.type);
+    $("widServiceField").classList.toggle("hidden", !isInteg);
+    if (isInteg) {
+      const sel = $("widServiceId");
+      sel.innerHTML = `<option value="auto">Auto-detect matching service</option>`;
+      for (const s of state.services) {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.name} (${s.id})`;
+        sel.appendChild(opt);
+      }
+      sel.value = w.service_id || "auto";
+    }
+
+    $("widCategoryField").classList.toggle("hidden", !meta.supportsCategory);
+    $("widCategory").value = w.category || "";
+
+    $("widTextField").classList.toggle("hidden", !meta.supportsText);
+    $("widText").value = w.text || "";
+
+    $("modalBackdrop").classList.remove("hidden");
+    $("editWidgetModal").classList.remove("hidden");
+    syncBodyScroll();
+  }
+
+  // ============================================================
   // Log Drawer
+  // ============================================================
+  function levelClass(line) {
+    const up = line.toUpperCase();
+    if (up.includes("ERROR") || up.includes("FATAL") || up.includes("PANIC") || up.includes("OOM") || up.includes("FAILED")) return "lvl-err";
+    if (up.includes("WARN")) return "lvl-warn";
+    return "";
+  }
+
   function openLogs(target, title, subtitle) {
     if (state.cfg.open) closeConfigDrawer();
     closeStream();
@@ -602,10 +1547,7 @@
   }
 
   function closeStream() {
-    if (state.log.es) {
-      state.log.es.close();
-      state.log.es = null;
-    }
+    if (state.log.es) { state.log.es.close(); state.log.es = null; }
     $("liveIndicator").classList.add("hidden");
   }
 
@@ -617,7 +1559,6 @@
   async function loadLogs() {
     if (!state.log.open || !state.log.target) return;
     closeStream();
-
     const lines = $("selLines").value || "250";
     const follow = $("chkFollow").checked;
     state.log.lines = [];
@@ -644,19 +1585,16 @@
     const es = new EventSource(`${logBasePath()}/stream?lines=${encodeURIComponent(lines)}`);
     state.log.es = es;
     $("liveIndicator").classList.remove("hidden");
-
     es.addEventListener("log", (ev) => {
       let line = ev.data;
       try { line = JSON.parse(ev.data); } catch (_) {}
       appendLogLine(line);
     });
-
     es.addEventListener("stream_error", (ev) => {
       let msg = ev.data;
       try { msg = JSON.parse(ev.data); } catch (_) {}
       appendLogLine(`[stream error] ${msg}`);
     });
-
     es.onerror = () => {
       if (es.readyState === EventSource.CLOSED) $("liveIndicator").classList.add("hidden");
     };
@@ -693,17 +1631,12 @@
   function appendLogLine(line) {
     state.log.lines.push(line);
     if (state.log.lines.length > MAX_DOM_LOG_LINES) state.log.lines.shift();
-
     const filter = state.log.filter.trim().toLowerCase();
     if (filter && !line.toLowerCase().includes(filter)) return;
-
     const term = $("logTerminal");
-    if (term.firstElementChild && term.firstElementChild.classList.contains("log-empty")) {
-      term.innerHTML = "";
-    }
+    if (term.firstElementChild && term.firstElementChild.classList.contains("log-empty")) term.innerHTML = "";
     term.appendChild(buildLogLineEl(line));
     while (term.childElementCount > MAX_DOM_LOG_LINES) term.removeChild(term.firstElementChild);
-
     if ($("chkAutoScroll").checked) scrollLogsToBottom();
     else updateJumpButton();
   }
@@ -711,10 +1644,7 @@
   function renderAllLogLines() {
     const term = $("logTerminal");
     const filter = state.log.filter.trim().toLowerCase();
-    const filtered = filter
-      ? state.log.lines.filter((l) => l.toLowerCase().includes(filter))
-      : state.log.lines;
-
+    const filtered = filter ? state.log.lines.filter((l) => l.toLowerCase().includes(filter)) : state.log.lines;
     term.innerHTML = "";
     if (filtered.length === 0) {
       const empty = document.createElement("div");
@@ -723,7 +1653,6 @@
       term.appendChild(empty);
       return;
     }
-
     const frag = document.createDocumentFragment();
     for (const line of filtered) frag.appendChild(buildLogLineEl(line));
     term.appendChild(frag);
@@ -731,9 +1660,8 @@
   }
 
   // ============================================================
-  // Configuration Drawer & Add/Edit Service Modal
+  // Config Drawer & Service CRUD Modal
   // ============================================================
-
   async function fetchConfig() {
     const res = await fetch("/api/config", { cache: "no-store" });
     const data = await res.json();
@@ -754,10 +1682,7 @@
     const all = [...base];
     for (const s of state.cfg.data.services || []) {
       const cat = (s.category || "").trim();
-      if (cat && !seen.has(cat.toLowerCase())) {
-        seen.add(cat.toLowerCase());
-        all.push(cat);
-      }
+      if (cat && !seen.has(cat.toLowerCase())) { seen.add(cat.toLowerCase()); all.push(cat); }
     }
     dl.innerHTML = "";
     for (const cat of all) {
@@ -791,28 +1716,18 @@
   function renderConfigNotice() {
     const el = $("cfgModeNotice");
     const msgs = [];
-    if (!state.cfg.persisted) {
-      msgs.push("Demo mode: edits apply live in memory (start PiDash with a config.json file to persist changes to disk).");
-    }
-    if (state.cfg.restartRequired) {
-      msgs.push("Listen address was changed — restart PiDash for the new port/address to take effect.");
-    }
-    if (msgs.length > 0) {
-      el.textContent = msgs.join(" ");
-      el.classList.remove("hidden");
-    } else {
-      el.classList.add("hidden");
-    }
+    if (!state.cfg.persisted) msgs.push("Demo mode: edits apply live in memory until PiDash runs with a config.json file.");
+    if (state.cfg.restartRequired) msgs.push("Listen address changed — restart PiDash for the new port/address to take effect.");
+    if (msgs.length > 0) { el.textContent = msgs.join(" "); el.classList.remove("hidden"); }
+    else el.classList.add("hidden");
   }
 
   function renderConfigDrawer() {
     const cfg = state.cfg.data;
     if (!cfg) return;
-
     $("cfgPathSub").textContent = state.cfg.path || "In-memory config (Demo mode)";
     renderConfigNotice();
 
-    // General Settings fields
     $("cfgTitle").value = cfg.title || "";
     $("cfgListen").value = cfg.listen || "0.0.0.0:9090";
     $("cfgDisks").value = (cfg.disks || ["/"]).join(", ");
@@ -820,7 +1735,6 @@
     $("cfgUseSudo").checked = Boolean(cfg.use_sudo);
     $("generalFormError").classList.add("hidden");
 
-    // Managed Services list
     const services = cfg.services || [];
     $("cfgServicesCount").textContent = `(${services.length})`;
     const listEl = $("cfgServicesList");
@@ -871,7 +1785,6 @@
       const editBtn = document.createElement("button");
       editBtn.type = "button";
       editBtn.className = "mini-icon-btn";
-      editBtn.title = "Edit service & icon";
       editBtn.textContent = "Edit";
       editBtn.addEventListener("click", () => openServiceModal(svc.id));
       actions.appendChild(editBtn);
@@ -879,7 +1792,6 @@
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "mini-icon-btn danger";
-      delBtn.title = services.length <= 1 ? "At least one service is required" : "Delete service";
       delBtn.textContent = "×";
       delBtn.disabled = services.length <= 1;
       delBtn.addEventListener("click", () => deleteServiceById(svc.id, svc.name || svc.id));
@@ -889,7 +1801,6 @@
       listEl.appendChild(row);
     });
 
-    // Raw JSON editor
     $("rawConfigEditor").value = JSON.stringify(cfg, null, 2) + "\n";
     $("rawConfigError").classList.add("hidden");
     validateRawJsonIndicator();
@@ -913,7 +1824,6 @@
     $("drawerBackdrop").classList.remove("hidden");
     $("configDrawer").classList.remove("hidden");
     syncBodyScroll();
-
     try {
       await fetchConfig();
       renderConfigDrawer();
@@ -936,15 +1846,14 @@
       body: JSON.stringify(newCfg),
     });
     const data = await res.json();
-    if (!res.ok || data.ok === false) {
-      throw new Error(data.error || `HTTP ${res.status}`);
-    }
+    if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
     state.cfg.data = data.config;
     state.cfg.persisted = Boolean(data.persisted);
     state.cfg.restartRequired = Boolean(data.restart_required);
     updateCategoryPresets();
     if (state.cfg.open) renderConfigDrawer();
     await fetchOverview();
+    pollVisibleIntegrations(true);
     toast(data.restart_required ? `${successMsg} (restart PiDash for listen address)` : successMsg, "ok");
     return data;
   }
@@ -954,14 +1863,10 @@
     const errEl = $("generalFormError");
     errEl.classList.add("hidden");
     if (!state.cfg.data) return;
-
     const btn = $("btnSaveGeneral");
     btn.disabled = true;
     try {
-      const disks = $("cfgDisks").value
-        .split(/[,\n]+/)
-        .map((d) => d.trim())
-        .filter(Boolean);
+      const disks = $("cfgDisks").value.split(/[,\n]+/).map((d) => d.trim()).filter(Boolean);
       const logLines = parseInt($("cfgLogLines").value, 10) || 500;
       const updated = {
         ...state.cfg.data,
@@ -1028,7 +1933,6 @@
   async function saveRawConfig() {
     const errEl = $("rawConfigError");
     errEl.classList.add("hidden");
-
     let parsed;
     try {
       parsed = JSON.parse($("rawConfigEditor").value);
@@ -1037,7 +1941,6 @@
       errEl.classList.remove("hidden");
       return;
     }
-
     const btn = $("btnRawSave");
     btn.disabled = true;
     try {
@@ -1050,14 +1953,9 @@
     }
   }
 
-  // Icon Picker & Service Modal
+  // Service Editor Modal
   function slugifyId(name) {
-    return (name || "")
-      .toLowerCase()
-      .replace(/[^a-z0-9._-]+/g, "-")
-      .replace(/^[^a-z0-9]+/, "")
-      .replace(/-+$/, "")
-      .slice(0, 64);
+    return (name || "").toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[^a-z0-9]+/, "").replace(/-+$/, "").slice(0, 64);
   }
 
   function buildIconPickerGrid() {
@@ -1101,15 +1999,7 @@
 
     const previewWrap = $("svcIconPreviewWrap");
     previewWrap.innerHTML = "";
-    previewWrap.appendChild(
-      buildServiceIconEl({
-        id: idVal,
-        name: nameVal,
-        category: catVal,
-        unit: unitVal,
-        icon: iconVal,
-      })
-    );
+    previewWrap.appendChild(buildServiceIconEl({ id: idVal, name: nameVal, category: catVal, unit: unitVal, icon: iconVal }));
 
     $("svcPreviewName").textContent = nameVal;
     const subParts = [catVal, typeVal];
@@ -1126,7 +2016,6 @@
     if (!file) return;
     const errEl = $("svcFormError");
     errEl.classList.add("hidden");
-
     if (file.type === "image/svg+xml" && file.size <= 16 * 1024) {
       const reader = new FileReader();
       reader.onload = () => {
@@ -1137,7 +2026,6 @@
       reader.readAsDataURL(file);
       return;
     }
-
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
@@ -1151,8 +2039,7 @@
         const w = img.width * scale;
         const h = img.height * scale;
         ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-        const dataUrl = canvas.toDataURL("image/png");
-        $("svcIconCustom").value = dataUrl;
+        $("svcIconCustom").value = canvas.toDataURL("image/png");
         syncServiceModalPreview();
         toast("Custom icon resized & ready to save", "ok");
       };
@@ -1174,30 +2061,27 @@
       return;
     }
     ensureSystemdUnitsLoaded();
-
-    state.modal.open = true;
-    state.modal.editId = editId;
-    state.modal.idTouched = Boolean(editId);
+    closeAllModals();
 
     const isEdit = Boolean(editId);
-    const svc = isEdit
-      ? (state.cfg.data.services || []).find((s) => s.id === editId)
-      : null;
-
+    const svc = isEdit ? (state.cfg.data.services || []).find((s) => s.id === editId) : null;
     if (isEdit && !svc) {
       toast(`Service "${editId}" not found`, "err");
-      state.modal.open = false;
       return;
     }
+
+    state.modal.open = true;
+    state.modal.kind = "service";
+    state.modal.editId = editId;
+    state.modal.idTouched = isEdit;
 
     $("svcModalTitle").textContent = isEdit ? `Edit Service — ${svc.name || svc.id}` : "Add Service";
     $("btnSaveSvc").textContent = isEdit ? "Save Changes" : "Add Service";
 
     const delBtn = $("btnDeleteSvc");
     delBtn.classList.toggle("hidden", !isEdit);
-    const isOnlyService = (state.cfg.data.services || []).length <= 1;
-    delBtn.disabled = isEdit && isOnlyService;
-    delBtn.title = isOnlyService ? "At least one service must remain in config.json" : "";
+    const isOnly = (state.cfg.data.services || []).length <= 1;
+    delBtn.disabled = isEdit && isOnly;
 
     $("svcName").value = svc ? (svc.name || "") : "";
     $("svcId").value = svc ? (svc.id || "") : "";
@@ -1206,14 +2090,11 @@
     $("svcIconCustom").value = svc ? (svc.icon || "") : "";
     $("svcType").value = svc ? (svc.type || "systemd") : "systemd";
 
-    // Type-specific fields
     $("svcUnit").value = svc ? (svc.unit || "") : "";
     $("svcCommand").value = svc ? (svc.command || "") : "";
     $("svcWorkDir").value = svc ? (svc.workdir || "") : "";
     $("svcArgs").value = svc && Array.isArray(svc.args) ? svc.args.join("\n") : "";
-    $("svcEnv").value = svc && svc.env
-      ? Object.entries(svc.env).map(([k, v]) => `${k}=${v}`).join("\n")
-      : "";
+    $("svcEnv").value = svc && svc.env ? Object.entries(svc.env).map(([k, v]) => `${k}=${v}`).join("\n") : "";
     $("svcAutoStart").checked = Boolean(svc && svc.auto_start);
 
     $("svcStartCmd").value = svc ? (svc.start_cmd || "") : "";
@@ -1222,76 +2103,53 @@
     $("svcStatusCmd").value = svc ? (svc.status_cmd || "") : "";
     $("svcLogFile").value = svc ? (svc.log_file || "") : "";
 
-    // Web UI fields
     $("svcPort").value = svc && svc.port ? String(svc.port) : "";
     $("svcUrlScheme").value = svc && svc.url_scheme ? svc.url_scheme : "http";
     $("svcUrlPath").value = svc && svc.url_path ? svc.url_path : "/";
     $("svcUrl").value = svc ? (svc.url || "") : "";
 
-    syncServiceTypeFields();
+    const integ = (svc && svc.integration) || {};
+    $("svcIntKind").value = integ.kind || "";
+    $("svcIntUrl").value = integ.url || "";
+    $("svcIntUser").value = integ.username || "";
+    $("svcIntPass").value = integ.password || "";
+    $("svcIntApiKey").value = integ.api_key || "";
 
+    syncServiceTypeFields();
     $("modalBackdrop").classList.remove("hidden");
     $("serviceModal").classList.remove("hidden");
     syncBodyScroll();
     setTimeout(() => $("svcName").focus(), 20);
   }
 
-  function closeServiceModal() {
-    state.modal.open = false;
-    state.modal.editId = null;
-    $("modalBackdrop").classList.add("hidden");
-    $("serviceModal").classList.add("hidden");
-    syncBodyScroll();
-  }
-
   function collectServiceFormData() {
     const type = $("svcType").value;
-    const payload = {
-      id: $("svcId").value.trim(),
-      name: $("svcName").value.trim(),
-      type,
-    };
-
-    const desc = $("svcDesc").value.trim();
-    if (desc) payload.description = desc;
-    const cat = $("svcCategory").value.trim();
-    if (cat) payload.category = cat;
-    const icon = $("svcIconCustom").value.trim();
-    if (icon) payload.icon = icon;
+    const payload = { id: $("svcId").value.trim(), name: $("svcName").value.trim(), type };
+    const desc = $("svcDesc").value.trim(); if (desc) payload.description = desc;
+    const cat = $("svcCategory").value.trim(); if (cat) payload.category = cat;
+    const icon = $("svcIconCustom").value.trim(); if (icon) payload.icon = icon;
 
     const portRaw = $("svcPort").value.trim();
     if (portRaw !== "") {
       const portNum = parseInt(portRaw, 10);
-      if (Number.isNaN(portNum) || portNum < 0 || portNum > 65535) {
-        throw new Error("Port must be a number between 0 and 65535");
-      }
+      if (Number.isNaN(portNum) || portNum < 0 || portNum > 65535) throw new Error("Port must be between 0 and 65535");
       if (portNum > 0) payload.port = portNum;
     }
 
-    const scheme = $("svcUrlScheme").value.trim();
-    if (scheme && scheme !== "http") payload.url_scheme = scheme;
-    const urlPath = $("svcUrlPath").value.trim();
-    if (urlPath && urlPath !== "/") payload.url_path = urlPath;
-    const fullUrl = $("svcUrl").value.trim();
-    if (fullUrl) payload.url = fullUrl;
+    const scheme = $("svcUrlScheme").value.trim(); if (scheme && scheme !== "http") payload.url_scheme = scheme;
+    const urlPath = $("svcUrlPath").value.trim(); if (urlPath && urlPath !== "/") payload.url_path = urlPath;
+    const fullUrl = $("svcUrl").value.trim(); if (fullUrl) payload.url = fullUrl;
 
     if (type === "systemd") {
       payload.unit = $("svcUnit").value.trim();
-      if (!payload.unit) throw new Error("Systemd unit name is required (e.g. redis-server.service)");
+      if (!payload.unit) throw new Error("Systemd unit name is required");
     } else if (type === "command") {
       payload.command = $("svcCommand").value.trim();
       if (!payload.command) throw new Error("Command binary or script path is required");
-      const args = $("svcArgs").value
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l.length > 0);
+      const args = $("svcArgs").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       if (args.length > 0) payload.args = args;
-      const workdir = $("svcWorkDir").value.trim();
-      if (workdir) payload.workdir = workdir;
-      const envLines = $("svcEnv").value
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l.length > 0);
+      const workdir = $("svcWorkDir").value.trim(); if (workdir) payload.workdir = workdir;
+      const envLines = $("svcEnv").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       if (envLines.length > 0) {
         const envObj = {};
         for (const line of envLines) {
@@ -1305,16 +2163,19 @@
     } else if (type === "script") {
       payload.start_cmd = $("svcStartCmd").value.trim();
       payload.stop_cmd = $("svcStopCmd").value.trim();
-      if (!payload.start_cmd || !payload.stop_cmd) {
-        throw new Error("Both Start Command and Stop Command are required for script services");
-      }
-      const restartCmd = $("svcRestartCmd").value.trim();
-      if (restartCmd) payload.restart_cmd = restartCmd;
-      const statusCmd = $("svcStatusCmd").value.trim();
-      if (statusCmd) payload.status_cmd = statusCmd;
-      const logFile = $("svcLogFile").value.trim();
-      if (logFile) payload.log_file = logFile;
+      if (!payload.start_cmd || !payload.stop_cmd) throw new Error("Start Command and Stop Command are required");
+      const r = $("svcRestartCmd").value.trim(); if (r) payload.restart_cmd = r;
+      const st = $("svcStatusCmd").value.trim(); if (st) payload.status_cmd = st;
+      const lf = $("svcLogFile").value.trim(); if (lf) payload.log_file = lf;
     }
+
+    const intObj = {};
+    const ik = $("svcIntKind").value.trim(); if (ik) intObj.kind = ik;
+    const iu = $("svcIntUrl").value.trim(); if (iu) intObj.url = iu;
+    const iusr = $("svcIntUser").value.trim(); if (iusr) intObj.username = iusr;
+    const ipw = $("svcIntPass").value; if (ipw) intObj.password = ipw;
+    const iak = $("svcIntApiKey").value.trim(); if (iak) intObj.api_key = iak;
+    if (Object.keys(intObj).length > 0) payload.integration = intObj;
 
     return payload;
   }
@@ -1323,7 +2184,6 @@
     e.preventDefault();
     const errEl = $("svcFormError");
     errEl.classList.add("hidden");
-
     let payload;
     try {
       payload = collectServiceFormData();
@@ -1334,28 +2194,23 @@
     }
 
     const isEdit = Boolean(state.modal.editId);
-    const url = isEdit
-      ? `/api/services/${encodeURIComponent(state.modal.editId)}`
-      : "/api/services";
-    const method = isEdit ? "PUT" : "POST";
-
+    const url = isEdit ? `/api/services/${encodeURIComponent(state.modal.editId)}` : "/api/services";
     const btn = $("btnSaveSvc");
     btn.disabled = true;
     try {
       const res = await fetch(url, {
-        method,
+        method: isEdit ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
       state.cfg.data = data.config;
       updateCategoryPresets();
-      closeServiceModal();
+      closeAllModals();
       if (state.cfg.open) renderConfigDrawer();
       await fetchOverview();
+      pollVisibleIntegrations(true);
       toast(isEdit ? `Updated ${payload.name || payload.id}` : `Added ${payload.name || payload.id}`, "ok");
     } catch (err) {
       errEl.textContent = err.message;
@@ -1365,29 +2220,61 @@
     }
   }
 
-  function startPolling() {
+  // ============================================================
+  // Timers & Initialization
+  // ============================================================
+  function startTimers() {
     if (state.pollTimer) clearInterval(state.pollTimer);
     state.pollTimer = setInterval(() => {
       if (!document.hidden) fetchOverview();
     }, POLL_MS);
+
+    if (state.integTimer) clearInterval(state.integTimer);
+    state.integTimer = setInterval(() => {
+      if (!document.hidden) pollVisibleIntegrations();
+    }, INTEG_POLL_MS);
+
+    if (state.clockTimer) clearInterval(state.clockTimer);
+    state.clockTimer = setInterval(() => {
+      if (document.hidden) return;
+      const el = document.querySelector("[data-clock-time]");
+      if (!el) return;
+      const now = new Date();
+      el.textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }, 15000);
   }
 
   function init() {
     applyTheme(localStorage.getItem("pidash-theme") === "light" ? "light" : "dark");
-    applyLayout(localStorage.getItem("pidash-layout") === "list");
 
-    $("btnRefresh").addEventListener("click", () => fetchOverview(true));
+    // Board tabs
+    for (const btn of document.querySelectorAll(".board-tab")) {
+      btn.classList.toggle("active", btn.dataset.board === state.activeBoard);
+      btn.addEventListener("click", () => switchBoard(btn.dataset.board));
+    }
+
+    // Topbar & Footer buttons
+    $("btnRefresh").addEventListener("click", () => { fetchOverview(true); pollVisibleIntegrations(true); });
     $("btnTheme").addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-theme");
       applyTheme(cur === "dark" ? "light" : "dark");
-    });
-    $("btnLayout").addEventListener("click", () => {
-      applyLayout(!document.body.classList.contains("layout-list"));
     });
 
     const openSysLogs = () => openLogs("system", "System Journal", "journalctl host logs");
     $("btnSystemLogs").addEventListener("click", openSysLogs);
     $("btnFooterLogs").addEventListener("click", openSysLogs);
+
+    $("btnEditBoard").addEventListener("click", () => setEditMode(!state.editMode));
+    $("btnDoneEditBoard").addEventListener("click", () => setEditMode(false));
+    $("btnFooterEditBoard").addEventListener("click", () => setEditMode(true));
+    $("btnOpenAddWidget").addEventListener("click", openAddWidgetModal);
+    $("btnResetLayout").addEventListener("click", () => {
+      if (!window.confirm("Reset all board tabs to the default Homarr widget layout?")) return;
+      state.widgets = defaultWidgets();
+      renderBoard();
+      persistDashboardLayout("Board layout reset to defaults");
+      pollVisibleIntegrations(true);
+    });
 
     $("btnAddService").addEventListener("click", () => openServiceModal(null));
     $("btnCfgAddService").addEventListener("click", () => openServiceModal(null));
@@ -1422,13 +2309,8 @@
       }
     });
     $("btnRawReload").addEventListener("click", async () => {
-      try {
-        await fetchConfig();
-        renderConfigDrawer();
-        toast("Reloaded config.json from server", "ok");
-      } catch (err) {
-        toast(`Reload failed: ${err.message}`, "err");
-      }
+      try { await fetchConfig(); renderConfigDrawer(); toast("Reloaded config.json", "ok"); }
+      catch (err) { toast(`Reload failed: ${err.message}`, "err"); }
     });
     $("btnRawDownload").addEventListener("click", () => {
       const blob = new Blob([$("rawConfigEditor").value], { type: "application/json" });
@@ -1440,45 +2322,70 @@
     });
     $("btnRawSave").addEventListener("click", saveRawConfig);
 
+    // Modals
     buildIconPickerGrid();
-    $("btnCloseSvcModal").addEventListener("click", closeServiceModal);
-    $("btnCancelSvc").addEventListener("click", closeServiceModal);
-    $("modalBackdrop").addEventListener("click", closeServiceModal);
+    $("modalBackdrop").addEventListener("click", closeAllModals);
+    $("btnCloseSvcModal").addEventListener("click", closeAllModals);
+    $("btnCancelSvc").addEventListener("click", closeAllModals);
+    $("btnCloseAddWidget").addEventListener("click", closeAllModals);
+    $("btnCloseEditWidget").addEventListener("click", closeAllModals);
+    $("btnCancelEditWidget").addEventListener("click", closeAllModals);
+
     $("svcForm").addEventListener("submit", submitServiceForm);
     $("svcType").addEventListener("change", syncServiceTypeFields);
     $("svcName").addEventListener("input", () => {
-      if (!state.modal.editId && !state.modal.idTouched) {
-        $("svcId").value = slugifyId($("svcName").value);
-      }
+      if (!state.modal.editId && !state.modal.idTouched) $("svcId").value = slugifyId($("svcName").value);
       syncServiceModalPreview();
     });
-    $("svcId").addEventListener("input", () => {
-      state.modal.idTouched = true;
-      syncServiceModalPreview();
-    });
+    $("svcId").addEventListener("input", () => { state.modal.idTouched = true; syncServiceModalPreview(); });
     for (const id of ["svcCategory", "svcIconCustom", "svcUnit", "svcPort"]) {
       $(id).addEventListener("input", syncServiceModalPreview);
     }
-    $("btnIconAuto").addEventListener("click", () => {
-      $("svcIconCustom").value = "";
-      syncServiceModalPreview();
-    });
+    $("btnIconAuto").addEventListener("click", () => { $("svcIconCustom").value = ""; syncServiceModalPreview(); });
     $("svcIconFile").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      handleIconFileUpload(file);
+      handleIconFileUpload(e.target.files && e.target.files[0]);
       e.target.value = "";
     });
     $("btnDeleteSvc").addEventListener("click", async () => {
       if (!state.modal.editId) return;
       const ok = await deleteServiceById(state.modal.editId, $("svcName").value.trim() || state.modal.editId);
-      if (ok) closeServiceModal();
+      if (ok) closeAllModals();
     });
 
+    // Edit Widget modal submit/delete
+    $("editWidgetForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const w = state.widgets.find((x) => x.id === state.modal.editWidgetId);
+      if (!w) return;
+      w.title = $("widTitle").value.trim();
+      w.tab = $("widTab").value;
+      w.cols = parseInt($("widCols").value, 10) || 6;
+      w.rows = parseInt($("widRows").value, 10) || 2;
+      if (isIntegrationWidget(w.type)) w.service_id = $("widServiceId").value || "auto";
+      const meta = catalogEntry(w.type);
+      if (meta.supportsCategory) w.category = $("widCategory").value.trim();
+      if (meta.supportsText) w.text = $("widText").value;
+      closeAllModals();
+      renderBoard();
+      persistDashboardLayout("Widget updated");
+      if (isIntegrationWidget(w.type)) pollVisibleIntegrations(true);
+    });
+
+    $("btnDeleteWidget").addEventListener("click", () => {
+      if (!state.modal.editWidgetId) return;
+      state.widgets = state.widgets.filter((x) => x.id !== state.modal.editWidgetId);
+      closeAllModals();
+      renderBoard();
+      persistDashboardLayout("Widget removed");
+    });
+
+    // Search
     $("serviceSearch").addEventListener("input", (e) => {
       state.search = e.target.value;
-      renderServiceGroups();
+      renderBoard();
     });
 
+    // Logs drawer
     $("btnCloseLogs").addEventListener("click", closeLogs);
     $("drawerBackdrop").addEventListener("click", () => {
       if (state.log.open) closeLogs();
@@ -1487,40 +2394,41 @@
     $("chkFollow").addEventListener("change", loadLogs);
     $("selLines").addEventListener("change", loadLogs);
     $("btnLogRefresh").addEventListener("click", loadLogs);
-    $("chkWrap").addEventListener("change", (e) => {
-      $("logTerminal").classList.toggle("wrap", e.target.checked);
-    });
-    $("logFilter").addEventListener("input", (e) => {
-      state.log.filter = e.target.value;
-      renderAllLogLines();
-    });
+    $("chkWrap").addEventListener("change", (e) => $("logTerminal").classList.toggle("wrap", e.target.checked));
+    $("logFilter").addEventListener("input", (e) => { state.log.filter = e.target.value; renderAllLogLines(); });
     $("logTerminal").addEventListener("scroll", updateJumpButton, { passive: true });
-    $("btnJumpBottom").addEventListener("click", () => {
-      $("chkAutoScroll").checked = true;
-      scrollLogsToBottom();
-    });
+    $("btnJumpBottom").addEventListener("click", () => { $("chkAutoScroll").checked = true; scrollLogsToBottom(); });
     $("btnLogCopy").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(state.log.lines.join("\n"));
-        toast("Logs copied to clipboard", "ok");
-      } catch (_) {
-        toast("Could not copy logs", "err");
-      }
+      try { await navigator.clipboard.writeText(state.log.lines.join("\n")); toast("Logs copied to clipboard", "ok"); }
+      catch (_) { toast("Could not copy logs", "err"); }
     });
 
+    // Keyboard shortcuts (Escape + 1/2/3 board switch)
     document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      if (state.modal.open) closeServiceModal();
-      else if (state.cfg.open) closeConfigDrawer();
-      else if (state.log.open) closeLogs();
+      if (e.key === "Escape") {
+        if (state.modal.open) closeAllModals();
+        else if (state.cfg.open) closeConfigDrawer();
+        else if (state.log.open) closeLogs();
+        else if (state.editMode) setEditMode(false);
+        return;
+      }
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (state.modal.open || state.cfg.open || state.log.open) return;
+      if (e.key === "1") switchBoard("home");
+      else if (e.key === "2") switchBoard("media");
+      else if (e.key === "3") switchBoard("systems");
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) fetchOverview();
+      if (!document.hidden) {
+        fetchOverview();
+        pollVisibleIntegrations();
+      }
     });
 
-    fetchOverview();
-    startPolling();
+    fetchOverview().then(() => pollVisibleIntegrations(true));
+    startTimers();
   }
 
   document.addEventListener("DOMContentLoaded", init);

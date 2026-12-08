@@ -268,4 +268,38 @@ func TestConfigAndServiceCRUD(t *testing.T) {
 	if unitsRes.StatusCode != http.StatusOK {
 		t.Fatalf("expected 200 on /api/system/units, got %d", unitsRes.StatusCode)
 	}
+
+	// PUT /api/dashboard (save drag-and-drop widget layout with width & height)
+	dashBody := `{"widgets":[{"id":"w1","type":"clock","tab":"home","cols":4,"rows":2},{"id":"w2","type":"service_switches","tab":"home","cols":8,"rows":3}]}`
+	dashReq, _ := http.NewRequest(http.MethodPut, ts.URL+"/api/dashboard", strings.NewReader(dashBody))
+	dashReq.Header.Set("Content-Type", "application/json")
+	dashRes, err := http.DefaultClient.Do(dashReq)
+	if err != nil {
+		t.Fatalf("PUT /api/dashboard: %v", err)
+	}
+	defer dashRes.Body.Close()
+	if dashRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on PUT /api/dashboard, got %d", dashRes.StatusCode)
+	}
+
+	// GET /api/integrations/qbittorrent?kind=qbittorrent
+	intRes, err := http.Get(ts.URL + "/api/integrations/qbittorrent?kind=qbittorrent")
+	if err != nil {
+		t.Fatalf("GET /api/integrations/qbittorrent: %v", err)
+	}
+	defer intRes.Body.Close()
+	if intRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on /api/integrations/qbittorrent, got %d", intRes.StatusCode)
+	}
+	var intPayload struct {
+		OK   bool           `json:"ok"`
+		Kind string         `json:"kind"`
+		Data map[string]any `json:"data"`
+	}
+	if err := json.NewDecoder(intRes.Body).Decode(&intPayload); err != nil {
+		t.Fatalf("decode integration: %v", err)
+	}
+	if !intPayload.OK || intPayload.Kind != "qbittorrent" || intPayload.Data == nil {
+		t.Fatalf("unexpected integration payload: %+v", intPayload)
+	}
 }

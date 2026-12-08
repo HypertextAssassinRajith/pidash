@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"pidash/internal/config"
+	"pidash/internal/integrations"
 	"pidash/internal/manager"
 	"pidash/internal/system"
 )
@@ -31,6 +32,7 @@ type Server struct {
 	bootListen string
 	mgr        *manager.Manager
 	sys        *system.Collector
+	integ      *integrations.Client
 	mock       bool
 	handler    http.Handler
 }
@@ -43,6 +45,7 @@ func New(cfg *config.Config, configPath string, mgr *manager.Manager, sys *syste
 		bootListen: cfg.Listen,
 		mgr:        mgr,
 		sys:        sys,
+		integ:      integrations.NewClient(mock),
 		mock:       mock,
 	}
 
@@ -59,6 +62,8 @@ func New(cfg *config.Config, configPath string, mgr *manager.Manager, sys *syste
 	mux.HandleFunc("GET /api/system/units", s.handleSystemUnits)
 	mux.HandleFunc("GET /api/config", s.handleGetConfig)
 	mux.HandleFunc("PUT /api/config", s.handlePutConfig)
+	mux.HandleFunc("PUT /api/dashboard", s.handlePutDashboard)
+	mux.HandleFunc("GET /api/integrations/{id}", s.handleIntegration)
 	mux.HandleFunc("GET /api/services", s.handleServices)
 	mux.HandleFunc("POST /api/services", s.handleCreateService)
 	mux.HandleFunc("PUT /api/services/{id}", s.handleUpdateService)
@@ -92,13 +97,21 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 
 	s.cfgMu.RLock()
 	title := s.cfg.Title
+	var dash *config.DashboardConfig
+	if s.cfg.Dashboard != nil {
+		cp := &config.DashboardConfig{
+			Widgets: append([]config.WidgetConfig(nil), s.cfg.Dashboard.Widgets...),
+		}
+		dash = cp
+	}
 	s.cfgMu.RUnlock()
 
 	writeJSON(w, http.StatusOK, map[string]any{
-		"title":    title,
-		"mock":     s.mock,
-		"system":   s.sys.Collect(),
-		"services": s.mgr.ListStatus(ctx),
+		"title":     title,
+		"mock":      s.mock,
+		"system":    s.sys.Collect(),
+		"services":  s.mgr.ListStatus(ctx),
+		"dashboard": dash,
 	})
 }
 
@@ -254,6 +267,102 @@ func (s *Server) handleDeleteService(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (s *Server) handlePutDashboard(w http.ResponseWriter, r *http.Request) {
+	var dash config.DashboardConfig
+	if err := decodeJSONBody(w, r, &dash); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	s.cfgMu.Lock()
+	next := s.cfg.Clone()
+	next.Dashboard = &dash
+	applied, err := s.applyConfigLocked(next)
+	s.cfgMu.Unlock()
+	if err != nil {
+		status := http.StatusInternalServerError
+		if errors.Is(err, errValidation) {
+			status = http.StatusBadRequest
+		}
+		writeError(w, status, err.Error())
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":        true,
+		"persisted": s.configPath != "",
+		"dashboard": applied.Dashboard,
+	})
+}
+
+func (s *Server) handleIntegration(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	kind := r.URL.Query().Get("kind")
+
+	s.cfgMu.RLock()
+	var (
+		svcCfg config.ServiceConfig
+		found  bool
+	)
+	for _, sc := range s.cfg.Services {
+		if sc.ID == id {
+			svcCfg = sc
+			found = true
+			break
+		}
+	}
+	if !found && (id == "auto" || id == "") && kind != "" {
+		for _, sc := range s.cfg.Services {
+			if integrations.InferKind(sc) == kind {
+				svcCfg = sc
+				found = true
+				break
+			}
+		}
+	}
+	s.cfgMu.RUnlock()
+
+	if !found {
+		if s.mock && kind != "" {
+			res := s.integ.Fetch(r.Context(), config.ServiceConfig{ID: kind, Name: kind}, kind)
+			writeJSON(w, http.StatusOK, res)
+			return
+		}
+		writeJSON(w, http.StatusOK, integrations.Result{
+			Kind:      kind,
+			ServiceID: id,
+			OK:        false,
+			Error:     "No matching service configured yet — add or link a service in Edit Mode.",
+			FetchedAt: time.Now(),
+		})
+		return
+	}
+
+	// Avoid waiting on network timeouts when the service is stopped.
+	if !s.mock {
+		if svc, err := s.mgr.Get(svcCfg.ID); err == nil {
+			sctx, scancel := context.WithTimeout(r.Context(), 2*time.Second)
+			st := svc.Status(sctx)
+			scancel()
+			if st.State == "stopped" || st.State == "failed" {
+				writeJSON(w, http.StatusOK, integrations.Result{
+					Kind:      kind,
+					ServiceID: svcCfg.ID,
+					OK:        false,
+					Error:     fmt.Sprintf("%s is currently %s", svcCfg.Name, st.State),
+					FetchedAt: time.Now(),
+				})
+				return
+			}
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+	defer cancel()
+	res := s.integ.Fetch(ctx, svcCfg, kind)
+	writeJSON(w, http.StatusOK, res)
+}
+
 func (s *Server) handleSystemUnits(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -287,6 +396,7 @@ func (s *Server) applyConfigLocked(candidate *config.Config) (*config.Config, er
 		return nil, fmt.Errorf("reload services: %w", err)
 	}
 	s.sys.SetDisks(cp.Disks)
+	s.integ.Invalidate()
 	s.cfg = cp.Clone()
 	return cp, nil
 }
