@@ -3,8 +3,9 @@
 **PiDash** is a tiny, fast web dashboard for your **1GB Raspberry Pi**.  
 Open it from your phone or laptop to:
 
-- Check your Pi's **RAM, CPU, Temperature, and Storage** at a glance
-- **Start, Stop, or Restart** your apps (qBittorrent, Jellyfin, CopyParty, Samba, v2rayA, NetPong, etc.)
+- Check your Pi's **RAM, CPU, Temperature, and Storage** at a glance — including a **TreeSize-style Storage Tree** widget and a **Pi Hotspot Clients** monitor showing per-device live upload & download speeds
+- Monitor **Plex Media Server** (Now Playing streams, bandwidth, library scan triggers & recently added posters), **Tailscale** (mesh status, MagicDNS, exit nodes & peers), Jellyfin, qBittorrent, Redis, and Pi-hole with draggable, resizable widgets
+- **Start, Stop, or Restart** your apps (qBittorrent, Jellyfin, Plex, CopyParty, Samba, v2rayA, NetPong, etc.)
 - **Add, Edit, Reorder, or Delete services & customize icons** right from the dashboard — including a built-in **`config.json` editor** with live hot-reload (no SSH/terminal needed!)
 - **Read live logs** when something stops working
 - **Open each app's Web UI** with one tap
@@ -223,7 +224,26 @@ If you have a USB hard drive mounted at `/mnt/media`, just add it to `"disks"`:
 
 Pick any built-in icon from the dashboard's Icon Picker, upload a custom image, or set `"icon"` to any of these keys (or paste an image URL like `"https://.../logo.png"`):
 
-`qbittorrent`, `jellyfin`, `copyparty`, `samba`, `v2raya`, `netpong`, `ntopng`, `redis`, `database`, `docker`, `pihole`, `vpn`, `proxy`, `monitoring`, `home`, `cloud`, `music`, `terminal`, `code`, `camera`, `book`, `mail`, `router`, `downloads`, `media`, `files`, `network`, `server`
+`qbittorrent`, `jellyfin`, `plex`, `copyparty`, `samba`, `v2raya`, `netpong`, `ntopng`, `redis`, `database`, `docker`, `pihole`, `tailscale`, `vpn`, `proxy`, `monitoring`, `home`, `cloud`, `music`, `terminal`, `code`, `camera`, `book`, `mail`, `router`, `downloads`, `media`, `files`, `network`, `server`
+
+### Plex Integration Widgets
+
+PiDash includes three draggable, resizable **Plex** widgets on the **Media** board (and available from **Edit Board → + Add Widget**):
+
+- **Plex Streams & Activity** — live Now Playing posters, user/client, LAN/WAN bandwidth, Direct Play vs. HW/SW Transcode badges, and progress bars
+- **Plex Libraries & Scan** — Movies, TV Shows (with episode counts), Music (with track counts), last scanned time, and one-click **Scan** / **Scan All** buttons
+- **Plex Recently Added** — poster grid of newly added movies, episodes, and albums linking directly to Plex Web
+
+Poster artwork is resized and proxied server-side (`/api/integrations/{id}/plex/thumb`) so your `X-Plex-Token` is **never exposed to the browser**.
+
+To connect your real Plex server, click **+ Service** (or edit an existing Plex service), set **Integration Type** to `Plex`, and enter your `X-Plex-Token` in **API Key / Token** (or set `"api_key": "$PLEX_TOKEN"` / export `PLEX_TOKEN` in the systemd environment).
+
+### Tailscale Integration Widget
+
+The **Tailscale Mesh & Peers** widget (on the **Systems** board and in **Edit Board → + Add Widget**) displays this Pi's Tailscale IP (click to copy), MagicDNS hostname, Exit Node / Subnet Router status, DERP relay region, health warnings, and peer connectivity (`DIRECT` vs. `RELAY`) with RX/TX traffic:
+
+- **Zero-config local mode (default):** automatically reads the local `tailscaled` Unix socket (`/var/run/tailscale/tailscaled.sock`) or falls back to `tailscale status --json` — no API key needed when Tailscale is installed on your Pi.
+- **Optional Tailscale Cloud API mode:** add/edit a Tailscale service, select **Integration Type → Tailscale**, and set **API Key / Token** to your `tskey-api-...` key (or `"$TAILSCALE_API_KEY"`) and optionally your tailnet name in **Username / Tailnet**.
 
 ---
 

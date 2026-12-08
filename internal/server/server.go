@@ -57,6 +57,8 @@ func New(cfg *config.Config, configPath string, mgr *manager.Manager, sys *syste
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/overview", s.handleOverview)
 	mux.HandleFunc("GET /api/system", s.handleSystem)
+	mux.HandleFunc("GET /api/system/storage/tree", s.handleStorageTree)
+	mux.HandleFunc("GET /api/system/hotspot", s.handleHotspot)
 	mux.HandleFunc("GET /api/system/logs", s.handleSystemLogs)
 	mux.HandleFunc("GET /api/system/logs/stream", s.handleSystemLogsStream)
 	mux.HandleFunc("GET /api/system/units", s.handleSystemUnits)
@@ -64,6 +66,8 @@ func New(cfg *config.Config, configPath string, mgr *manager.Manager, sys *syste
 	mux.HandleFunc("PUT /api/config", s.handlePutConfig)
 	mux.HandleFunc("PUT /api/dashboard", s.handlePutDashboard)
 	mux.HandleFunc("GET /api/integrations/{id}", s.handleIntegration)
+	mux.HandleFunc("POST /api/integrations/{id}/plex/scan", s.handlePlexScan)
+	mux.HandleFunc("GET /api/integrations/{id}/plex/thumb", s.handlePlexThumb)
 	mux.HandleFunc("GET /api/services", s.handleServices)
 	mux.HandleFunc("POST /api/services", s.handleCreateService)
 	mux.HandleFunc("PUT /api/services/{id}", s.handleUpdateService)
@@ -295,36 +299,36 @@ func (s *Server) handlePutDashboard(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (s *Server) resolveIntegrationService(id, kind string) (config.ServiceConfig, bool) {
+	s.cfgMu.RLock()
+	defer s.cfgMu.RUnlock()
+
+	for _, sc := range s.cfg.Services {
+		if sc.ID == id {
+			return sc, true
+		}
+	}
+	if (id == "auto" || id == "") && kind != "" {
+		for _, sc := range s.cfg.Services {
+			if integrations.InferKind(sc) == kind {
+				return sc, true
+			}
+		}
+	}
+	return config.ServiceConfig{}, false
+}
+
 func (s *Server) handleIntegration(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	kind := r.URL.Query().Get("kind")
 
-	s.cfgMu.RLock()
-	var (
-		svcCfg config.ServiceConfig
-		found  bool
-	)
-	for _, sc := range s.cfg.Services {
-		if sc.ID == id {
-			svcCfg = sc
-			found = true
-			break
-		}
-	}
-	if !found && (id == "auto" || id == "") && kind != "" {
-		for _, sc := range s.cfg.Services {
-			if integrations.InferKind(sc) == kind {
-				svcCfg = sc
-				found = true
-				break
-			}
-		}
-	}
-	s.cfgMu.RUnlock()
+	svcCfg, found := s.resolveIntegrationService(id, kind)
 
 	if !found {
-		if s.mock && kind != "" {
-			res := s.integ.Fetch(r.Context(), config.ServiceConfig{ID: kind, Name: kind}, kind)
+		if (s.mock && kind != "") || kind == "tailscale" {
+			ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+			defer cancel()
+			res := s.integ.Fetch(ctx, config.ServiceConfig{ID: kind, Name: kind}, kind)
 			writeJSON(w, http.StatusOK, res)
 			return
 		}
@@ -357,10 +361,80 @@ func (s *Server) handleIntegration(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 	res := s.integ.Fetch(ctx, svcCfg, kind)
 	writeJSON(w, http.StatusOK, res)
+}
+
+func (s *Server) handlePlexScan(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	section := r.URL.Query().Get("section")
+	if section == "" {
+		section = "all"
+	}
+
+	svcCfg, found := s.resolveIntegrationService(id, "plex")
+	if !found {
+		if s.mock {
+			svcCfg = config.ServiceConfig{ID: "plex", Name: "Plex"}
+		} else {
+			writeError(w, http.StatusNotFound, "no Plex service configured")
+			return
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+	if err := s.integ.ScanPlexLibrary(ctx, svcCfg, section); err != nil {
+		if errors.Is(err, integrations.ErrInvalidPlexInput) {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeError(w, http.StatusBadGateway, err.Error())
+		return
+	}
+
+	res := s.integ.Fetch(ctx, svcCfg, "plex")
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":          true,
+		"section":     section,
+		"integration": res,
+	})
+}
+
+func (s *Server) handlePlexThumb(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	thumbPath := r.URL.Query().Get("path")
+	width, _ := strconv.Atoi(r.URL.Query().Get("w"))
+	height, _ := strconv.Atoi(r.URL.Query().Get("h"))
+
+	svcCfg, found := s.resolveIntegrationService(id, "plex")
+	if !found {
+		if s.mock {
+			svcCfg = config.ServiceConfig{ID: "plex", Name: "Plex"}
+		} else {
+			writeError(w, http.StatusNotFound, "no Plex service configured")
+			return
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+	data, contentType, err := s.integ.FetchPlexThumb(ctx, svcCfg, thumbPath, width, height)
+	if err != nil {
+		if errors.Is(err, integrations.ErrInvalidPlexInput) {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeError(w, http.StatusBadGateway, err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "private, max-age=3600")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
 }
 
 func (s *Server) handleSystemUnits(w http.ResponseWriter, r *http.Request) {
@@ -396,6 +470,7 @@ func (s *Server) applyConfigLocked(candidate *config.Config) (*config.Config, er
 		return nil, fmt.Errorf("reload services: %w", err)
 	}
 	s.sys.SetDisks(cp.Disks)
+	system.ClearDiskTreeCache()
 	s.integ.Invalidate()
 	s.cfg = cp.Clone()
 	return cp, nil
@@ -417,6 +492,54 @@ func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst any) error {
 
 func (s *Server) handleSystem(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, s.sys.Collect())
+}
+
+func (s *Server) handleStorageTree(w http.ResponseWriter, r *http.Request) {
+	targetPath := r.URL.Query().Get("path")
+	depth, _ := strconv.Atoi(r.URL.Query().Get("depth"))
+	refresh := r.URL.Query().Get("refresh") == "1" || r.URL.Query().Get("refresh") == "true"
+
+	ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
+	defer cancel()
+
+	res, err := s.sys.DiskTree(ctx, targetPath, depth, refresh)
+	if err != nil {
+		if errors.Is(err, system.ErrInvalidPath) {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+func isValidIfaceName(s string) bool {
+	if s == "" {
+		return true
+	}
+	if len(s) > 32 || s[0] == '-' {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		ok := (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-'
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func (s *Server) handleHotspot(w http.ResponseWriter, r *http.Request) {
+	iface := r.URL.Query().Get("iface")
+	if !isValidIfaceName(iface) {
+		writeError(w, http.StatusBadRequest, "invalid network interface name")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+	defer cancel()
+	writeJSON(w, http.StatusOK, s.sys.Hotspot(ctx, iface))
 }
 
 func (s *Server) handleServices(w http.ResponseWriter, r *http.Request) {

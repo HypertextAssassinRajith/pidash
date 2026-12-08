@@ -449,8 +449,10 @@
               <option value="">Auto-detect</option>
               <option value="qbittorrent">qBittorrent (Torrents &amp; Speeds)</option>
               <option value="jellyfin">Jellyfin (Active Streams &amp; Library)</option>
+              <option value="plex">Plex (Streams, Libraries &amp; Recently Added)</option>
               <option value="redis">Redis (Memory, Keys &amp; Hit Rate)</option>
               <option value="pihole">Pi-hole (DNS Queries &amp; Blocked)</option>
+              <option value="tailscale">Tailscale (Tailnet Status &amp; Peers)</option>
               <option value="http">HTTP Reachability Probe</option>
             </select>
           </label>
@@ -459,8 +461,8 @@
             <input type="text" id="svcIntUrl" class="field-input" placeholder="Default: http://127.0.0.1:<port>">
           </label>
           <label class="field">
-            <span class="field-label">Username</span>
-            <input type="text" id="svcIntUser" class="field-input" placeholder="e.g. admin (qBittorrent)">
+            <span class="field-label">Username / Tailnet</span>
+            <input type="text" id="svcIntUser" class="field-input" placeholder="qBittorrent username or Tailscale tailnet (optional)">
           </label>
           <label class="field">
             <span class="field-label">Password</span>
@@ -469,7 +471,7 @@
         </div>
         <label class="field">
           <span class="field-label">API Key / Token</span>
-          <input type="password" id="svcIntApiKey" class="field-input" placeholder="Jellyfin API Key or Pi-hole Token" autocomplete="new-password">
+          <input type="password" id="svcIntApiKey" class="field-input" placeholder="Jellyfin Key, Plex Token, Tailscale API Key, or Pi-hole Token" autocomplete="new-password">
         </label>
       </div>
 
@@ -557,6 +559,14 @@
         <label class="field" id="widCategoryField">
           <span class="field-label">Category Filter (optional)</span>
           <input type="text" id="widCategory" class="field-input" list="categoryPresets" placeholder="Leave blank for all categories">
+        </label>
+        <label class="field" id="widPathField">
+          <span class="field-label">Root Directory Path (optional)</span>
+          <input type="text" id="widPath" class="field-input" placeholder="Default: / (or any path inside monitored disks)">
+        </label>
+        <label class="field" id="widIfaceField">
+          <span class="field-label">Hotspot Wi-Fi Interface (optional)</span>
+          <input type="text" id="widIface" class="field-input" placeholder="Auto-detect AP (e.g. wlan0, uap0, ap0)">
         </label>
         <label class="field" id="widTextField">
           <span class="field-label">Note Content</span>

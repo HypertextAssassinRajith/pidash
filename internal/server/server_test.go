@@ -302,4 +302,129 @@ func TestConfigAndServiceCRUD(t *testing.T) {
 	if !intPayload.OK || intPayload.Kind != "qbittorrent" || intPayload.Data == nil {
 		t.Fatalf("unexpected integration payload: %+v", intPayload)
 	}
+
+	// GET /api/integrations/auto?kind=plex
+	plexRes, err := http.Get(ts.URL + "/api/integrations/auto?kind=plex")
+	if err != nil {
+		t.Fatalf("GET plex integration: %v", err)
+	}
+	defer plexRes.Body.Close()
+	if plexRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on plex integration, got %d", plexRes.StatusCode)
+	}
+	var plexPayload struct {
+		OK   bool           `json:"ok"`
+		Kind string         `json:"kind"`
+		Data map[string]any `json:"data"`
+	}
+	if err := json.NewDecoder(plexRes.Body).Decode(&plexPayload); err != nil {
+		t.Fatalf("decode plex integration: %v", err)
+	}
+	if !plexPayload.OK || plexPayload.Kind != "plex" || plexPayload.Data["streams"] == nil || plexPayload.Data["libraries"] == nil || plexPayload.Data["recently_added"] == nil {
+		t.Fatalf("unexpected plex integration payload: %+v", plexPayload)
+	}
+
+	// POST /api/integrations/auto/plex/scan?section=1
+	scanRes, err := http.Post(ts.URL+"/api/integrations/auto/plex/scan?section=1", "application/json", nil)
+	if err != nil {
+		t.Fatalf("POST plex scan: %v", err)
+	}
+	defer scanRes.Body.Close()
+	if scanRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on plex scan, got %d", scanRes.StatusCode)
+	}
+
+	// Invalid section key -> 400
+	badScan, err := http.Post(ts.URL+"/api/integrations/auto/plex/scan?section=bad", "application/json", nil)
+	if err != nil {
+		t.Fatalf("POST invalid plex scan: %v", err)
+	}
+	defer badScan.Body.Close()
+	if badScan.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on invalid plex scan section, got %d", badScan.StatusCode)
+	}
+
+	// GET /api/integrations/auto/plex/thumb (valid & traversal rejected)
+	thumbRes, err := http.Get(ts.URL + "/api/integrations/auto/plex/thumb?path=/library/mock/dune&w=200&h=300")
+	if err != nil {
+		t.Fatalf("GET plex thumb: %v", err)
+	}
+	defer thumbRes.Body.Close()
+	if thumbRes.StatusCode != http.StatusOK || !strings.Contains(thumbRes.Header.Get("Content-Type"), "image/") {
+		t.Fatalf("expected 200 image on plex thumb, got status=%d ct=%q", thumbRes.StatusCode, thumbRes.Header.Get("Content-Type"))
+	}
+
+	badThumb, err := http.Get(ts.URL + "/api/integrations/auto/plex/thumb?path=/etc/passwd")
+	if err != nil {
+		t.Fatalf("GET bad plex thumb: %v", err)
+	}
+	defer badThumb.Body.Close()
+	if badThumb.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on invalid plex thumb path, got %d", badThumb.StatusCode)
+	}
+
+	// GET /api/system/storage/tree
+	treeRes, err := http.Get(ts.URL + "/api/system/storage/tree?path=/&depth=2")
+	if err != nil {
+		t.Fatalf("GET storage tree: %v", err)
+	}
+	defer treeRes.Body.Close()
+	if treeRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on storage tree, got %d", treeRes.StatusCode)
+	}
+	var treePayload system.DiskTreeResult
+	if err := json.NewDecoder(treeRes.Body).Decode(&treePayload); err != nil {
+		t.Fatalf("decode storage tree: %v", err)
+	}
+	if treePayload.Root == nil || len(treePayload.Root.Children) == 0 || treePayload.Root.SizeBytes == 0 {
+		t.Fatalf("unexpected storage tree payload: %+v", treePayload)
+	}
+
+	// GET /api/integrations/auto?kind=tailscale
+	tsRes, err := http.Get(ts.URL + "/api/integrations/auto?kind=tailscale")
+	if err != nil {
+		t.Fatalf("GET tailscale integration: %v", err)
+	}
+	defer tsRes.Body.Close()
+	if tsRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on tailscale integration, got %d", tsRes.StatusCode)
+	}
+	var tsPayload struct {
+		OK   bool           `json:"ok"`
+		Kind string         `json:"kind"`
+		Data map[string]any `json:"data"`
+	}
+	if err := json.NewDecoder(tsRes.Body).Decode(&tsPayload); err != nil {
+		t.Fatalf("decode tailscale integration: %v", err)
+	}
+	if !tsPayload.OK || tsPayload.Kind != "tailscale" || tsPayload.Data["peers"] == nil || tsPayload.Data["self"] == nil {
+		t.Fatalf("unexpected tailscale payload: %+v", tsPayload)
+	}
+
+	// GET /api/system/hotspot
+	hsRes, err := http.Get(ts.URL + "/api/system/hotspot")
+	if err != nil {
+		t.Fatalf("GET hotspot: %v", err)
+	}
+	defer hsRes.Body.Close()
+	if hsRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on hotspot, got %d", hsRes.StatusCode)
+	}
+	var hsPayload system.HotspotStatus
+	if err := json.NewDecoder(hsRes.Body).Decode(&hsPayload); err != nil {
+		t.Fatalf("decode hotspot: %v", err)
+	}
+	if !hsPayload.Active || len(hsPayload.Clients) == 0 || hsPayload.TotalDownBps <= 0 {
+		t.Fatalf("unexpected hotspot payload: %+v", hsPayload)
+	}
+
+	// Invalid iface -> 400
+	badHS, err := http.Get(ts.URL + "/api/system/hotspot?iface=--evil")
+	if err != nil {
+		t.Fatalf("GET bad hotspot iface: %v", err)
+	}
+	defer badHS.Body.Close()
+	if badHS.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on invalid hotspot iface, got %d", badHS.StatusCode)
+	}
 }
