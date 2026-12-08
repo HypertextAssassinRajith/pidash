@@ -2,6 +2,7 @@ package manager
 
 import (
 	"context"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -45,6 +46,10 @@ func TestCommandServiceLifecycle(t *testing.T) {
 		Type:    "command",
 		Command: "/bin/sh",
 		Args:    []string{"-c", "echo hello-pidash; sleep 10"},
+	}
+	if runtime.GOOS == "windows" {
+		sc.Command = "cmd.exe"
+		sc.Args = []string{"/c", "echo hello-pidash & ping -n 11 127.0.0.1 >nul"}
 	}
 	svc := newCommandService(sc, 100)
 	defer svc.Close()
@@ -129,5 +134,67 @@ func TestMockManagerStartStopLogs(t *testing.T) {
 	lines, err := svc.Logs(ctx, 20)
 	if err != nil || len(lines) == 0 {
 		t.Fatalf("expected logs, got len=%d err=%v", len(lines), err)
+	}
+}
+
+func TestManagerReloadAndUnits(t *testing.T) {
+	cfg := config.Default()
+	mgr, err := New(cfg, true)
+	if err != nil {
+		t.Fatalf("New mock manager failed: %v", err)
+	}
+	defer mgr.Close()
+
+	ctx := context.Background()
+	units, err := mgr.ListSystemdUnits(ctx)
+	if err != nil || len(units) == 0 {
+		t.Fatalf("expected mock systemd units, got len=%d err=%v", len(units), err)
+	}
+
+	// Stop jellyfin, then reload with updated icon + a new service.
+	jf, err := mgr.Get("jellyfin")
+	if err != nil {
+		t.Fatalf("get jellyfin: %v", err)
+	}
+	if err := jf.Stop(ctx); err != nil {
+		t.Fatalf("stop jellyfin: %v", err)
+	}
+
+	next := cfg.Clone()
+	next.Services[1].Icon = "media"
+	next.Services = append(next.Services, config.ServiceConfig{
+		ID:       "redis",
+		Name:     "Redis",
+		Category: "Database",
+		Icon:     "redis",
+		Type:     "systemd",
+		Unit:     "redis-server.service",
+		Port:     6379,
+	})
+	if err := next.NormalizeAndValidate(); err != nil {
+		t.Fatalf("validate next config: %v", err)
+	}
+
+	if err := mgr.Reload(next); err != nil {
+		t.Fatalf("Reload failed: %v", err)
+	}
+
+	// Existing jellyfin should keep its stopped state and reflect the new icon.
+	jfAfter, err := mgr.Get("jellyfin")
+	if err != nil {
+		t.Fatalf("get jellyfin after reload: %v", err)
+	}
+	jfStatus := jfAfter.Status(ctx)
+	if jfStatus.State != "stopped" || jfStatus.Icon != "media" {
+		t.Fatalf("expected stopped jellyfin with updated icon, got %+v", jfStatus)
+	}
+
+	// Newly added redis service should exist.
+	redisSvc, err := mgr.Get("redis")
+	if err != nil {
+		t.Fatalf("expected redis after reload: %v", err)
+	}
+	if st := redisSvc.Status(ctx); st.Icon != "redis" || st.Port != 6379 {
+		t.Fatalf("unexpected redis status: %+v", st)
 	}
 }

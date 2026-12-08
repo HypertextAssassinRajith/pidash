@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 )
@@ -145,17 +146,118 @@ func Load(path string) (*Config, error) {
 	return &cfg, nil
 }
 
+// Clone returns a deep copy of the configuration.
+func (c *Config) Clone() *Config {
+	if c == nil {
+		return nil
+	}
+	cp := *c
+	if c.Disks != nil {
+		cp.Disks = append([]string(nil), c.Disks...)
+	}
+	if c.Services != nil {
+		cp.Services = make([]ServiceConfig, len(c.Services))
+		for i, svc := range c.Services {
+			cpSvc := svc
+			if svc.Args != nil {
+				cpSvc.Args = append([]string(nil), svc.Args...)
+			}
+			if svc.Env != nil {
+				cpSvc.Env = make(map[string]string, len(svc.Env))
+				for k, v := range svc.Env {
+					cpSvc.Env[k] = v
+				}
+			}
+			cp.Services[i] = cpSvc
+		}
+	}
+	return &cp
+}
+
+// Save validates and atomically writes a JSON config file to disk.
+func Save(path string, cfg *Config) error {
+	if strings.TrimSpace(path) == "" {
+		return errors.New("config path is empty")
+	}
+	if cfg == nil {
+		return errors.New("config is nil")
+	}
+
+	cp := cfg.Clone()
+	if err := cp.NormalizeAndValidate(); err != nil {
+		return err
+	}
+
+	data, err := json.MarshalIndent(cp, "", "  ")
+	if err != nil {
+		return fmt.Errorf("encode config: %w", err)
+	}
+	data = append(data, '\n')
+
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return fmt.Errorf("create config directory %q: %w", dir, err)
+	}
+
+	mode := os.FileMode(0o644)
+	if info, err := os.Stat(path); err == nil {
+		mode = info.Mode().Perm()
+	}
+
+	tmp, err := os.CreateTemp(dir, ".pidash-config-*.tmp")
+	if err != nil {
+		return fmt.Errorf("create temp config file: %w", err)
+	}
+	tmpPath := tmp.Name()
+	cleanup := true
+	defer func() {
+		if cleanup {
+			_ = os.Remove(tmpPath)
+		}
+	}()
+
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return fmt.Errorf("write temp config file: %w", err)
+	}
+	if err := tmp.Sync(); err != nil {
+		_ = tmp.Close()
+		return fmt.Errorf("sync temp config file: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("close temp config file: %w", err)
+	}
+	_ = os.Chmod(tmpPath, mode)
+
+	if err := os.Rename(tmpPath, path); err != nil {
+		return fmt.Errorf("replace config file %q: %w", path, err)
+	}
+	cleanup = false
+	return nil
+}
+
 // NormalizeAndValidate fills defaults and checks for invalid settings.
 func (c *Config) NormalizeAndValidate() error {
-	if strings.TrimSpace(c.Listen) == "" {
+	c.Listen = strings.TrimSpace(c.Listen)
+	if c.Listen == "" {
 		c.Listen = "0.0.0.0:9090"
 	}
-	if strings.TrimSpace(c.Title) == "" {
+	c.Title = strings.TrimSpace(c.Title)
+	if c.Title == "" {
 		c.Title = "PiDash"
 	}
-	if len(c.Disks) == 0 {
-		c.Disks = []string{"/"}
+	cleanDisks := make([]string, 0, len(c.Disks))
+	for _, d := range c.Disks {
+		d = strings.TrimSpace(d)
+		if d != "" {
+			cleanDisks = append(cleanDisks, d)
+		}
 	}
+	if len(cleanDisks) == 0 {
+		cleanDisks = []string{"/"}
+	}
+	c.Disks = cleanDisks
+
 	if c.LogBufferLines <= 0 {
 		c.LogBufferLines = 500
 	}
@@ -168,6 +270,22 @@ func (c *Config) NormalizeAndValidate() error {
 		svc := &c.Services[i]
 		svc.ID = strings.TrimSpace(svc.ID)
 		svc.Type = strings.ToLower(strings.TrimSpace(svc.Type))
+		svc.Name = strings.TrimSpace(svc.Name)
+		svc.Description = strings.TrimSpace(svc.Description)
+		svc.Category = strings.TrimSpace(svc.Category)
+		svc.Icon = strings.TrimSpace(svc.Icon)
+		svc.URLScheme = strings.ToLower(strings.TrimSpace(svc.URLScheme))
+		svc.URLPath = strings.TrimSpace(svc.URLPath)
+		svc.URL = strings.TrimSpace(svc.URL)
+		svc.Unit = strings.TrimSpace(svc.Unit)
+		svc.Command = strings.TrimSpace(svc.Command)
+		svc.WorkDir = strings.TrimSpace(svc.WorkDir)
+		svc.StartCmd = strings.TrimSpace(svc.StartCmd)
+		svc.StopCmd = strings.TrimSpace(svc.StopCmd)
+		svc.RestartCmd = strings.TrimSpace(svc.RestartCmd)
+		svc.StatusCmd = strings.TrimSpace(svc.StatusCmd)
+		svc.LogFile = strings.TrimSpace(svc.LogFile)
+
 		if svc.ID == "" || !validIDRe.MatchString(svc.ID) {
 			return fmt.Errorf("service[%d]: invalid id %q (use letters, digits, ., _, -)", i, svc.ID)
 		}
@@ -176,10 +294,14 @@ func (c *Config) NormalizeAndValidate() error {
 		}
 		seen[svc.ID] = true
 
-		if strings.TrimSpace(svc.Name) == "" {
+		if svc.Port < 0 || svc.Port > 65535 {
+			return fmt.Errorf("service %q: port %d out of range (0-65535)", svc.ID, svc.Port)
+		}
+
+		if svc.Name == "" {
 			svc.Name = svc.ID
 		}
-		if strings.TrimSpace(svc.Category) == "" {
+		if svc.Category == "" {
 			svc.Category = "General"
 		}
 		if svc.URLScheme == "" {
@@ -191,15 +313,15 @@ func (c *Config) NormalizeAndValidate() error {
 
 		switch svc.Type {
 		case "systemd":
-			if strings.TrimSpace(svc.Unit) == "" {
+			if svc.Unit == "" {
 				return fmt.Errorf("service %q: systemd type requires 'unit'", svc.ID)
 			}
 		case "command":
-			if strings.TrimSpace(svc.Command) == "" {
+			if svc.Command == "" {
 				return fmt.Errorf("service %q: command type requires 'command'", svc.ID)
 			}
 		case "script":
-			if strings.TrimSpace(svc.StartCmd) == "" || strings.TrimSpace(svc.StopCmd) == "" {
+			if svc.StartCmd == "" || svc.StopCmd == "" {
 				return fmt.Errorf("service %q: script type requires 'start_cmd' and 'stop_cmd'", svc.ID)
 			}
 		default:

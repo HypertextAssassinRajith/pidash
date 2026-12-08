@@ -2,10 +2,12 @@ package server
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -15,9 +17,13 @@ import (
 	"pidash/internal/system"
 )
 
-func newTestServer(t *testing.T) *httptest.Server {
+func newTestServer(t *testing.T) (*httptest.Server, string) {
 	t.Helper()
 	cfg := config.Default()
+	cfgPath := filepath.Join(t.TempDir(), "config.json")
+	if err := config.Save(cfgPath, cfg); err != nil {
+		t.Fatalf("config.Save: %v", err)
+	}
 	mgr, err := manager.New(cfg, true)
 	if err != nil {
 		t.Fatalf("manager.New: %v", err)
@@ -25,17 +31,17 @@ func newTestServer(t *testing.T) *httptest.Server {
 	t.Cleanup(mgr.Close)
 
 	sys := system.NewCollector(cfg.Disks, true)
-	srv, err := New(cfg, mgr, sys, true)
+	srv, err := New(cfg, cfgPath, mgr, sys, true)
 	if err != nil {
 		t.Fatalf("server.New: %v", err)
 	}
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(ts.Close)
-	return ts
+	return ts, cfgPath
 }
 
 func TestOverviewAndStaticUI(t *testing.T) {
-	ts := newTestServer(t)
+	ts, _ := newTestServer(t)
 
 	// Static index.html
 	res, err := http.Get(ts.URL + "/")
@@ -70,7 +76,7 @@ func TestOverviewAndStaticUI(t *testing.T) {
 }
 
 func TestServiceActionsAndLogs(t *testing.T) {
-	ts := newTestServer(t)
+	ts, _ := newTestServer(t)
 
 	// Stop jellyfin
 	resp, err := http.Post(ts.URL+"/api/services/jellyfin/stop", "application/json", nil)
@@ -125,7 +131,7 @@ func TestServiceActionsAndLogs(t *testing.T) {
 }
 
 func TestSSELogStream(t *testing.T) {
-	ts := newTestServer(t)
+	ts, _ := newTestServer(t)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
@@ -154,5 +160,112 @@ func TestSSELogStream(t *testing.T) {
 	}
 	if !gotLogEvent {
 		t.Fatalf("expected at least one SSE log event")
+	}
+}
+
+func TestConfigAndServiceCRUD(t *testing.T) {
+	ts, cfgPath := newTestServer(t)
+
+	// GET /api/config
+	res, err := http.Get(ts.URL + "/api/config")
+	if err != nil {
+		t.Fatalf("GET /api/config: %v", err)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on /api/config, got %d", res.StatusCode)
+	}
+	var cfgResp struct {
+		Config    config.Config `json:"config"`
+		Persisted bool          `json:"persisted"`
+	}
+	if err := json.NewDecoder(res.Body).Decode(&cfgResp); err != nil {
+		t.Fatalf("decode /api/config: %v", err)
+	}
+	if !cfgResp.Persisted || len(cfgResp.Config.Services) < 6 {
+		t.Fatalf("unexpected /api/config payload: %+v", cfgResp)
+	}
+
+	// POST /api/services (add redis)
+	newSvc := config.ServiceConfig{
+		ID:       "redis",
+		Name:     "Redis",
+		Category: "Database",
+		Icon:     "redis",
+		Type:     "systemd",
+		Unit:     "redis-server.service",
+		Port:     6379,
+	}
+	body, _ := json.Marshal(newSvc)
+	createRes, err := http.Post(ts.URL+"/api/services", "application/json", bytes.NewReader(body))
+	if err != nil {
+		t.Fatalf("POST /api/services: %v", err)
+	}
+	defer createRes.Body.Close()
+	if createRes.StatusCode != http.StatusCreated {
+		t.Fatalf("expected 201 on create service, got %d", createRes.StatusCode)
+	}
+
+	// PUT /api/services/redis (update icon & name)
+	newSvc.Name = "Redis Cache"
+	newSvc.Icon = "database"
+	putBody, _ := json.Marshal(newSvc)
+	putReq, _ := http.NewRequest(http.MethodPut, ts.URL+"/api/services/redis", bytes.NewReader(putBody))
+	putReq.Header.Set("Content-Type", "application/json")
+	putRes, err := http.DefaultClient.Do(putReq)
+	if err != nil {
+		t.Fatalf("PUT /api/services/redis: %v", err)
+	}
+	defer putRes.Body.Close()
+	if putRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on update service, got %d", putRes.StatusCode)
+	}
+
+	// Verify persisted to disk
+	savedCfg, err := config.Load(cfgPath)
+	if err != nil {
+		t.Fatalf("config.Load after PUT: %v", err)
+	}
+	foundRedis := false
+	for _, s := range savedCfg.Services {
+		if s.ID == "redis" && s.Name == "Redis Cache" && s.Icon == "database" {
+			foundRedis = true
+		}
+	}
+	if !foundRedis {
+		t.Fatalf("expected updated redis service to be persisted in %s", cfgPath)
+	}
+
+	// PUT /api/config (invalid config returns 400)
+	badReq, _ := http.NewRequest(http.MethodPut, ts.URL+"/api/config", strings.NewReader(`{"title":"Broken","services":[]}`))
+	badReq.Header.Set("Content-Type", "application/json")
+	badRes, err := http.DefaultClient.Do(badReq)
+	if err != nil {
+		t.Fatalf("PUT invalid /api/config: %v", err)
+	}
+	defer badRes.Body.Close()
+	if badRes.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 for invalid config, got %d", badRes.StatusCode)
+	}
+
+	// DELETE /api/services/redis
+	delReq, _ := http.NewRequest(http.MethodDelete, ts.URL+"/api/services/redis", nil)
+	delRes, err := http.DefaultClient.Do(delReq)
+	if err != nil {
+		t.Fatalf("DELETE /api/services/redis: %v", err)
+	}
+	defer delRes.Body.Close()
+	if delRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on delete service, got %d", delRes.StatusCode)
+	}
+
+	// GET /api/system/units
+	unitsRes, err := http.Get(ts.URL + "/api/system/units")
+	if err != nil {
+		t.Fatalf("GET /api/system/units: %v", err)
+	}
+	defer unitsRes.Body.Close()
+	if unitsRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on /api/system/units, got %d", unitsRes.StatusCode)
 	}
 }

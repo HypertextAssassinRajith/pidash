@@ -1,4 +1,4 @@
-//go:build !linux
+//go:build !linux && !windows
 
 package system
 
@@ -9,8 +9,9 @@ import (
 
 func (c *Collector) collectNative() Metrics {
 	host, goos, goarch := defaultOSInfo()
-	disks := make([]DiskMetrics, 0, len(c.disks))
-	for _, p := range c.disks {
+	diskPaths := c.getDisks()
+	disks := make([]DiskMetrics, 0, len(diskPaths))
+	for _, p := range diskPaths {
 		var st syscall.Statfs_t
 		if err := syscall.Statfs(p, &st); err != nil {
 			continue

@@ -5,6 +5,7 @@ Open it from your phone or laptop to:
 
 - Check your Pi's **RAM, CPU, Temperature, and Storage** at a glance
 - **Start, Stop, or Restart** your apps (qBittorrent, Jellyfin, CopyParty, Samba, v2rayA, NetPong, etc.)
+- **Add, Edit, Reorder, or Delete services & customize icons** right from the dashboard — including a built-in **`config.json` editor** with live hot-reload (no SSH/terminal needed!)
 - **Read live logs** when something stops working
 - **Open each app's Web UI** with one tap
 
@@ -94,9 +95,18 @@ http://192.168.1.50:9090
 
 ## Customizing Your Services (`config.json`)
 
+You can manage everything **directly from the PiDash web UI** — no SSH or terminal required:
+
+- Click **+ Add Service** in the top navigation bar to add a new `systemd`, `command`, or `script` service (with auto-detected systemd unit suggestions on your Pi).
+- Click any service's **icon** or **Edit (pencil) button** to change its icon (pick from built-in icons, paste an image URL, or upload an image), update its port/URL, or delete it.
+- Click **Config** in the top navigation bar to update server settings (title, monitored disks, log buffer, `use_sudo`), reorder services, or edit **`config.json`** directly with live JSON validation and instant hot-reload.
+
+<details>
+<summary><strong>Or edit <code>/etc/pidash/config.json</code> via terminal</strong></summary>
+
 PiDash reads its list of apps from `/etc/pidash/config.json` on your Raspberry Pi.
 
-To edit it:
+To edit it manually:
 
 ```bash
 sudo nano /etc/pidash/config.json
@@ -109,6 +119,8 @@ When you are done editing:
    ```bash
    sudo systemctl restart pidash
    ```
+
+</details>
 
 ### How to find your exact service names on the Pi
 
@@ -209,9 +221,9 @@ If you have a USB hard drive mounted at `/mnt/media`, just add it to `"disks"`:
 
 ### Built-in Icons
 
-Set `"icon"` to any of these built-in names (or paste an image URL like `"https://.../logo.png"`):
+Pick any built-in icon from the dashboard's Icon Picker, upload a custom image, or set `"icon"` to any of these keys (or paste an image URL like `"https://.../logo.png"`):
 
-`qbittorrent`, `jellyfin`, `copyparty`, `samba`, `v2raya`, `netpong`, `pihole`, `vpn`, `docker`, `downloads`, `media`, `files`, `network`, `server`
+`qbittorrent`, `jellyfin`, `copyparty`, `samba`, `v2raya`, `netpong`, `ntopng`, `redis`, `database`, `docker`, `pihole`, `vpn`, `proxy`, `monitoring`, `home`, `cloud`, `music`, `terminal`, `code`, `camera`, `book`, `mail`, `router`, `downloads`, `media`, `files`, `network`, `server`
 
 ---
 

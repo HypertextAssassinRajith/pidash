@@ -22,7 +22,7 @@ func (c *Collector) collectNative() Metrics {
 		LoadAvg:       readLoadAvg(),
 		TempCelsius:   readTempCelsius(),
 		Memory:        readMemInfo(),
-		Disks:         readDisks(c.disks),
+		Disks:         readDisks(c.getDisks()),
 		Timestamp:     time.Now(),
 	}
 	return m

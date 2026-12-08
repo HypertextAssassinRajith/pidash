@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -53,36 +55,28 @@ type Service interface {
 
 // Manager owns all configured services.
 type Manager struct {
-	order   []Service
-	byID    map[string]Service
-	useSudo bool
-	mock    bool
+	mu             sync.RWMutex
+	order          []Service
+	byID           map[string]Service
+	useSudo        bool
+	logBufferLines int
+	mock           bool
 }
 
 // New constructs a Manager from the application configuration.
 func New(cfg *config.Config, mock bool) (*Manager, error) {
 	m := &Manager{
-		order:   make([]Service, 0, len(cfg.Services)),
-		byID:    make(map[string]Service, len(cfg.Services)),
-		useSudo: cfg.UseSudo,
-		mock:    mock,
+		order:          make([]Service, 0, len(cfg.Services)),
+		byID:           make(map[string]Service, len(cfg.Services)),
+		useSudo:        cfg.UseSudo,
+		logBufferLines: cfg.LogBufferLines,
+		mock:           mock,
 	}
 
 	for i, sc := range cfg.Services {
-		var svc Service
-		if mock {
-			svc = newMockService(sc, cfg.LogBufferLines, i)
-		} else {
-			switch sc.Type {
-			case "systemd":
-				svc = newSystemdService(sc, cfg.UseSudo)
-			case "command":
-				svc = newCommandService(sc, cfg.LogBufferLines)
-			case "script":
-				svc = newScriptService(sc, cfg.LogBufferLines)
-			default:
-				return nil, fmt.Errorf("unsupported service type %q for %q", sc.Type, sc.ID)
-			}
+		svc, err := m.buildService(sc, cfg.UseSudo, cfg.LogBufferLines, i)
+		if err != nil {
+			return nil, err
 		}
 		m.order = append(m.order, svc)
 		m.byID[sc.ID] = svc
@@ -91,12 +85,113 @@ func New(cfg *config.Config, mock bool) (*Manager, error) {
 	return m, nil
 }
 
+func (m *Manager) buildService(sc config.ServiceConfig, useSudo bool, bufLines int, index int) (Service, error) {
+	if m.mock {
+		return newMockService(sc, bufLines, index), nil
+	}
+	switch sc.Type {
+	case "systemd":
+		return newSystemdService(sc, useSudo), nil
+	case "command":
+		return newCommandService(sc, bufLines), nil
+	case "script":
+		return newScriptService(sc, bufLines), nil
+	default:
+		return nil, fmt.Errorf("unsupported service type %q for %q", sc.Type, sc.ID)
+	}
+}
+
+// Reload hot-reloads the configured services without interrupting unchanged running command processes.
+func (m *Manager) Reload(cfg *config.Config) error {
+	m.mu.Lock()
+
+	newOrder := make([]Service, 0, len(cfg.Services))
+	newByID := make(map[string]Service, len(cfg.Services))
+	reused := make(map[string]bool, len(cfg.Services))
+
+	for i, sc := range cfg.Services {
+		if existing, ok := m.byID[sc.ID]; ok {
+			if m.mock {
+				if ms, ok := existing.(*mockService); ok && ms.Config().Type == sc.Type {
+					ms.UpdateConfig(sc)
+					newOrder = append(newOrder, ms)
+					newByID[sc.ID] = ms
+					reused[sc.ID] = true
+					continue
+				}
+			} else if cs, ok := existing.(*commandService); ok && sameCommandExec(cs.Config(), sc) {
+				cs.UpdateMetadata(sc)
+				newOrder = append(newOrder, cs)
+				newByID[sc.ID] = cs
+				reused[sc.ID] = true
+				continue
+			}
+		}
+
+		svc, err := m.buildService(sc, cfg.UseSudo, cfg.LogBufferLines, i)
+		if err != nil {
+			m.mu.Unlock()
+			return err
+		}
+		newOrder = append(newOrder, svc)
+		newByID[sc.ID] = svc
+	}
+
+	var toClose []Service
+	for id, oldSvc := range m.byID {
+		if !reused[id] {
+			toClose = append(toClose, oldSvc)
+		}
+	}
+
+	m.order = newOrder
+	m.byID = newByID
+	m.useSudo = cfg.UseSudo
+	m.logBufferLines = cfg.LogBufferLines
+	m.mu.Unlock()
+
+	for _, svc := range toClose {
+		_ = svc.Close()
+	}
+	return nil
+}
+
+func sameCommandExec(a, b config.ServiceConfig) bool {
+	if a.Type != "command" || b.Type != "command" {
+		return false
+	}
+	if a.Command != b.Command || a.WorkDir != b.WorkDir {
+		return false
+	}
+	if len(a.Args) != len(b.Args) {
+		return false
+	}
+	for i := range a.Args {
+		if a.Args[i] != b.Args[i] {
+			return false
+		}
+	}
+	if len(a.Env) != len(b.Env) {
+		return false
+	}
+	for k, v := range a.Env {
+		if bv, ok := b.Env[k]; !ok || bv != v {
+			return false
+		}
+	}
+	return true
+}
+
 // StartAutoStart launches any command services marked auto_start: true.
 func (m *Manager) StartAutoStart(ctx context.Context) {
 	if m.mock {
 		return
 	}
-	for _, svc := range m.order {
+	m.mu.RLock()
+	services := append([]Service(nil), m.order...)
+	m.mu.RUnlock()
+
+	for _, svc := range services {
 		if svc.Config().Type == "command" && svc.Config().AutoStart {
 			_ = svc.Start(ctx)
 		}
@@ -105,7 +200,9 @@ func (m *Manager) StartAutoStart(ctx context.Context) {
 
 // Get returns a service by its configured ID.
 func (m *Manager) Get(id string) (Service, error) {
+	m.mu.RLock()
 	svc, ok := m.byID[id]
+	m.mu.RUnlock()
 	if !ok {
 		return nil, ErrNotFound
 	}
@@ -114,10 +211,14 @@ func (m *Manager) Get(id string) (Service, error) {
 
 // ListStatus fetches status for all services concurrently while preserving config order.
 func (m *Manager) ListStatus(ctx context.Context) []ServiceStatus {
-	out := make([]ServiceStatus, len(m.order))
+	m.mu.RLock()
+	services := append([]Service(nil), m.order...)
+	m.mu.RUnlock()
+
+	out := make([]ServiceStatus, len(services))
 	var wg sync.WaitGroup
-	wg.Add(len(m.order))
-	for i, svc := range m.order {
+	wg.Add(len(services))
+	for i, svc := range services {
 		go func(idx int, s Service) {
 			defer wg.Done()
 			sctx, cancel := context.WithTimeout(ctx, 4*time.Second)
@@ -131,9 +232,58 @@ func (m *Manager) ListStatus(ctx context.Context) []ServiceStatus {
 
 // Close shuts down any supervised child processes cleanly.
 func (m *Manager) Close() {
-	for _, svc := range m.order {
+	m.mu.RLock()
+	services := append([]Service(nil), m.order...)
+	m.mu.RUnlock()
+
+	for _, svc := range services {
 		_ = svc.Close()
 	}
+}
+
+// ListSystemdUnits returns available systemd .service unit names for UI autocomplete.
+func (m *Manager) ListSystemdUnits(ctx context.Context) ([]string, error) {
+	if m.mock {
+		return []string{
+			"copyparty.service",
+			"docker.service",
+			"jellyfin.service",
+			"nginx.service",
+			"ntopng.service",
+			"pihole-FTL.service",
+			"qbittorrent-nox.service",
+			"redis-server.service",
+			"smbd.service",
+			"ssh.service",
+			"tailscaled.service",
+			"v2raya.service",
+		}, nil
+	}
+	m.mu.RLock()
+	useSudo := m.useSudo
+	m.mu.RUnlock()
+
+	cmd := buildCmd(ctx, useSudo, "systemctl", "list-unit-files", "--type=service", "--no-legend", "--no-pager")
+	lines, err := runLines(cmd)
+	if err != nil {
+		return nil, err
+	}
+	seen := make(map[string]bool, len(lines))
+	units := make([]string, 0, len(lines))
+	for _, line := range lines {
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			continue
+		}
+		unit := strings.TrimSpace(fields[0])
+		if unit == "" || seen[unit] {
+			continue
+		}
+		seen[unit] = true
+		units = append(units, unit)
+	}
+	sort.Strings(units)
+	return units, nil
 }
 
 // SystemLogs fetches recent host journal logs (useful for spotting OOM events or kernel errors).
@@ -150,7 +300,11 @@ func (m *Manager) SystemLogs(ctx context.Context, lines int) ([]string, error) {
 			now + " raspberrypi kernel: [mock mode] Real Raspberry Pi system journal appears here.",
 		}, nil
 	}
-	cmd := buildCmd(ctx, m.useSudo, "journalctl", "-n", strconv.Itoa(lines), "--no-pager", "-o", "short-iso")
+	m.mu.RLock()
+	useSudo := m.useSudo
+	m.mu.RUnlock()
+
+	cmd := buildCmd(ctx, useSudo, "journalctl", "-n", strconv.Itoa(lines), "--no-pager", "-o", "short-iso")
 	return runLines(cmd)
 }
 
@@ -178,7 +332,11 @@ func (m *Manager) StreamSystemLogs(ctx context.Context, lines int, emit func(lin
 			}
 		}
 	}
-	cmd := buildCmd(ctx, m.useSudo, "journalctl", "-n", strconv.Itoa(lines), "-f", "--no-pager", "-o", "short-iso")
+	m.mu.RLock()
+	useSudo := m.useSudo
+	m.mu.RUnlock()
+
+	cmd := buildCmd(ctx, useSudo, "journalctl", "-n", strconv.Itoa(lines), "-f", "--no-pager", "-o", "short-iso")
 	return streamCmd(ctx, cmd, emit)
 }
 

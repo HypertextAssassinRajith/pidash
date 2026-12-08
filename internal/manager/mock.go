@@ -59,7 +59,17 @@ func newMockService(cfg config.ServiceConfig, bufLines int, index int) *mockServ
 	return m
 }
 
-func (m *mockService) Config() config.ServiceConfig { return m.cfg }
+func (m *mockService) Config() config.ServiceConfig {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.cfg
+}
+
+func (m *mockService) UpdateConfig(cfg config.ServiceConfig) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.cfg = cfg
+}
 
 func (m *mockService) Status(_ context.Context) ServiceStatus {
 	m.mu.Lock()
@@ -143,9 +153,10 @@ func (m *mockService) StreamLogs(ctx context.Context, lines int, emit func(line 
 			m.mu.Lock()
 			running := m.running
 			pid := m.pid
+			id := m.cfg.ID
 			m.mu.Unlock()
 			if running {
-				line := fmt.Sprintf("%s raspberrypi %s[%d]: [mock] heartbeat ok", t.Format(time.RFC3339), m.cfg.ID, pid)
+				line := fmt.Sprintf("%s raspberrypi %s[%d]: [mock] heartbeat ok", t.Format(time.RFC3339), id, pid)
 				m.buf.Append(line)
 			}
 		}

@@ -43,6 +43,20 @@
     <nav class="subnav" aria-label="Dashboard controls">
       <div class="container subnav-inner">
         <div class="subnav-links">
+          <button class="nav-link nav-link-accent" id="btnAddService" type="button">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Service</span>
+          </button>
+          <button class="nav-link" id="btnOpenConfig" type="button">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Config</span>
+          </button>
           <button class="nav-link" id="btnSystemLogs" type="button">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="4 17 10 11 4 5"></polyline>
@@ -151,6 +165,8 @@
     <div class="container footer-inner">
       <span>PiDash — Lightweight Raspberry Pi Home Server Dashboard</span>
       <span class="footer-sep">·</span>
+      <button class="footer-link" id="btnFooterConfig" type="button">Edit Config</button>
+      <span class="footer-sep">·</span>
       <button class="footer-link" id="btnFooterLogs" type="button">System Logs</button>
     </div>
   </footer>
@@ -215,6 +231,275 @@
       <button class="jump-bottom hidden" id="btnJumpBottom" type="button">↓ Jump to latest</button>
     </div>
   </aside>
+
+  <!-- Config & Settings Drawer -->
+  <aside class="drawer drawer-config hidden" id="configDrawer" role="dialog" aria-modal="true" aria-label="Dashboard Configuration">
+    <div class="drawer-handle" aria-hidden="true"><span></span></div>
+    <div class="drawer-header">
+      <div class="drawer-title-col">
+        <div class="drawer-title-row">
+          <h2>Configuration</h2>
+        </div>
+        <div class="drawer-sub" id="cfgPathSub">config.json</div>
+      </div>
+      <button class="drawer-close" id="btnCloseConfig" type="button" aria-label="Close configuration">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button class="drawer-tab active" id="tabBtnVisual" type="button" role="tab" aria-selected="true" data-tab="visual">Services &amp; Settings</button>
+      <button class="drawer-tab" id="tabBtnRaw" type="button" role="tab" aria-selected="false" data-tab="raw">config.json</button>
+    </div>
+
+    <div class="cfg-notice hidden" id="cfgModeNotice"></div>
+
+    <!-- Tab 1: Visual Settings & Services -->
+    <div class="drawer-scroll-body" id="cfgTabVisual">
+      <form class="cfg-section" id="generalSettingsForm">
+        <div class="cfg-section-head">
+          <h3>Server Settings</h3>
+          <button class="btn-primary btn-sm" id="btnSaveGeneral" type="submit">Save Settings</button>
+        </div>
+        <div class="form-error hidden" id="generalFormError"></div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span class="field-label">Dashboard Title</span>
+            <input type="text" id="cfgTitle" class="field-input" placeholder="Pi Home Server" required>
+          </label>
+          <label class="field">
+            <span class="field-label">Listen Address</span>
+            <input type="text" id="cfgListen" class="field-input" placeholder="0.0.0.0:9090" required>
+            <span class="field-hint">Changing port/address requires restarting PiDash.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Monitored Disks</span>
+            <input type="text" id="cfgDisks" class="field-input" placeholder="/, /mnt/media">
+            <span class="field-hint">Comma-separated mount paths.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Log Buffer Lines</span>
+            <input type="number" id="cfgLogLines" class="field-input" min="50" max="5000" step="50" value="500">
+            <span class="field-hint">Per-service memory buffer (50–5000).</span>
+          </label>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfgUseSudo">
+          <span>Use <code>sudo -n</code> for <code>systemctl</code> and <code>journalctl</code></span>
+        </label>
+      </form>
+
+      <section class="cfg-section">
+        <div class="cfg-section-head">
+          <h3>Managed Services <span class="group-count" id="cfgServicesCount">(0)</span></h3>
+          <button class="btn-primary btn-sm" id="btnCfgAddService" type="button">+ Add Service</button>
+        </div>
+        <div class="cfg-services-list" id="cfgServicesList"></div>
+      </section>
+    </div>
+
+    <!-- Tab 2: Raw config.json Editor -->
+    <div class="drawer-raw-body hidden" id="cfgTabRaw">
+      <div class="drawer-controls">
+        <div class="controls-row raw-toolbar">
+          <button class="ctrl-btn" id="btnRawFormat" type="button">Format JSON</button>
+          <button class="ctrl-btn" id="btnRawReload" type="button">Reload</button>
+          <button class="ctrl-btn" id="btnRawDownload" type="button">Download</button>
+          <span class="json-status ok" id="rawJsonStatus">Valid JSON</span>
+        </div>
+        <div class="form-error hidden" id="rawConfigError"></div>
+      </div>
+      <div class="raw-editor-wrap">
+        <textarea id="rawConfigEditor" class="raw-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Raw config.json editor"></textarea>
+      </div>
+      <div class="drawer-footer">
+        <span class="drawer-footer-hint">Changes validate, save to disk, and hot-reload immediately.</span>
+        <button class="btn-primary" id="btnRawSave" type="button">Save &amp; Apply config.json</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Add / Edit Service Modal -->
+  <div class="modal-backdrop hidden" id="modalBackdrop"></div>
+  <div class="modal hidden" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="svcModalTitle">
+    <div class="modal-header">
+      <h2 id="svcModalTitle">Add Service</h2>
+      <button class="drawer-close" id="btnCloseSvcModal" type="button" aria-label="Close service editor">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <form id="svcForm" class="modal-form">
+      <div class="modal-body">
+        <div class="svc-preview-bar">
+          <div id="svcIconPreviewWrap"></div>
+          <div class="svc-preview-text">
+            <div class="svc-preview-name" id="svcPreviewName">New Service</div>
+            <div class="svc-preview-sub" id="svcPreviewSub">General · systemd</div>
+          </div>
+        </div>
+
+        <div class="form-error hidden" id="svcFormError"></div>
+
+        <div class="form-group-title">Basic Info</div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span class="field-label">Display Name *</span>
+            <input type="text" id="svcName" class="field-input" placeholder="e.g. Redis" required>
+          </label>
+          <label class="field">
+            <span class="field-label">Service ID *</span>
+            <input type="text" id="svcId" class="field-input" placeholder="e.g. redis" pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}" required>
+            <span class="field-hint">Letters, numbers, <code>.</code>, <code>_</code>, <code>-</code></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Category</span>
+            <input type="text" id="svcCategory" class="field-input" list="categoryPresets" placeholder="e.g. Database">
+          </label>
+          <label class="field">
+            <span class="field-label">Description</span>
+            <input type="text" id="svcDesc" class="field-input" placeholder="Short description (optional)">
+          </label>
+        </div>
+
+        <div class="form-group-title">Icon</div>
+        <div class="icon-picker-grid" id="iconPickerGrid"></div>
+        <div class="icon-custom-row">
+          <input type="text" id="svcIconCustom" class="field-input" placeholder="Built-in icon key, image URL (https://...), or upload">
+          <label class="ctrl-btn upload-btn" title="Upload an icon image (auto-resized)">
+            Upload
+            <input type="file" id="svcIconFile" accept="image/*" hidden>
+          </label>
+          <button type="button" class="ctrl-btn" id="btnIconAuto" title="Auto-detect icon from name">Auto</button>
+        </div>
+
+        <div class="form-group-title">Service Control</div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span class="field-label">Service Type *</span>
+            <select id="svcType" class="field-input">
+              <option value="systemd">systemd (Linux service)</option>
+              <option value="command">command (Direct binary / script)</option>
+              <option value="script">script (Custom shell commands)</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Type: systemd -->
+        <div id="fieldsSystemd" class="type-fields">
+          <label class="field">
+            <span class="field-label">Systemd Unit *</span>
+            <input type="text" id="svcUnit" class="field-input" list="systemdUnitsList" placeholder="e.g. redis-server.service">
+            <span class="field-hint" id="unitsHint">Exact systemd unit name (start typing to pick from installed units).</span>
+          </label>
+        </div>
+
+        <!-- Type: command -->
+        <div id="fieldsCommand" class="type-fields hidden">
+          <div class="form-grid-2">
+            <label class="field">
+              <span class="field-label">Command *</span>
+              <input type="text" id="svcCommand" class="field-input" placeholder="e.g. python3 or /usr/local/bin/app">
+            </label>
+            <label class="field">
+              <span class="field-label">Working Directory</span>
+              <input type="text" id="svcWorkDir" class="field-input" placeholder="e.g. /srv/files (optional)">
+            </label>
+          </div>
+          <div class="form-grid-2">
+            <label class="field">
+              <span class="field-label">Arguments (one per line)</span>
+              <textarea id="svcArgs" class="field-input field-textarea" rows="3" placeholder="/opt/copyparty/copyparty-sfx.py&#10;-p&#10;3923"></textarea>
+            </label>
+            <label class="field">
+              <span class="field-label">Environment (KEY=VALUE per line)</span>
+              <textarea id="svcEnv" class="field-input field-textarea" rows="3" placeholder="PORT=8080&#10;NODE_ENV=production"></textarea>
+            </label>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="svcAutoStart">
+            <span>Auto-start when PiDash starts</span>
+          </label>
+        </div>
+
+        <!-- Type: script -->
+        <div id="fieldsScript" class="type-fields hidden">
+          <div class="form-grid-2">
+            <label class="field">
+              <span class="field-label">Start Command *</span>
+              <input type="text" id="svcStartCmd" class="field-input" placeholder="e.g. /opt/app/start.sh">
+            </label>
+            <label class="field">
+              <span class="field-label">Stop Command *</span>
+              <input type="text" id="svcStopCmd" class="field-input" placeholder="e.g. /opt/app/stop.sh">
+            </label>
+            <label class="field">
+              <span class="field-label">Restart Command</span>
+              <input type="text" id="svcRestartCmd" class="field-input" placeholder="Optional (defaults to stop + start)">
+            </label>
+            <label class="field">
+              <span class="field-label">Status Command</span>
+              <input type="text" id="svcStatusCmd" class="field-input" placeholder="Optional (exit 0 = running)">
+            </label>
+          </div>
+          <label class="field">
+            <span class="field-label">Log File Path</span>
+            <input type="text" id="svcLogFile" class="field-input" placeholder="e.g. /var/log/myapp.log (optional)">
+          </label>
+        </div>
+
+        <div class="form-group-title">Web UI Link (Optional)</div>
+        <div class="form-grid-3">
+          <label class="field">
+            <span class="field-label">Port</span>
+            <input type="number" id="svcPort" class="field-input" min="0" max="65535" placeholder="e.g. 8096">
+          </label>
+          <label class="field">
+            <span class="field-label">Scheme</span>
+            <select id="svcUrlScheme" class="field-input">
+              <option value="http">http</option>
+              <option value="https">https</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">URL Path</span>
+            <input type="text" id="svcUrlPath" class="field-input" placeholder="/">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Full Custom URL Override</span>
+          <input type="text" id="svcUrl" class="field-input" placeholder="Optional (overrides host:port, e.g. https://jellyfin.local)">
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-danger hidden" id="btnDeleteSvc" type="button">Delete Service</button>
+        <div class="modal-footer-right">
+          <button class="ctrl-btn" id="btnCancelSvc" type="button">Cancel</button>
+          <button class="btn-primary" id="btnSaveSvc" type="submit">Save Service</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <datalist id="categoryPresets">
+    <option value="Downloads"></option>
+    <option value="Media"></option>
+    <option value="Files"></option>
+    <option value="Network"></option>
+    <option value="Database"></option>
+    <option value="Monitoring"></option>
+    <option value="Smart Home"></option>
+    <option value="Tools"></option>
+    <option value="General"></option>
+  </datalist>
+  <datalist id="systemdUnitsList"></datalist>
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
   <script src="/app.js" defer></script>
