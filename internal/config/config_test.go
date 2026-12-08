@@ -100,3 +100,30 @@ func TestLoadMissingFile(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
+
+func TestSaveAndCloneConfig(t *testing.T) {
+	cfg := Default()
+	cfg.Title = "Custom Pi"
+	cfg.Disks = []string{"/", "/mnt/media"}
+
+	clone := cfg.Clone()
+	clone.Title = "Mutated"
+	clone.Disks[0] = "/tmp"
+	clone.Services[0].Name = "Changed"
+	if cfg.Title != "Custom Pi" || cfg.Disks[0] != "/" || cfg.Services[0].Name == "Changed" {
+		t.Fatalf("Clone did not deep copy Config")
+	}
+
+	path := filepath.Join(t.TempDir(), "config.json")
+	if err := Save(path, cfg); err != nil {
+		t.Fatalf("Save failed: %v", err)
+	}
+
+	loaded, err := Load(path)
+	if err != nil {
+		t.Fatalf("Load after Save failed: %v", err)
+	}
+	if loaded.Title != "Custom Pi" || len(loaded.Disks) != 2 || len(loaded.Services) != len(cfg.Services) {
+		t.Fatalf("unexpected loaded config: %+v", loaded)
+	}
+}

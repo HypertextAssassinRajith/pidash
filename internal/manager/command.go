@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"pidash/internal/config"
@@ -36,7 +35,17 @@ func newCommandService(cfg config.ServiceConfig, bufLines int) *commandService {
 	}
 }
 
-func (c *commandService) Config() config.ServiceConfig { return c.cfg }
+func (c *commandService) Config() config.ServiceConfig {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.cfg
+}
+
+func (c *commandService) UpdateMetadata(cfg config.ServiceConfig) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.cfg = cfg
+}
 
 func (c *commandService) Status(_ context.Context) ServiceStatus {
 	c.mu.Lock()
@@ -88,7 +97,7 @@ func (c *commandService) Start(_ context.Context) error {
 	}
 	cmd.Stdout = pw
 	cmd.Stderr = pw
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	configureCommandProcess(cmd)
 
 	if err := cmd.Start(); err != nil {
 		_ = pr.Close()
@@ -155,13 +164,14 @@ func (c *commandService) Stop(ctx context.Context) error {
 		c.mu.Unlock()
 		return nil
 	}
+	cmd := c.cmd
 	pid := c.pid
 	done := c.exitDone
 	c.buf.Append(fmt.Sprintf("[%s] [pidash] stopping process (pid=%d)...", time.Now().Format(time.RFC3339), pid))
 	c.mu.Unlock()
 
-	// Send SIGTERM to the entire process group.
-	_ = syscall.Kill(-pid, syscall.SIGTERM)
+	// Send SIGTERM to the entire process group (or terminate on Windows).
+	terminateProcessGroup(cmd, pid, false)
 
 	timer := time.NewTimer(5 * time.Second)
 	defer timer.Stop()
@@ -169,13 +179,13 @@ func (c *commandService) Stop(ctx context.Context) error {
 	select {
 	case <-done:
 	case <-timer.C:
-		_ = syscall.Kill(-pid, syscall.SIGKILL)
+		terminateProcessGroup(cmd, pid, true)
 		select {
 		case <-done:
 		case <-time.After(2 * time.Second):
 		}
 	case <-ctx.Done():
-		_ = syscall.Kill(-pid, syscall.SIGKILL)
+		terminateProcessGroup(cmd, pid, true)
 		return ctx.Err()
 	}
 

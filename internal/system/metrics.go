@@ -56,10 +56,23 @@ type Collector struct {
 // NewCollector creates a system metrics collector for the given mount paths.
 func NewCollector(disks []string, mock bool) *Collector {
 	return &Collector{
-		disks:   disks,
+		disks:   append([]string(nil), disks...),
 		mock:    mock,
 		started: time.Now(),
 	}
+}
+
+// SetDisks updates the monitored mount paths safely at runtime.
+func (c *Collector) SetDisks(disks []string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.disks = append([]string(nil), disks...)
+}
+
+func (c *Collector) getDisks() []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return append([]string(nil), c.disks...)
 }
 
 // Collect gathers current system vitals.
@@ -87,8 +100,9 @@ func (c *Collector) collectMock() Metrics {
 	const totalSwap uint64 = 512 * 1024 * 1024
 	usedSwap := uint64(64 * 1024 * 1024)
 
-	disks := make([]DiskMetrics, 0, len(c.disks))
-	for i, d := range c.disks {
+	diskPaths := c.getDisks()
+	disks := make([]DiskMetrics, 0, len(diskPaths))
+	for i, d := range diskPaths {
 		tot := uint64(32*1024*1024*1024) * uint64(i+1)
 		used := uint64(float64(tot) * 0.44)
 		disks = append(disks, DiskMetrics{

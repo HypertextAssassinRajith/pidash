@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/http"
 	"strconv"
@@ -20,22 +21,29 @@ import (
 //go:embed web/*
 var webFiles embed.FS
 
+const maxConfigBodyBytes = 2 << 20 // 2 MiB
+
 // Server serves the PiDash REST API, SSE log streams, and embedded web UI.
 type Server struct {
-	cfg     *config.Config
-	mgr     *manager.Manager
-	sys     *system.Collector
-	mock    bool
-	handler http.Handler
+	cfgMu      sync.RWMutex
+	cfg        *config.Config
+	configPath string
+	bootListen string
+	mgr        *manager.Manager
+	sys        *system.Collector
+	mock       bool
+	handler    http.Handler
 }
 
 // New constructs a configured HTTP Server handler.
-func New(cfg *config.Config, mgr *manager.Manager, sys *system.Collector, mock bool) (*Server, error) {
+func New(cfg *config.Config, configPath string, mgr *manager.Manager, sys *system.Collector, mock bool) (*Server, error) {
 	s := &Server{
-		cfg:  cfg,
-		mgr:  mgr,
-		sys:  sys,
-		mock: mock,
+		cfg:        cfg.Clone(),
+		configPath: configPath,
+		bootListen: cfg.Listen,
+		mgr:        mgr,
+		sys:        sys,
+		mock:       mock,
 	}
 
 	webSub, err := fs.Sub(webFiles, "web")
@@ -48,7 +56,13 @@ func New(cfg *config.Config, mgr *manager.Manager, sys *system.Collector, mock b
 	mux.HandleFunc("GET /api/system", s.handleSystem)
 	mux.HandleFunc("GET /api/system/logs", s.handleSystemLogs)
 	mux.HandleFunc("GET /api/system/logs/stream", s.handleSystemLogsStream)
+	mux.HandleFunc("GET /api/system/units", s.handleSystemUnits)
+	mux.HandleFunc("GET /api/config", s.handleGetConfig)
+	mux.HandleFunc("PUT /api/config", s.handlePutConfig)
 	mux.HandleFunc("GET /api/services", s.handleServices)
+	mux.HandleFunc("POST /api/services", s.handleCreateService)
+	mux.HandleFunc("PUT /api/services/{id}", s.handleUpdateService)
+	mux.HandleFunc("DELETE /api/services/{id}", s.handleDeleteService)
 	mux.HandleFunc("POST /api/services/{id}/start", s.handleServiceAction("start"))
 	mux.HandleFunc("POST /api/services/{id}/stop", s.handleServiceAction("stop"))
 	mux.HandleFunc("POST /api/services/{id}/restart", s.handleServiceAction("restart"))
@@ -76,12 +90,219 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
+	s.cfgMu.RLock()
+	title := s.cfg.Title
+	s.cfgMu.RUnlock()
+
 	writeJSON(w, http.StatusOK, map[string]any{
-		"title":    s.cfg.Title,
+		"title":    title,
 		"mock":     s.mock,
 		"system":   s.sys.Collect(),
 		"services": s.mgr.ListStatus(ctx),
 	})
+}
+
+func (s *Server) handleGetConfig(w http.ResponseWriter, _ *http.Request) {
+	s.cfgMu.RLock()
+	snap := s.cfg.Clone()
+	s.cfgMu.RUnlock()
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"config":           snap,
+		"config_path":      s.configPath,
+		"persisted":        s.configPath != "",
+		"restart_required": snap.Listen != s.bootListen,
+	})
+}
+
+func (s *Server) handlePutConfig(w http.ResponseWriter, r *http.Request) {
+	var newCfg config.Config
+	if err := decodeJSONBody(w, r, &newCfg); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	s.cfgMu.Lock()
+	applied, err := s.applyConfigLocked(&newCfg)
+	s.cfgMu.Unlock()
+	if err != nil {
+		status := http.StatusInternalServerError
+		if errors.Is(err, errValidation) {
+			status = http.StatusBadRequest
+		}
+		writeError(w, status, err.Error())
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":               true,
+		"persisted":        s.configPath != "",
+		"config_path":      s.configPath,
+		"restart_required": applied.Listen != s.bootListen,
+		"config":           applied,
+	})
+}
+
+func (s *Server) handleCreateService(w http.ResponseWriter, r *http.Request) {
+	var svc config.ServiceConfig
+	if err := decodeJSONBody(w, r, &svc); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	s.cfgMu.Lock()
+	next := s.cfg.Clone()
+	next.Services = append(next.Services, svc)
+	applied, err := s.applyConfigLocked(next)
+	s.cfgMu.Unlock()
+	if err != nil {
+		status := http.StatusInternalServerError
+		if errors.Is(err, errValidation) {
+			status = http.StatusBadRequest
+		}
+		writeError(w, status, err.Error())
+		return
+	}
+
+	created := applied.Services[len(applied.Services)-1]
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"ok":          true,
+		"persisted":   s.configPath != "",
+		"config_path": s.configPath,
+		"service":     created,
+		"config":      applied,
+	})
+}
+
+func (s *Server) handleUpdateService(w http.ResponseWriter, r *http.Request) {
+	targetID := r.PathValue("id")
+	var svc config.ServiceConfig
+	if err := decodeJSONBody(w, r, &svc); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	s.cfgMu.Lock()
+	next := s.cfg.Clone()
+	idx := -1
+	for i := range next.Services {
+		if next.Services[i].ID == targetID {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		s.cfgMu.Unlock()
+		writeError(w, http.StatusNotFound, manager.ErrNotFound.Error())
+		return
+	}
+	next.Services[idx] = svc
+	applied, err := s.applyConfigLocked(next)
+	s.cfgMu.Unlock()
+	if err != nil {
+		status := http.StatusInternalServerError
+		if errors.Is(err, errValidation) {
+			status = http.StatusBadRequest
+		}
+		writeError(w, status, err.Error())
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":          true,
+		"persisted":   s.configPath != "",
+		"config_path": s.configPath,
+		"service":     applied.Services[idx],
+		"config":      applied,
+	})
+}
+
+func (s *Server) handleDeleteService(w http.ResponseWriter, r *http.Request) {
+	targetID := r.PathValue("id")
+
+	s.cfgMu.Lock()
+	next := s.cfg.Clone()
+	idx := -1
+	for i := range next.Services {
+		if next.Services[i].ID == targetID {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		s.cfgMu.Unlock()
+		writeError(w, http.StatusNotFound, manager.ErrNotFound.Error())
+		return
+	}
+	next.Services = append(next.Services[:idx], next.Services[idx+1:]...)
+	applied, err := s.applyConfigLocked(next)
+	s.cfgMu.Unlock()
+	if err != nil {
+		status := http.StatusInternalServerError
+		if errors.Is(err, errValidation) {
+			status = http.StatusBadRequest
+		}
+		writeError(w, status, err.Error())
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":          true,
+		"persisted":   s.configPath != "",
+		"config_path": s.configPath,
+		"config":      applied,
+	})
+}
+
+func (s *Server) handleSystemUnits(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	units, err := s.mgr.ListSystemdUnits(ctx)
+	resp := map[string]any{
+		"units": units,
+	}
+	if units == nil {
+		resp["units"] = []string{}
+	}
+	if err != nil {
+		resp["warning"] = err.Error()
+	}
+	writeJSON(w, http.StatusOK, resp)
+}
+
+var errValidation = errors.New("invalid configuration")
+
+func (s *Server) applyConfigLocked(candidate *config.Config) (*config.Config, error) {
+	cp := candidate.Clone()
+	if err := cp.NormalizeAndValidate(); err != nil {
+		return nil, fmt.Errorf("%w: %v", errValidation, err)
+	}
+	if s.configPath != "" {
+		if err := config.Save(s.configPath, cp); err != nil {
+			return nil, fmt.Errorf("save config: %w", err)
+		}
+	}
+	if err := s.mgr.Reload(cp); err != nil {
+		return nil, fmt.Errorf("reload services: %w", err)
+	}
+	s.sys.SetDisks(cp.Disks)
+	s.cfg = cp.Clone()
+	return cp, nil
+}
+
+func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst any) error {
+	defer r.Body.Close()
+	limited := http.MaxBytesReader(w, r.Body, maxConfigBodyBytes)
+	dec := json.NewDecoder(limited)
+	if err := dec.Decode(dst); err != nil {
+		return fmt.Errorf("invalid JSON: %w", err)
+	}
+	var extra any
+	if err := dec.Decode(&extra); err != io.EOF {
+		return errors.New("invalid JSON: unexpected trailing data")
+	}
+	return nil
 }
 
 func (s *Server) handleSystem(w http.ResponseWriter, _ *http.Request) {

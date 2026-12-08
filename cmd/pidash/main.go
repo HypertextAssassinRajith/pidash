@@ -46,11 +46,13 @@ func main() {
 	}
 
 	var cfg *config.Config
+	effectiveConfigPath := ""
 	if _, err := os.Stat(*configPath); err == nil {
 		cfg, err = config.Load(*configPath)
 		if err != nil {
 			log.Fatalf("load config: %v", err)
 		}
+		effectiveConfigPath = *configPath
 		log.Printf("loaded config from %s (%d services)", *configPath, len(cfg.Services))
 	} else if *mockMode {
 		cfg = config.Default()
@@ -72,7 +74,7 @@ func main() {
 	mgr.StartAutoStart(context.Background())
 
 	sysCollector := system.NewCollector(cfg.Disks, *mockMode)
-	srv, err := server.New(cfg, mgr, sysCollector, *mockMode)
+	srv, err := server.New(cfg, effectiveConfigPath, mgr, sysCollector, *mockMode)
 	if err != nil {
 		log.Fatalf("init server: %v", err)
 	}
