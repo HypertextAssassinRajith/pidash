@@ -76,6 +76,8 @@ func InferKind(svc config.ServiceConfig) string {
 		return "redis"
 	case strings.Contains(hay, "pihole"):
 		return "pihole"
+	case strings.Contains(hay, "tailscale"):
+		return "tailscale"
 	default:
 		return "http"
 	}
@@ -101,7 +103,7 @@ func (c *Client) Fetch(ctx context.Context, svc config.ServiceConfig, overrideKi
 		res = mockResult(svc, kind)
 	} else {
 		timeout := 2500 * time.Millisecond
-		if kind == "plex" {
+		if kind == "plex" || kind == "tailscale" {
 			timeout = 4 * time.Second
 		}
 		fctx, cancel := context.WithTimeout(ctx, timeout)
@@ -159,6 +161,8 @@ func fetchLive(ctx context.Context, svc config.ServiceConfig, kind string) Resul
 		data, err = fetchRedis(ctx, svc)
 	case "pihole":
 		data, err = fetchPihole(ctx, svc)
+	case "tailscale":
+		data, err = fetchTailscale(ctx, svc)
 	default:
 		data, err = fetchHTTPProbe(ctx, svc)
 	}
@@ -610,6 +614,8 @@ func mockResult(svc config.ServiceConfig, kind string) Result {
 			"percent_blocked":      21.4,
 			"domains_on_blocklist": 148920,
 		}
+	case "tailscale":
+		res.Data = mockTailscaleData()
 	default:
 		res.Data = map[string]any{
 			"url":         baseURLForService(svc),

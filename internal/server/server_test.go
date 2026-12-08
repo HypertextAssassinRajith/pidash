@@ -362,4 +362,42 @@ func TestConfigAndServiceCRUD(t *testing.T) {
 	if badThumb.StatusCode != http.StatusBadRequest {
 		t.Fatalf("expected 400 on invalid plex thumb path, got %d", badThumb.StatusCode)
 	}
+
+	// GET /api/system/storage/tree
+	treeRes, err := http.Get(ts.URL + "/api/system/storage/tree?path=/&depth=2")
+	if err != nil {
+		t.Fatalf("GET storage tree: %v", err)
+	}
+	defer treeRes.Body.Close()
+	if treeRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on storage tree, got %d", treeRes.StatusCode)
+	}
+	var treePayload system.DiskTreeResult
+	if err := json.NewDecoder(treeRes.Body).Decode(&treePayload); err != nil {
+		t.Fatalf("decode storage tree: %v", err)
+	}
+	if treePayload.Root == nil || len(treePayload.Root.Children) == 0 || treePayload.Root.SizeBytes == 0 {
+		t.Fatalf("unexpected storage tree payload: %+v", treePayload)
+	}
+
+	// GET /api/integrations/auto?kind=tailscale
+	tsRes, err := http.Get(ts.URL + "/api/integrations/auto?kind=tailscale")
+	if err != nil {
+		t.Fatalf("GET tailscale integration: %v", err)
+	}
+	defer tsRes.Body.Close()
+	if tsRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on tailscale integration, got %d", tsRes.StatusCode)
+	}
+	var tsPayload struct {
+		OK   bool           `json:"ok"`
+		Kind string         `json:"kind"`
+		Data map[string]any `json:"data"`
+	}
+	if err := json.NewDecoder(tsRes.Body).Decode(&tsPayload); err != nil {
+		t.Fatalf("decode tailscale integration: %v", err)
+	}
+	if !tsPayload.OK || tsPayload.Kind != "tailscale" || tsPayload.Data["peers"] == nil || tsPayload.Data["self"] == nil {
+		t.Fatalf("unexpected tailscale payload: %+v", tsPayload)
+	}
 }

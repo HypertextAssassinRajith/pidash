@@ -28,6 +28,11 @@
     library: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
     recent: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="7" y1="4" x2="7" y2="20"></line><line x1="17" y1="4" x2="17" y2="20"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>`,
     database: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"></ellipse><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13"></path></svg>`,
+    tailscale: `<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="5.5" r="2" opacity="0.35"></circle><circle cx="12" cy="5.5" r="2" opacity="0.35"></circle><circle cx="18.5" cy="5.5" r="2" opacity="0.35"></circle><circle cx="5.5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="18.5" cy="12" r="2"></circle><circle cx="5.5" cy="18.5" r="2" opacity="0.35"></circle><circle cx="12" cy="18.5" r="2"></circle><circle cx="18.5" cy="18.5" r="2" opacity="0.35"></circle></svg>`,
+    diskTree: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"></path><line x1="7" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="13" y2="16"></line></svg>`,
+    folder: `<svg class="ic-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"></path></svg>`,
+    file: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`,
+    chevronRight: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`,
     note: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>`,
   };
 
@@ -45,6 +50,7 @@
     monitoring: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`,
     proxy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>`,
     pihole: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"></path><path d="M9.5 12.5 11.2 14.2 15 10"></path></svg>`,
+    tailscale: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="5.5" r="2" opacity="0.35"></circle><circle cx="12" cy="5.5" r="2" opacity="0.35"></circle><circle cx="18.5" cy="5.5" r="2" opacity="0.35"></circle><circle cx="5.5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="18.5" cy="12" r="2"></circle><circle cx="5.5" cy="18.5" r="2" opacity="0.35"></circle><circle cx="12" cy="18.5" r="2"></circle><circle cx="18.5" cy="18.5" r="2" opacity="0.35"></circle></svg>`,
     vpn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>`,
     docker: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="4" height="4" rx="0.6"></rect><rect x="9" y="9" width="4" height="4" rx="0.6"></rect><rect x="14" y="9" width="4" height="4" rx="0.6"></rect><rect x="9" y="4.5" width="4" height="4" rx="0.6"></rect><path d="M2.5 14h18.5c-.5 3.8-3.6 6-8.5 6-5.2 0-9-2.2-10-6z"></path></svg>`,
     home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path><path d="M9.5 20v-5.5h5V20"></path></svg>`,
@@ -77,6 +83,7 @@
     { key: "database", label: "Database" },
     { key: "docker", label: "Docker" },
     { key: "pihole", label: "Pi-hole" },
+    { key: "tailscale", label: "Tailscale" },
     { key: "vpn", label: "VPN" },
     { key: "proxy", label: "Proxy" },
     { key: "monitoring", label: "Monitor" },
@@ -101,6 +108,7 @@
     { type: "launchpad", title: "App Launchpad", desc: "Quick-launch tiles with live online status dots", defaultCols: 4, defaultRows: 2, icon: "launchpad", supportsCategory: true },
     { type: "health_monitor", title: "Service Health Monitor", desc: "Uptime status summary and rolling heartbeat bar strip", defaultCols: 6, defaultRows: 3, icon: "shield" },
     { type: "network_io", title: "Network Throughput", desc: "Live host RX/TX bandwidth speeds & sparkline", defaultCols: 6, defaultRows: 2, icon: "network" },
+    { type: "disk_tree", title: "Storage Tree (TreeSize)", desc: "Expandable folder size tree to find what is using disk space", defaultCols: 12, defaultRows: 3, icon: "diskTree", supportsPath: true },
     { type: "qbittorrent", title: "qBittorrent Downloads", desc: "Live torrent queue, progress bars & DL/UL speed", defaultCols: 6, defaultRows: 3, icon: "download", integrationKind: "qbittorrent" },
     { type: "jellyfin", title: "Jellyfin Streams", desc: "Now playing sessions, transcode status & library counts", defaultCols: 6, defaultRows: 3, icon: "media", integrationKind: "jellyfin" },
     { type: "plex", title: "Plex Streams & Activity", desc: "Now playing posters, LAN/WAN bandwidth & HW transcode status", defaultCols: 6, defaultRows: 3, icon: "plex", integrationKind: "plex" },
@@ -108,6 +116,7 @@
     { type: "plex_recent", title: "Plex Recently Added", desc: "Poster grid of newly added movies, episodes & albums", defaultCols: 12, defaultRows: 2, icon: "recent", integrationKind: "plex" },
     { type: "redis", title: "Redis Cache Stats", desc: "Memory used, total keys, clients & cache hit rate", defaultCols: 6, defaultRows: 2, icon: "database", integrationKind: "redis" },
     { type: "pihole", title: "Pi-hole DNS Stats", desc: "Queries today, ads blocked & blocklist size", defaultCols: 6, defaultRows: 2, icon: "shield", integrationKind: "pihole" },
+    { type: "tailscale", title: "Tailscale Mesh & Peers", desc: "This Pi's Tailscale IP, MagicDNS, exit node & peer connectivity", defaultCols: 6, defaultRows: 3, icon: "tailscale", integrationKind: "tailscale" },
     { type: "clock", title: "Clock & Uptime", desc: "Clean Homarr-style local clock, date & host uptime", defaultCols: 3, defaultRows: 2, icon: "clock" },
     { type: "notes", title: "Quick Notes Banner", desc: "Editable homelab welcome memo or quick reminders", defaultCols: 12, defaultRows: 1, icon: "note", supportsText: true },
   ];
@@ -134,7 +143,9 @@
       // Systems tab (3)
       { id: "w-sys-full", type: "system_rings", title: "System & Storage", tab: "systems", cols: 8, rows: 2 },
       { id: "w-net-sys", type: "network_io", title: "Network Interfaces", tab: "systems", cols: 4, rows: 2 },
+      { id: "w-disktree-sys", type: "disk_tree", title: "Storage Tree (TreeSize)", tab: "systems", cols: 12, rows: 3 },
       { id: "w-health-sys", type: "health_monitor", title: "Uptime & Service Health", tab: "systems", cols: 6, rows: 3 },
+      { id: "w-tailscale-sys", type: "tailscale", title: "Tailscale Mesh", tab: "systems", cols: 6, rows: 3, service_id: "auto" },
       { id: "w-redis-sys", type: "redis", title: "Redis Cache", tab: "systems", cols: 6, rows: 3, service_id: "auto" },
       { id: "w-switches-sys", type: "service_switches", title: "All Services", tab: "systems", cols: 12, rows: 2 },
     ];
@@ -154,6 +165,7 @@
     heartbeatHistory: new Map(), // serviceId -> Array<'up'|'stopped'|'down'>
     netHistory: [], // Array<rxBytesPerSec>
     integrations: new Map(), // widgetId -> { loading, res }
+    diskTrees: new Map(), // widgetId -> { path, loading, error, data, expanded: Set, loadingPaths: Set }
     pollTimer: null,
     integTimer: null,
     clockTimer: null,
@@ -227,7 +239,8 @@
     if (hay.includes("redis")) return { svg: SERVICE_ICONS.redis, key: "redis" };
     if (hay.includes("postgres") || hay.includes("mysql") || hay.includes("mariadb") || hay.includes("mongo") || hay.includes("sqlite") || hay.includes("database")) return { svg: SERVICE_ICONS.database, key: "database" };
     if (hay.includes("pihole") || hay.includes("adguard")) return { svg: SERVICE_ICONS.pihole, key: "pihole" };
-    if (hay.includes("wireguard") || hay.includes("tailscale") || hay.includes("vpn")) return { svg: SERVICE_ICONS.vpn, key: "vpn" };
+    if (hay.includes("tailscale")) return { svg: SERVICE_ICONS.tailscale, key: "tailscale" };
+    if (hay.includes("wireguard") || hay.includes("vpn")) return { svg: SERVICE_ICONS.vpn, key: "vpn" };
     if (hay.includes("docker") || hay.includes("portainer")) return { svg: SERVICE_ICONS.docker, key: "docker" };
     if (hay.includes("nginx") || hay.includes("caddy") || hay.includes("traefik") || hay.includes("haproxy") || hay.includes("proxy")) return { svg: SERVICE_ICONS.proxy, key: "proxy" };
     if (hay.includes("grafana") || hay.includes("prometheus") || hay.includes("uptime") || hay.includes("netdata") || hay.includes("monitor")) return { svg: SERVICE_ICONS.monitoring, key: "monitoring" };
@@ -415,6 +428,7 @@
     }
     renderBoard();
     pollVisibleIntegrations(true);
+    loadVisibleDiskTrees();
   }
 
   function setEditMode(on) {
@@ -746,6 +760,9 @@
       case "network_io":
         renderNetworkWidget(body, metaSlot);
         break;
+      case "disk_tree":
+        renderDiskTreeWidget(w, body, metaSlot);
+        break;
       case "qbittorrent":
         renderQbitWidget(w, body, metaSlot);
         break;
@@ -766,6 +783,9 @@
         break;
       case "pihole":
         renderPiholeWidget(w, body, metaSlot);
+        break;
+      case "tailscale":
+        renderTailscaleWidget(w, body, metaSlot);
         break;
       case "notes":
         renderNotesWidget(w, body);
@@ -1184,6 +1204,393 @@
         </div>
       </div>
     `;
+  }
+
+  // ============================================================
+  // TreeSize-style Storage Tree Widget
+  // ============================================================
+  function getDiskTreeState(w) {
+    let st = state.diskTrees.get(w.id);
+    if (!st) {
+      st = {
+        path: w.path || "",
+        loading: false,
+        error: "",
+        data: null,
+        expanded: new Set(),
+        loadingPaths: new Set(),
+      };
+      state.diskTrees.set(w.id, st);
+    }
+    return st;
+  }
+
+  function loadVisibleDiskTrees(force = false) {
+    const visible = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard && w.type === "disk_tree");
+    for (const w of visible) {
+      const st = getDiskTreeState(w);
+      if (!st.loading && (force || !st.data)) {
+        loadDiskTree(w, st.path || w.path || "", force);
+      }
+    }
+  }
+
+  async function loadDiskTree(w, targetPath = "", force = false) {
+    const st = getDiskTreeState(w);
+    st.path = targetPath;
+    st.loading = true;
+    st.error = "";
+    renderBoard();
+
+    try {
+      const q = new URLSearchParams();
+      if (targetPath) q.set("path", targetPath);
+      q.set("depth", "2");
+      if (force) q.set("refresh", "1");
+
+      const res = await fetch(`/api/system/storage/tree?${q.toString()}`, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+
+      st.data = data;
+      st.path = (data.root && data.root.path) || targetPath || "/";
+      st.expanded = new Set();
+      // Auto-expand the single largest top-level folder on first load for immediate TreeSize insight
+      if (data.root && Array.isArray(data.root.children) && data.root.children.length > 0) {
+        const biggest = data.root.children[0];
+        if (biggest && biggest.is_dir && Array.isArray(biggest.children) && biggest.children.length > 0) {
+          st.expanded.add(biggest.path);
+        }
+      }
+    } catch (err) {
+      st.error = err.message;
+    } finally {
+      st.loading = false;
+      renderBoard();
+    }
+  }
+
+  function findTreeNodeByPath(node, path) {
+    if (!node) return null;
+    if (node.path === path) return node;
+    if (Array.isArray(node.children)) {
+      for (const ch of node.children) {
+        const found = findTreeNodeByPath(ch, path);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  async function toggleDiskTreeNode(w, node) {
+    const st = getDiskTreeState(w);
+    if (!node || !node.is_dir || !node.path) return;
+
+    if (st.expanded.has(node.path)) {
+      st.expanded.delete(node.path);
+      renderBoard();
+      return;
+    }
+
+    // If children are already loaded, expand immediately.
+    if (Array.isArray(node.children) && node.children.length > 0) {
+      st.expanded.add(node.path);
+      renderBoard();
+      return;
+    }
+
+    // Otherwise lazy-load deeper children from backend.
+    if (st.loadingPaths.has(node.path)) return;
+    st.loadingPaths.add(node.path);
+    renderBoard();
+
+    try {
+      const q = new URLSearchParams({ path: node.path, depth: "2" });
+      const res = await fetch(`/api/system/storage/tree?${q.toString()}`, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+
+      if (st.data && st.data.root && data.root) {
+        const target = findTreeNodeByPath(st.data.root, node.path);
+        if (target) {
+          target.children = data.root.children || [];
+          target.size_bytes = data.root.size_bytes;
+          target.file_count = data.root.file_count;
+          target.dir_count = data.root.dir_count;
+          target.has_children = target.children.length > 0;
+        }
+      }
+      st.expanded.add(node.path);
+    } catch (err) {
+      toast(`Could not scan ${node.path}: ${err.message}`, "err");
+    } finally {
+      st.loadingPaths.delete(node.path);
+      renderBoard();
+    }
+  }
+
+  function buildPathBreadcrumbs(fullPath) {
+    if (!fullPath || fullPath === "/") return [{ label: "/", path: "/" }];
+    const parts = fullPath.split("/").filter(Boolean);
+    const crumbs = [{ label: "/", path: "/" }];
+    let acc = "";
+    for (const p of parts) {
+      acc += "/" + p;
+      crumbs.push({ label: p, path: acc });
+    }
+    return crumbs;
+  }
+
+  function renderDiskTreeWidget(w, body, metaSlot) {
+    const st = getDiskTreeState(w);
+    const data = st.data;
+    const root = data && data.root;
+
+    // Header meta: total scanned size + Rescan button
+    metaSlot.innerHTML = "";
+    if (root) {
+      const sizePill = document.createElement("span");
+      sizePill.className = "widget-meta-pill";
+      sizePill.textContent = fmtBytes(root.size_bytes);
+      metaSlot.appendChild(sizePill);
+    }
+    const rescanBtn = document.createElement("button");
+    rescanBtn.type = "button";
+    rescanBtn.className = "sw-btn";
+    rescanBtn.disabled = st.loading;
+    rescanBtn.title = "Rescan directory sizes";
+    rescanBtn.innerHTML = `${ICONS.restart}<span>${st.loading ? "Scanning..." : "Rescan"}</span>`;
+    rescanBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      loadDiskTree(w, st.path || w.path || "", true);
+    });
+    metaSlot.appendChild(rescanBtn);
+
+    if (st.loading && !root) {
+      body.innerHTML = `<div class="integ-empty">Scanning filesystem storage tree...</div>`;
+      return;
+    }
+
+    if (st.error && !root) {
+      const wrap = document.createElement("div");
+      wrap.className = "integ-empty";
+      const msg = document.createElement("div");
+      msg.textContent = st.error;
+      wrap.appendChild(msg);
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "ctrl-btn";
+      retry.textContent = "Retry Scan";
+      retry.addEventListener("click", () => loadDiskTree(w, st.path || w.path || "", true));
+      wrap.appendChild(retry);
+      body.appendChild(wrap);
+      return;
+    }
+
+    if (!root) {
+      body.innerHTML = `<div class="integ-empty">Waiting to scan storage...</div>`;
+      return;
+    }
+
+    // Top toolbar: configured disks + clickable breadcrumb trail
+    const toolbar = document.createElement("div");
+    toolbar.className = "dtree-toolbar";
+
+    const navLeft = document.createElement("div");
+    navLeft.className = "dtree-nav-left";
+
+    const disks = (data && data.disks) || ["/"];
+    if (disks.length > 1) {
+      const diskWrap = document.createElement("div");
+      diskWrap.className = "dtree-disks";
+      for (const d of disks) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        const isActive = root.path === d || (d !== "/" && root.path.startsWith(d + "/"));
+        chip.className = `dtree-disk-chip ${isActive ? "active" : ""}`;
+        chip.textContent = d;
+        chip.addEventListener("click", () => loadDiskTree(w, d, false));
+        diskWrap.appendChild(chip);
+      }
+      navLeft.appendChild(diskWrap);
+    }
+
+    const crumbs = buildPathBreadcrumbs(root.path);
+    const crumbWrap = document.createElement("div");
+    crumbWrap.className = "dtree-crumbs";
+    crumbs.forEach((c, idx) => {
+      if (idx > 0) {
+        const sep = document.createElement("span");
+        sep.className = "dtree-crumb-sep";
+        sep.textContent = "›";
+        crumbWrap.appendChild(sep);
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `dtree-crumb ${idx === crumbs.length - 1 ? "current" : ""}`;
+      btn.textContent = c.label;
+      if (idx < crumbs.length - 1) {
+        btn.title = `Open ${c.path}`;
+        btn.addEventListener("click", () => loadDiskTree(w, c.path, false));
+      } else {
+        btn.disabled = true;
+      }
+      crumbWrap.appendChild(btn);
+    });
+    navLeft.appendChild(crumbWrap);
+    toolbar.appendChild(navLeft);
+
+    if (crumbs.length > 1) {
+      const parentPath = crumbs[crumbs.length - 2].path;
+      const upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "sw-btn";
+      upBtn.textContent = "↑ Up";
+      upBtn.title = `Go to ${parentPath}`;
+      upBtn.addEventListener("click", () => loadDiskTree(w, parentPath, false));
+      toolbar.appendChild(upBtn);
+    }
+    body.appendChild(toolbar);
+
+    // Column Header
+    const headRow = document.createElement("div");
+    headRow.className = "dtree-head-row";
+    headRow.innerHTML = `
+      <span>Folder / File</span>
+      <span>Share</span>
+      <span class="r">Size</span>
+      <span class="r">%</span>
+      <span class="r dtree-hide-sm">Items</span>
+    `;
+    body.appendChild(headRow);
+
+    // Expandable Tree Rows
+    const list = document.createElement("div");
+    list.className = "dtree-list";
+
+    const children = root.children || [];
+    if (children.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "integ-empty";
+      empty.textContent = "Directory is empty or unreadable.";
+      list.appendChild(empty);
+    } else {
+      const rootBytes = root.size_bytes || 1;
+
+      const appendRows = (nodes, depth) => {
+        for (const node of nodes) {
+          const row = document.createElement("div");
+          row.className = `dtree-row ${node.synthetic ? "synthetic" : ""}`;
+
+          // Name cell with tree indentation + chevron + icon
+          const nameCell = document.createElement("div");
+          nameCell.className = "dtree-name-cell";
+          nameCell.style.paddingLeft = `${depth * 18}px`;
+
+          const isExpanded = st.expanded.has(node.path);
+          const isLoadingSub = st.loadingPaths.has(node.path);
+          const canExpand = node.is_dir && !node.synthetic && (node.has_children || (Array.isArray(node.children) && node.children.length > 0));
+
+          if (canExpand) {
+            const tog = document.createElement("button");
+            tog.type = "button";
+            tog.className = `dtree-toggle ${isExpanded ? "expanded" : ""}`;
+            tog.title = isExpanded ? "Collapse folder" : "Expand folder";
+            tog.innerHTML = isLoadingSub ? "…" : ICONS.chevronRight;
+            tog.addEventListener("click", () => toggleDiskTreeNode(w, node));
+            nameCell.appendChild(tog);
+          } else {
+            const sp = document.createElement("span");
+            sp.className = "dtree-toggle-spacer";
+            nameCell.appendChild(sp);
+          }
+
+          if (!node.synthetic) {
+            const ic = document.createElement("span");
+            ic.className = `dtree-ic ${node.is_dir ? "dir" : "file"}`;
+            ic.innerHTML = node.is_dir ? ICONS.folder : ICONS.file;
+            nameCell.appendChild(ic);
+          }
+
+          if (node.is_dir && !node.synthetic && node.path) {
+            const nameBtn = document.createElement("button");
+            nameBtn.type = "button";
+            nameBtn.className = "dtree-name-btn";
+            nameBtn.textContent = node.name;
+            nameBtn.title = `Drill into ${node.path}`;
+            nameBtn.addEventListener("click", () => loadDiskTree(w, node.path, false));
+            nameCell.appendChild(nameBtn);
+          } else {
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "dtree-file-name";
+            nameSpan.textContent = node.name;
+            nameSpan.title = node.path || node.name;
+            nameCell.appendChild(nameSpan);
+          }
+          row.appendChild(nameCell);
+
+          // Share bar (relative to current root so nested sizes compare visually like TreeSize)
+          const sharePct = Math.max(0, Math.min(100, (node.size_bytes / rootBytes) * 100));
+          const barTrack = document.createElement("div");
+          barTrack.className = "dtree-bar-track";
+          const barFill = document.createElement("div");
+          let barCls = "low";
+          if (!node.is_dir) barCls = "file";
+          else if (sharePct >= 45) barCls = "high";
+          else if (sharePct >= 18) barCls = "med";
+          barFill.className = `dtree-bar-fill ${barCls}`;
+          barFill.style.width = `${sharePct.toFixed(1)}%`;
+          barTrack.appendChild(barFill);
+          row.appendChild(barTrack);
+
+          // Size
+          const sizeCell = document.createElement("span");
+          sizeCell.className = "dtree-cell-size";
+          sizeCell.textContent = fmtBytes(node.size_bytes);
+          row.appendChild(sizeCell);
+
+          // Percent of current root
+          const pctCell = document.createElement("span");
+          pctCell.className = "dtree-cell-pct";
+          pctCell.textContent = `${sharePct >= 10 ? sharePct.toFixed(0) : sharePct.toFixed(1)}%`;
+          row.appendChild(pctCell);
+
+          // Item count
+          const itemsCell = document.createElement("span");
+          itemsCell.className = "dtree-cell-items dtree-hide-sm";
+          if (node.is_dir || node.synthetic) {
+            const cnt = node.file_count || 0;
+            itemsCell.textContent = cnt === 1 ? "1 file" : `${cnt.toLocaleString()} files`;
+          } else {
+            itemsCell.textContent = "file";
+          }
+          row.appendChild(itemsCell);
+
+          list.appendChild(row);
+
+          if (isExpanded && Array.isArray(node.children) && node.children.length > 0) {
+            appendRows(node.children, depth + 1);
+          }
+        }
+      };
+
+      appendRows(children, 0);
+    }
+
+    body.appendChild(list);
+
+    // Footer
+    const foot = document.createElement("div");
+    foot.className = "integ-footer";
+    const leftParts = [
+      `${Number(data.total_files || 0).toLocaleString()} files`,
+      `${Number(data.total_dirs || 0).toLocaleString()} folders`,
+    ];
+    if (data.skipped_count > 0) leftParts.push(`${data.skipped_count} restricted skipped`);
+    if (data.truncated) leftParts.push("partial (cap hit)");
+    const rightTxt = data.mock ? "Demo Filesystem" : `Scanned in ${data.duration_ms || 0}ms`;
+    foot.innerHTML = `<span>${escapeHtml(leftParts.join(" · "))}</span><span>${escapeHtml(rightTxt)}</span>`;
+    body.appendChild(foot);
   }
 
   function renderIntegrationError(w, body, res) {
@@ -1850,6 +2257,229 @@
     `;
   }
 
+  async function copyTextWithToast(text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(`Copied ${label}: ${text}`, "ok");
+    } catch (_) {
+      toast("Could not copy to clipboard", "err");
+    }
+  }
+
+  function renderTailscaleWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to Tailscale...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    const self = d.self || {};
+    const peers = d.peers || [];
+    const sum = d.summary || {};
+    const health = d.health || [];
+    const backendState = d.backend_state || "Unknown";
+    const isRunning = backendState.toLowerCase() === "running";
+
+    metaSlot.innerHTML = "";
+    const statePill = document.createElement("span");
+    statePill.className = `widget-meta-pill ${isRunning ? "ok" : "warn"}`;
+    statePill.textContent = isRunning ? "Connected" : backendState;
+    metaSlot.appendChild(statePill);
+
+    const peerPill = document.createElement("span");
+    peerPill.className = "widget-meta-pill";
+    peerPill.textContent = `${sum.online_peers || 0}/${sum.total_peers || peers.length} online`;
+    metaSlot.appendChild(peerPill);
+
+    // Self Node Banner (when running locally via tailscaled socket/CLI)
+    if (self.hostname || self.ip) {
+      const banner = document.createElement("div");
+      banner.className = "ts-self-banner";
+
+      const left = document.createElement("div");
+      left.className = "ts-self-left";
+
+      const hostRow = document.createElement("div");
+      hostRow.className = "ts-self-host";
+      const dot = document.createElement("span");
+      dot.className = `ts-peer-dot ${self.online ? "active" : ""}`;
+      hostRow.appendChild(dot);
+      hostRow.appendChild(document.createTextNode(self.hostname || "This Host"));
+
+      if (self.exit_node_option) {
+        const tag = document.createElement("span");
+        tag.className = "state-tag direct";
+        tag.textContent = "EXIT NODE";
+        hostRow.appendChild(tag);
+      }
+      if (self.subnet_router) {
+        const tag = document.createElement("span");
+        tag.className = "state-tag leeching";
+        tag.textContent = "SUBNET";
+        hostRow.appendChild(tag);
+      }
+      if (d.exit_node_active) {
+        const tag = document.createElement("span");
+        tag.className = "state-tag plex";
+        tag.textContent = `VIA ${d.exit_node_active}`;
+        hostRow.appendChild(tag);
+      }
+      left.appendChild(hostRow);
+
+      if (self.dns_name) {
+        const dns = document.createElement("div");
+        dns.className = "ts-self-dns";
+        dns.textContent = self.dns_name;
+        dns.title = self.dns_name;
+        left.appendChild(dns);
+      }
+      banner.appendChild(left);
+
+      const right = document.createElement("div");
+      right.className = "ts-self-right";
+      if (self.ip) {
+        const ipBtn = document.createElement("button");
+        ipBtn.type = "button";
+        ipBtn.className = "ts-ip-btn";
+        ipBtn.textContent = self.ip;
+        ipBtn.title = "Click to copy Tailscale IP";
+        ipBtn.addEventListener("click", () => copyTextWithToast(self.ip, "Tailscale IP"));
+        right.appendChild(ipBtn);
+      }
+      if (self.relay) {
+        const derp = document.createElement("span");
+        derp.className = "ts-os-pill";
+        derp.textContent = `DERP ${self.relay}`;
+        right.appendChild(derp);
+      }
+      banner.appendChild(right);
+      body.appendChild(banner);
+    }
+
+    if (health.length > 0) {
+      const warn = document.createElement("div");
+      warn.className = "ts-health-warn";
+      warn.textContent = health[0];
+      body.appendChild(warn);
+    }
+
+    // Peers list
+    if (peers.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "integ-empty";
+      empty.textContent = "No Tailscale peers found on this tailnet.";
+      body.appendChild(empty);
+    } else {
+      const list = document.createElement("div");
+      list.className = "ts-peer-list";
+
+      for (const p of peers) {
+        const row = document.createElement("div");
+        row.className = `ts-peer-row ${p.online ? "" : "offline"}`;
+
+        const left = document.createElement("div");
+        left.className = "ts-peer-left";
+
+        const dot = document.createElement("span");
+        dot.className = `ts-peer-dot ${p.active ? "active" : (p.online ? "online" : "")}`;
+        dot.title = p.active ? "Active traffic" : (p.online ? "Online" : "Offline");
+        left.appendChild(dot);
+
+        const info = document.createElement("div");
+        info.className = "ts-peer-info";
+
+        const nameLine = document.createElement("div");
+        nameLine.className = "ts-peer-name-line";
+        const nameEl = document.createElement("span");
+        nameEl.className = "ts-peer-name";
+        nameEl.textContent = p.hostname || p.dns_name || "Peer";
+        nameEl.title = p.dns_name || p.hostname || "";
+        nameLine.appendChild(nameEl);
+
+        if (p.os) {
+          const osEl = document.createElement("span");
+          osEl.className = "ts-os-pill";
+          osEl.textContent = p.os;
+          nameLine.appendChild(osEl);
+        }
+        if (p.exit_node) {
+          const ex = document.createElement("span");
+          ex.className = "state-tag plex";
+          ex.textContent = "EXIT";
+          nameLine.appendChild(ex);
+        }
+        info.appendChild(nameLine);
+
+        const sub = document.createElement("div");
+        sub.className = "ts-peer-sub";
+        if (p.ip) {
+          const ipBtn = document.createElement("button");
+          ipBtn.type = "button";
+          ipBtn.className = "ts-peer-ip";
+          ipBtn.textContent = p.ip;
+          ipBtn.title = "Copy IP";
+          ipBtn.addEventListener("click", () => copyTextWithToast(p.ip, p.hostname || "peer IP"));
+          sub.appendChild(ipBtn);
+        }
+        if (p.rx_bytes > 0 || p.tx_bytes > 0) {
+          const traffic = document.createElement("span");
+          traffic.textContent = `↓ ${fmtBytes(p.rx_bytes)} · ↑ ${fmtBytes(p.tx_bytes)}`;
+          sub.appendChild(traffic);
+        }
+        info.appendChild(sub);
+
+        left.appendChild(info);
+        row.appendChild(left);
+
+        const right = document.createElement("div");
+        right.className = "ts-peer-right";
+        if (p.online) {
+          const conn = document.createElement("span");
+          if (p.direct) {
+            conn.className = "state-tag direct";
+            conn.textContent = "DIRECT";
+          } else if (p.relay) {
+            conn.className = "state-tag stalled";
+            conn.textContent = `RELAY ${p.relay}`;
+          } else {
+            conn.className = "state-tag direct";
+            conn.textContent = "ONLINE";
+          }
+          right.appendChild(conn);
+        } else {
+          const off = document.createElement("span");
+          off.className = "state-tag paused";
+          off.textContent = p.last_seen > 0 ? fmtTimeAgo(p.last_seen) : "OFFLINE";
+          right.appendChild(off);
+        }
+        row.appendChild(right);
+        list.appendChild(row);
+      }
+      body.appendChild(list);
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "integ-footer";
+    const leftParts = [];
+    if (d.tailnet) leftParts.push(d.tailnet);
+    if (d.magic_dns_enabled) leftParts.push("MagicDNS");
+    if (sum.total_rx_bytes > 0 || sum.total_tx_bytes > 0) {
+      leftParts.push(`↓ ${fmtBytes(sum.total_rx_bytes)} · ↑ ${fmtBytes(sum.total_tx_bytes)}`);
+    }
+    const srcLbl = res.mock
+      ? `Demo · v${d.version || "?"}`
+      : `${d.source === "cloud_api" ? "Cloud API" : "Local"}${d.version ? ` · v${d.version}` : ""}`;
+    foot.innerHTML = `<span>${escapeHtml(leftParts.join(" · ") || "Tailscale")}</span><span>${escapeHtml(srcLbl)}</span>`;
+    body.appendChild(foot);
+  }
+
   function renderNotesWidget(w, body) {
     const div = document.createElement("div");
     div.className = "notes-text";
@@ -1937,6 +2567,7 @@
         renderBoard();
         persistDashboardLayout(`Added "${item.title}" widget`);
         if (isIntegrationWidget(newW.type)) pollVisibleIntegrations(true);
+        if (newW.type === "disk_tree") loadDiskTree(newW, newW.path || "", false);
       });
       gallery.appendChild(btn);
     }
@@ -1978,6 +2609,9 @@
 
     $("widCategoryField").classList.toggle("hidden", !meta.supportsCategory);
     $("widCategory").value = w.category || "";
+
+    $("widPathField").classList.toggle("hidden", !meta.supportsPath);
+    $("widPath").value = w.path || "";
 
     $("widTextField").classList.toggle("hidden", !meta.supportsText);
     $("widText").value = w.text || "";
@@ -2747,9 +3381,11 @@
     $("btnResetLayout").addEventListener("click", () => {
       if (!window.confirm("Reset all board tabs to the default Homarr widget layout?")) return;
       state.widgets = defaultWidgets();
+      state.diskTrees.clear();
       renderBoard();
       persistDashboardLayout("Board layout reset to defaults");
       pollVisibleIntegrations(true);
+      loadVisibleDiskTrees();
     });
 
     $("btnAddService").addEventListener("click", () => openServiceModal(null));
@@ -2840,11 +3476,19 @@
       if (isIntegrationWidget(w.type)) w.service_id = $("widServiceId").value || "auto";
       const meta = catalogEntry(w.type);
       if (meta.supportsCategory) w.category = $("widCategory").value.trim();
+      if (meta.supportsPath) {
+        const nextPath = $("widPath").value.trim();
+        if (nextPath !== (w.path || "")) {
+          w.path = nextPath;
+          state.diskTrees.delete(w.id);
+        }
+      }
       if (meta.supportsText) w.text = $("widText").value;
       closeAllModals();
       renderBoard();
       persistDashboardLayout("Widget updated");
       if (isIntegrationWidget(w.type)) pollVisibleIntegrations(true);
+      if (w.type === "disk_tree") loadDiskTree(w, w.path || "", false);
     });
 
     $("btnDeleteWidget").addEventListener("click", () => {
@@ -2903,7 +3547,10 @@
       }
     });
 
-    fetchOverview().then(() => pollVisibleIntegrations(true));
+    fetchOverview().then(() => {
+      pollVisibleIntegrations(true);
+      loadVisibleDiskTrees();
+    });
     startTimers();
   }
 

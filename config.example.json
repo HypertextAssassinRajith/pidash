@@ -73,6 +73,18 @@
       "command": "/usr/local/bin/netpong",
       "args": [],
       "auto_start": false
+    },
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "description": "Mesh VPN & remote access",
+      "category": "Network",
+      "icon": "tailscale",
+      "type": "systemd",
+      "unit": "tailscaled.service",
+      "integration": {
+        "kind": "tailscale"
+      }
     }
   ]
 }

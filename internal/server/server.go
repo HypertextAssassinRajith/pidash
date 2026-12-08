@@ -57,6 +57,7 @@ func New(cfg *config.Config, configPath string, mgr *manager.Manager, sys *syste
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/overview", s.handleOverview)
 	mux.HandleFunc("GET /api/system", s.handleSystem)
+	mux.HandleFunc("GET /api/system/storage/tree", s.handleStorageTree)
 	mux.HandleFunc("GET /api/system/logs", s.handleSystemLogs)
 	mux.HandleFunc("GET /api/system/logs/stream", s.handleSystemLogsStream)
 	mux.HandleFunc("GET /api/system/units", s.handleSystemUnits)
@@ -323,8 +324,10 @@ func (s *Server) handleIntegration(w http.ResponseWriter, r *http.Request) {
 	svcCfg, found := s.resolveIntegrationService(id, kind)
 
 	if !found {
-		if s.mock && kind != "" {
-			res := s.integ.Fetch(r.Context(), config.ServiceConfig{ID: kind, Name: kind}, kind)
+		if (s.mock && kind != "") || kind == "tailscale" {
+			ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+			defer cancel()
+			res := s.integ.Fetch(ctx, config.ServiceConfig{ID: kind, Name: kind}, kind)
 			writeJSON(w, http.StatusOK, res)
 			return
 		}
@@ -466,6 +469,7 @@ func (s *Server) applyConfigLocked(candidate *config.Config) (*config.Config, er
 		return nil, fmt.Errorf("reload services: %w", err)
 	}
 	s.sys.SetDisks(cp.Disks)
+	system.ClearDiskTreeCache()
 	s.integ.Invalidate()
 	s.cfg = cp.Clone()
 	return cp, nil
@@ -487,6 +491,26 @@ func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst any) error {
 
 func (s *Server) handleSystem(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, s.sys.Collect())
+}
+
+func (s *Server) handleStorageTree(w http.ResponseWriter, r *http.Request) {
+	targetPath := r.URL.Query().Get("path")
+	depth, _ := strconv.Atoi(r.URL.Query().Get("depth"))
+	refresh := r.URL.Query().Get("refresh") == "1" || r.URL.Query().Get("refresh") == "true"
+
+	ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
+	defer cancel()
+
+	res, err := s.sys.DiskTree(ctx, targetPath, depth, refresh)
+	if err != nil {
+		if errors.Is(err, system.ErrInvalidPath) {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
 }
 
 func (s *Server) handleServices(w http.ResponseWriter, r *http.Request) {
