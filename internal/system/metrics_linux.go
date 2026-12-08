@@ -23,6 +23,7 @@ func (c *Collector) collectNative() Metrics {
 		TempCelsius:   readTempCelsius(),
 		Memory:        readMemInfo(),
 		Disks:         readDisks(c.getDisks()),
+		Network:       c.readNetwork(),
 		Timestamp:     time.Now(),
 	}
 	return m
@@ -221,4 +222,75 @@ func readDisks(paths []string) []DiskMetrics {
 		})
 	}
 	return out
+}
+
+func (c *Collector) readNetwork() NetworkMetrics {
+	f, err := os.Open("/proc/net/dev")
+	if err != nil {
+		return NetworkMetrics{}
+	}
+	defer f.Close()
+
+	var totalRx, totalTx uint64
+	var primaryIface string
+	var maxRx uint64
+
+	sc := bufio.NewScanner(f)
+	lineIdx := 0
+	for sc.Scan() {
+		lineIdx++
+		if lineIdx <= 2 {
+			continue // skip header rows
+		}
+		line := strings.TrimSpace(sc.Text())
+		iface, rest, ok := strings.Cut(line, ":")
+		if !ok {
+			continue
+		}
+		iface = strings.TrimSpace(iface)
+		if iface == "" || iface == "lo" || strings.HasPrefix(iface, "veth") || strings.HasPrefix(iface, "docker") {
+			continue
+		}
+		fields := strings.Fields(rest)
+		if len(fields) < 9 {
+			continue
+		}
+		rx, err1 := strconv.ParseUint(fields[0], 10, 64)
+		tx, err2 := strconv.ParseUint(fields[8], 10, 64)
+		if err1 != nil || err2 != nil {
+			continue
+		}
+		totalRx += rx
+		totalTx += tx
+		if primaryIface == "" || rx > maxRx {
+			primaryIface = iface
+			maxRx = rx
+		}
+	}
+
+	now := time.Now()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	netm := NetworkMetrics{
+		Interface:    primaryIface,
+		RxTotalBytes: totalRx,
+		TxTotalBytes: totalTx,
+	}
+	if c.hasPrevNet {
+		dt := now.Sub(c.prevNetAt).Seconds()
+		if dt > 0.2 {
+			if totalRx >= c.prevNetRx {
+				netm.RxBytesPerSec = round1(float64(totalRx-c.prevNetRx) / dt)
+			}
+			if totalTx >= c.prevNetTx {
+				netm.TxBytesPerSec = round1(float64(totalTx-c.prevNetTx) / dt)
+			}
+		}
+	}
+	c.prevNetRx = totalRx
+	c.prevNetTx = totalTx
+	c.prevNetAt = now
+	c.hasPrevNet = true
+	return netm
 }

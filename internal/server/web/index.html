@@ -3,175 +3,144 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#3367d6">
+  <meta name="theme-color" content="#1a1b1e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PiDash">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233367d6'/%3E%3Crect x='7' y='9' width='18' height='5.5' rx='2' fill='%23fff'/%3E%3Crect x='7' y='17.5' width='18' height='5.5' rx='2' fill='%23fff' fill-opacity='.8'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e04848'/%3E%3Crect x='7' y='9' width='18' height='5.5' rx='2' fill='%23fff'/%3E%3Crect x='7' y='17.5' width='18' height='5.5' rx='2' fill='%23fff' fill-opacity='.82'/%3E%3C/svg%3E">
   <title>Pi Home Server — PiDash</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <!-- Homer-style Blue Header & Sub-Navbar -->
-  <header class="hero-header">
-    <div class="hero-top">
-      <div class="container hero-top-inner">
-        <div class="hero-brand">
-          <div class="hero-logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="6.5" rx="1.8"></rect>
-              <rect x="3" y="13.5" width="18" height="6.5" rx="1.8"></rect>
-              <circle cx="7" cy="7.25" r="0.8" fill="currentColor"></circle>
-              <circle cx="7" cy="16.75" r="0.8" fill="currentColor"></circle>
-            </svg>
-          </div>
-          <div class="hero-titles">
-            <div class="hero-title-row">
-              <h1 id="appTitle">Pi Home Server</h1>
-              <span class="demo-tag hidden" id="mockBadge">DEMO</span>
-            </div>
-            <div class="hero-subtitle" id="hostSubline">Connecting...</div>
-          </div>
+  <!-- Homarr-style Sleek Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="6.5" rx="1.8"></rect>
+            <rect x="3" y="13.5" width="18" height="6.5" rx="1.8"></rect>
+            <circle cx="7" cy="7.25" r="0.9" fill="currentColor"></circle>
+            <circle cx="7" cy="16.75" r="0.9" fill="currentColor"></circle>
+          </svg>
         </div>
-        <div class="hero-status" id="heroConnPill">
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <h1 id="appTitle">Pi Home Server</h1>
+            <span class="demo-tag hidden" id="mockBadge">DEMO</span>
+          </div>
+          <div class="brand-sub" id="hostSubline">Connecting...</div>
+        </div>
+        <div class="status-pill hide-sm" id="heroConnPill">
           <span class="conn-dot" id="connDot"></span>
           <span id="serviceSummaryText">0 / 0 online</span>
         </div>
       </div>
+
+      <!-- Homarr Board Tabs (Home 1, Media 2, Systems 3) -->
+      <nav class="board-tabs" aria-label="Dashboard boards">
+        <button class="board-tab active" type="button" data-board="home">
+          <span>Home</span><kbd>1</kbd>
+        </button>
+        <button class="board-tab" type="button" data-board="media">
+          <span>Media</span><kbd>2</kbd>
+        </button>
+        <button class="board-tab" type="button" data-board="systems">
+          <span>Systems</span><kbd>3</kbd>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="nav-search">
+          <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="serviceSearch" placeholder="Search services..." autocomplete="off" aria-label="Search services">
+        </div>
+
+        <button class="top-btn top-btn-accent" id="btnAddService" type="button" title="Add new service">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span class="hide-md">Service</span>
+        </button>
+
+        <button class="top-icon-btn" id="btnEditBoard" type="button" title="Edit board widgets (drag & drop)" aria-label="Edit board">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+
+        <button class="top-icon-btn" id="btnOpenConfig" type="button" title="Config & config.json" aria-label="Open configuration">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <button class="top-icon-btn" id="btnSystemLogs" type="button" title="System Logs" aria-label="System Logs">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+        </button>
+
+        <button class="top-icon-btn" id="btnRefresh" type="button" title="Refresh now" aria-label="Refresh">
+          <svg class="ic" id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+
+        <button class="top-icon-btn" id="btnTheme" type="button" title="Toggle light / dark theme" aria-label="Toggle theme">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <nav class="subnav" aria-label="Dashboard controls">
-      <div class="container subnav-inner">
-        <div class="subnav-links">
-          <button class="nav-link nav-link-accent" id="btnAddService" type="button">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            <span>Add Service</span>
-          </button>
-          <button class="nav-link" id="btnOpenConfig" type="button">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-            <span>Config</span>
-          </button>
-          <button class="nav-link" id="btnSystemLogs" type="button">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="4 17 10 11 4 5"></polyline>
-              <line x1="12" y1="19" x2="20" y2="19"></line>
-            </svg>
-            <span>System Logs</span>
-          </button>
-          <button class="nav-link" id="btnRefresh" type="button">
-            <svg class="ic" id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <polyline points="1 20 1 14 7 14"></polyline>
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-            </svg>
-            <span>Refresh</span>
-          </button>
+    <!-- Edit Board Mode Toolbar -->
+    <div class="edit-bar hidden" id="editModeBar">
+      <div class="edit-bar-inner">
+        <div class="edit-bar-info">
+          <span class="edit-dot"></span>
+          <span><strong>Board Edit Mode</strong> — Drag widgets to reorder, drag bottom-right corner to resize width &amp; height</span>
         </div>
-
-        <div class="subnav-tools">
-          <button class="nav-icon-btn" id="btnTheme" type="button" title="Toggle light / dark theme" aria-label="Toggle theme">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"></path>
-            </svg>
-          </button>
-          <button class="nav-icon-btn hide-xs" id="btnLayout" type="button" title="Toggle columns / list view" aria-label="Toggle layout">
-            <svg class="ic" id="layoutIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="4" width="7" height="7" rx="1"></rect>
-              <rect x="3" y="13" width="7" height="7" rx="1"></rect>
-              <rect x="14" y="13" width="7" height="7" rx="1"></rect>
-            </svg>
-          </button>
-          <div class="nav-search">
-            <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="search" id="serviceSearch" placeholder="Search..." autocomplete="off" aria-label="Search services">
-          </div>
+        <div class="edit-bar-actions">
+          <button class="btn-primary btn-sm" id="btnOpenAddWidget" type="button">+ Add Widget</button>
+          <button class="ctrl-btn" id="btnResetLayout" type="button">Reset Layout</button>
+          <button class="ctrl-btn btn-done-edit" id="btnDoneEditBoard" type="button">Done</button>
         </div>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main class="container main-content">
-    <!-- Homer-style Message / System Health Banner -->
-    <section class="message-box" aria-label="System Health">
-      <div class="message-header">
-        <div class="message-title">
-          <svg class="ic msg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-          </svg>
-          <span>System Vitals</span>
-          <span class="ram-warn-pill hidden" id="ramAlert">High RAM</span>
-        </div>
-        <span class="message-uptime" id="uptimeMeta">Uptime: --</span>
-      </div>
-      <div class="message-body">
-        <div class="vitals-strip">
-          <div class="vital-item">
-            <div class="vital-top">
-              <span class="vital-name">Memory</span>
-              <span class="vital-val" id="ramPct">--%</span>
-            </div>
-            <div class="vital-bar"><div class="vital-bar-fill" id="ramBar"></div></div>
-            <div class="vital-sub" id="ramMeta">-- / --</div>
-          </div>
-
-          <div class="vital-item">
-            <div class="vital-top">
-              <span class="vital-name">CPU</span>
-              <span class="vital-val" id="cpuPct">--%</span>
-            </div>
-            <div class="vital-bar"><div class="vital-bar-fill" id="cpuBar"></div></div>
-            <div class="vital-sub" id="loadMeta">Load: --</div>
-          </div>
-
-          <div class="vital-item">
-            <div class="vital-top">
-              <span class="vital-name">Temp</span>
-              <span class="vital-val" id="tempVal">--</span>
-            </div>
-            <div class="vital-bar"><div class="vital-bar-fill" id="tempBar"></div></div>
-            <div class="vital-sub" id="tempSub">Raspberry Pi SoC</div>
-          </div>
-
-          <div class="vital-item">
-            <div class="vital-top">
-              <span class="vital-name">Storage</span>
-              <span class="vital-val" id="diskPct">--%</span>
-            </div>
-            <div class="vital-bar"><div class="vital-bar-fill" id="diskBar"></div></div>
-            <div class="vital-sub" id="diskMeta">--</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Grouped Services Sections (Homer style) -->
-    <div id="serviceGroups">
-      <div class="empty-state">Loading services...</div>
+  <!-- Main 12-Column Draggable Homarr Widget Grid -->
+  <main class="board-canvas">
+    <div class="widget-grid" id="widgetGrid">
+      <div class="empty-state" style="grid-column: span 12">Loading dashboard...</div>
     </div>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>PiDash — Lightweight Raspberry Pi Home Server Dashboard</span>
+    <div class="footer-inner">
+      <span>PiDash — Lightweight Raspberry Pi Dashboard</span>
       <span class="footer-sep">·</span>
-      <button class="footer-link" id="btnFooterConfig" type="button">Edit Config</button>
+      <button class="footer-link" id="btnFooterEditBoard" type="button">Customize Widgets</button>
+      <span class="footer-sep">·</span>
+      <button class="footer-link" id="btnFooterConfig" type="button">Edit config.json</button>
       <span class="footer-sep">·</span>
       <button class="footer-link" id="btnFooterLogs" type="button">System Logs</button>
     </div>
   </footer>
 
-  <!-- Slide-over / Mobile Sheet Log Viewer -->
+  <!-- Slide-over Log Viewer -->
   <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
   <aside class="drawer hidden" id="logDrawer" role="dialog" aria-modal="true" aria-label="Service Logs">
     <div class="drawer-handle" aria-hidden="true"><span></span></div>
@@ -257,7 +226,6 @@
 
     <div class="cfg-notice hidden" id="cfgModeNotice"></div>
 
-    <!-- Tab 1: Visual Settings & Services -->
     <div class="drawer-scroll-body" id="cfgTabVisual">
       <form class="cfg-section" id="generalSettingsForm">
         <div class="cfg-section-head">
@@ -301,7 +269,6 @@
       </section>
     </div>
 
-    <!-- Tab 2: Raw config.json Editor -->
     <div class="drawer-raw-body hidden" id="cfgTabRaw">
       <div class="drawer-controls">
         <div class="controls-row raw-toolbar">
@@ -322,8 +289,10 @@
     </div>
   </aside>
 
-  <!-- Add / Edit Service Modal -->
+  <!-- Shared Modal Backdrop -->
   <div class="modal-backdrop hidden" id="modalBackdrop"></div>
+
+  <!-- Add / Edit Service Modal -->
   <div class="modal hidden" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="svcModalTitle">
     <div class="modal-header">
       <h2 id="svcModalTitle">Add Service</h2>
@@ -380,18 +349,15 @@
         </div>
 
         <div class="form-group-title">Service Control</div>
-        <div class="form-grid-2">
-          <label class="field">
-            <span class="field-label">Service Type *</span>
-            <select id="svcType" class="field-input">
-              <option value="systemd">systemd (Linux service)</option>
-              <option value="command">command (Direct binary / script)</option>
-              <option value="script">script (Custom shell commands)</option>
-            </select>
-          </label>
-        </div>
+        <label class="field">
+          <span class="field-label">Service Type *</span>
+          <select id="svcType" class="field-input">
+            <option value="systemd">systemd (Linux service)</option>
+            <option value="command">command (Direct binary / script)</option>
+            <option value="script">script (Custom shell commands)</option>
+          </select>
+        </label>
 
-        <!-- Type: systemd -->
         <div id="fieldsSystemd" class="type-fields">
           <label class="field">
             <span class="field-label">Systemd Unit *</span>
@@ -400,7 +366,6 @@
           </label>
         </div>
 
-        <!-- Type: command -->
         <div id="fieldsCommand" class="type-fields hidden">
           <div class="form-grid-2">
             <label class="field">
@@ -428,7 +393,6 @@
           </label>
         </div>
 
-        <!-- Type: script -->
         <div id="fieldsScript" class="type-fields hidden">
           <div class="form-grid-2">
             <label class="field">
@@ -476,6 +440,37 @@
           <span class="field-label">Full Custom URL Override</span>
           <input type="text" id="svcUrl" class="field-input" placeholder="Optional (overrides host:port, e.g. https://jellyfin.local)">
         </label>
+
+        <div class="form-group-title">Widget Integration (Optional)</div>
+        <div class="form-grid-2">
+          <label class="field">
+            <span class="field-label">Integration Type</span>
+            <select id="svcIntKind" class="field-input">
+              <option value="">Auto-detect</option>
+              <option value="qbittorrent">qBittorrent (Torrents &amp; Speeds)</option>
+              <option value="jellyfin">Jellyfin (Active Streams &amp; Library)</option>
+              <option value="redis">Redis (Memory, Keys &amp; Hit Rate)</option>
+              <option value="pihole">Pi-hole (DNS Queries &amp; Blocked)</option>
+              <option value="http">HTTP Reachability Probe</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Integration URL Override</span>
+            <input type="text" id="svcIntUrl" class="field-input" placeholder="Default: http://127.0.0.1:<port>">
+          </label>
+          <label class="field">
+            <span class="field-label">Username</span>
+            <input type="text" id="svcIntUser" class="field-input" placeholder="e.g. admin (qBittorrent)">
+          </label>
+          <label class="field">
+            <span class="field-label">Password</span>
+            <input type="password" id="svcIntPass" class="field-input" placeholder="qBittorrent / Redis password" autocomplete="new-password">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">API Key / Token</span>
+          <input type="password" id="svcIntApiKey" class="field-input" placeholder="Jellyfin API Key or Pi-hole Token" autocomplete="new-password">
+        </label>
       </div>
 
       <div class="modal-footer">
@@ -483,6 +478,96 @@
         <div class="modal-footer-right">
           <button class="ctrl-btn" id="btnCancelSvc" type="button">Cancel</button>
           <button class="btn-primary" id="btnSaveSvc" type="submit">Save Service</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Add Widget Gallery Modal -->
+  <div class="modal modal-sm hidden" id="addWidgetModal" role="dialog" aria-modal="true" aria-label="Add Widget">
+    <div class="modal-header">
+      <h2>Add Widget to Board</h2>
+      <button class="drawer-close" id="btnCloseAddWidget" type="button" aria-label="Close widget gallery">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="widget-gallery" id="widgetGallery"></div>
+    </div>
+  </div>
+
+  <!-- Edit Widget Settings Modal -->
+  <div class="modal modal-sm hidden" id="editWidgetModal" role="dialog" aria-modal="true" aria-label="Widget Settings">
+    <div class="modal-header">
+      <h2 id="editWidgetModalTitle">Widget Settings</h2>
+      <button class="drawer-close" id="btnCloseEditWidget" type="button" aria-label="Close widget settings">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <form id="editWidgetForm" class="modal-form">
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <label class="field">
+            <span class="field-label">Widget Title</span>
+            <input type="text" id="widTitle" class="field-input" placeholder="Default widget title">
+          </label>
+          <label class="field">
+            <span class="field-label">Board Tab</span>
+            <select id="widTab" class="field-input">
+              <option value="home">Home (1)</option>
+              <option value="media">Media (2)</option>
+              <option value="systems">Systems (3)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Width (12-col grid)</span>
+            <select id="widCols" class="field-input">
+              <option value="2">2 cols</option>
+              <option value="3">3 cols (1/4 width)</option>
+              <option value="4">4 cols (1/3 width)</option>
+              <option value="5">5 cols</option>
+              <option value="6">6 cols (1/2 width)</option>
+              <option value="8">8 cols (2/3 width)</option>
+              <option value="9">9 cols (3/4 width)</option>
+              <option value="12">12 cols (Full width)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">Height (rows)</span>
+            <select id="widRows" class="field-input">
+              <option value="1">1 row (Compact)</option>
+              <option value="2">2 rows (Standard)</option>
+              <option value="3">3 rows (Tall)</option>
+              <option value="4">4 rows (Extra tall)</option>
+              <option value="5">5 rows</option>
+              <option value="6">6 rows</option>
+            </select>
+          </label>
+        </div>
+        <label class="field" id="widServiceField">
+          <span class="field-label">Linked Service</span>
+          <select id="widServiceId" class="field-input"></select>
+        </label>
+        <label class="field" id="widCategoryField">
+          <span class="field-label">Category Filter (optional)</span>
+          <input type="text" id="widCategory" class="field-input" list="categoryPresets" placeholder="Leave blank for all categories">
+        </label>
+        <label class="field" id="widTextField">
+          <span class="field-label">Note Content</span>
+          <textarea id="widText" class="field-input field-textarea" rows="3" placeholder="Homelab note or quick links..."></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-danger" id="btnDeleteWidget" type="button">Remove Widget</button>
+        <div class="modal-footer-right">
+          <button class="ctrl-btn" id="btnCancelEditWidget" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Apply</button>
         </div>
       </div>
     </form>
