@@ -4,7 +4,7 @@
 Open it from your phone or laptop to:
 
 - Check your Pi's **RAM, CPU, Temperature, and Storage** at a glance — including a **TreeSize-style Storage Tree** widget and a **Pi Hotspot Clients** monitor showing per-device live upload & download speeds
-- Monitor **Plex Media Server** (Now Playing streams, bandwidth, library scan triggers & recently added posters), **Tailscale** (mesh status, MagicDNS, exit nodes & peers), Jellyfin, qBittorrent, Redis, and Pi-hole with draggable, resizable widgets
+- Monitor **Plex Media Server** (Now Playing streams, bandwidth, library scan triggers & recently added posters), **FileBrowser Quantum** (multi-source storage, active share links & quick file search), **Tailscale** (mesh status, MagicDNS, exit nodes & peers), Jellyfin, qBittorrent, Redis, and Pi-hole with draggable, resizable widgets
 - **Start, Stop, or Restart** your apps (qBittorrent, Jellyfin, Plex, CopyParty, Samba, v2rayA, NetPong, etc.)
 - **Add, Edit, Reorder, or Delete services & customize icons** right from the dashboard — including a built-in **`config.json` editor** with live hot-reload (no SSH/terminal needed!)
 - **Read live logs** when something stops working
@@ -224,7 +224,7 @@ If you have a USB hard drive mounted at `/mnt/media`, just add it to `"disks"`:
 
 Pick any built-in icon from the dashboard's Icon Picker, upload a custom image, or set `"icon"` to any of these keys (or paste an image URL like `"https://.../logo.png"`):
 
-`qbittorrent`, `jellyfin`, `plex`, `copyparty`, `samba`, `v2raya`, `netpong`, `ntopng`, `redis`, `database`, `docker`, `pihole`, `tailscale`, `vpn`, `proxy`, `monitoring`, `home`, `cloud`, `music`, `terminal`, `code`, `camera`, `book`, `mail`, `router`, `downloads`, `media`, `files`, `network`, `server`
+`qbittorrent`, `jellyfin`, `plex`, `filebrowser`, `copyparty`, `samba`, `v2raya`, `netpong`, `ntopng`, `redis`, `database`, `docker`, `pihole`, `tailscale`, `vpn`, `proxy`, `monitoring`, `home`, `cloud`, `music`, `terminal`, `code`, `camera`, `book`, `mail`, `router`, `downloads`, `media`, `files`, `network`, `server`
 
 ### Plex Integration Widgets
 
@@ -244,6 +244,15 @@ The **Tailscale Mesh & Peers** widget (on the **Systems** board and in **Edit Bo
 
 - **Zero-config local mode (default):** automatically reads the local `tailscaled` Unix socket (`/var/run/tailscale/tailscaled.sock`) or falls back to `tailscale status --json` — no API key needed when Tailscale is installed on your Pi.
 - **Optional Tailscale Cloud API mode:** add/edit a Tailscale service, select **Integration Type → Tailscale**, and set **API Key / Token** to your `tskey-api-...` key (or `"$TAILSCALE_API_KEY"`) and optionally your tailnet name in **Username / Tailnet**.
+
+### FileBrowser Quantum Integration Widgets
+
+PiDash includes two draggable, resizable **FileBrowser Quantum** widgets (available on the **Media** tab and in **Edit Board → + Add Widget**):
+
+- **FileBrowser Quantum** — multi-source storage bars, indexed file/folder counts, active share count, user count, and index status (`READY` / `INDEXING`)
+- **FileBrowser Shares & Files** — active share links (type, password lock, expiry, download counts, one-click Copy URL), recent files/folders, and live quick file search
+
+To connect your FileBrowser Quantum instance, add/edit the service, select **Integration Type → FileBrowser Quantum**, and enter either a **Developer API Token** in **API Key / Token** (or `"$FILEBROWSER_TOKEN"`) or your **Username** and **Password**.
 
 ---
 

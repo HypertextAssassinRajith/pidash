@@ -2,7 +2,9 @@ package system
 
 import (
 	"context"
+	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestParseIWDevAndStationDump(t *testing.T) {
@@ -69,11 +71,73 @@ Station aa:bb:cc:dd:ee:02 (on wlan0)
 
 func TestHotspotMockMode(t *testing.T) {
 	col := NewCollector([]string{"/"}, true)
-	st := col.Hotspot(context.Background(), "")
+	st := col.Hotspot(context.Background(), HotspotQuery{Range: "live"})
 	if !st.Mock || !st.Active || st.SSID != "PiHome-AP" || len(st.Clients) < 3 {
 		t.Fatalf("unexpected mock hotspot status: %+v", st)
 	}
 	if st.TotalDownBps <= 0 || st.TotalUpBps <= 0 {
 		t.Fatalf("expected positive download/upload speeds, got dl=%v ul=%v", st.TotalDownBps, st.TotalUpBps)
+	}
+	// Default sort is alphabetical by device name
+	for i := 1; i < len(st.Clients); i++ {
+		if st.Clients[i-1].Hostname > st.Clients[i].Hostname {
+			t.Fatalf("expected alphabetical client order, got %q before %q", st.Clients[i-1].Hostname, st.Clients[i].Hostname)
+		}
+	}
+
+	// Historical ranges (1h, 1d, 7d, 30d) include growing totals and offline devices
+	now := time.Now()
+	_, from1h, to1h, err := ParseHotspotRange("1h", "", "", now)
+	if err != nil {
+		t.Fatalf("ParseHotspotRange(1h): %v", err)
+	}
+	h1 := col.Hotspot(context.Background(), HotspotQuery{Range: "1h", From: from1h, To: to1h})
+	_, from7d, to7d, err := ParseHotspotRange("7d", "", "", now)
+	if err != nil {
+		t.Fatalf("ParseHotspotRange(7d): %v", err)
+	}
+	h7 := col.Hotspot(context.Background(), HotspotQuery{Range: "7d", From: from7d, To: to7d})
+	if h7.PeriodDownBytes <= h1.PeriodDownBytes {
+		t.Fatalf("expected 7d download (%d) > 1h download (%d)", h7.PeriodDownBytes, h1.PeriodDownBytes)
+	}
+	if len(h7.Clients) <= len(st.Clients) {
+		t.Fatalf("expected 7d history to include offline historical devices, got %d vs live %d", len(h7.Clients), len(st.Clients))
+	}
+}
+
+func TestHotspotHistoryPersistenceAndCustomRange(t *testing.T) {
+	histFile := filepath.Join(t.TempDir(), "hotspot-history.json")
+	store := newHotspotHistoryStore(histFile, false)
+
+	now := time.Now()
+	store.Record(now.Add(-20*time.Minute), "aa:bb:cc:dd:ee:01", "Phone", "10.42.0.10", 5*mb, 1*mb)
+	store.Record(now.Add(-5*time.Minute), "aa:bb:cc:dd:ee:01", "Phone", "10.42.0.10", 3*mb, 2*mb)
+	store.Record(now.Add(-72*time.Hour), "aa:bb:cc:dd:ee:02", "OldLaptop", "10.42.0.20", 100*mb, 20*mb)
+	if err := store.Flush(); err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+
+	// Reload from disk and verify buckets persisted
+	reloaded := newHotspotHistoryStore(histFile, false)
+	recent := reloaded.QueryRange(now.Add(-1*time.Hour), now)
+	if u := recent["aa:bb:cc:dd:ee:01"]; u.DLBytes != 8*mb || u.ULBytes != 3*mb {
+		t.Fatalf("unexpected 1h reloaded usage: %+v", u)
+	}
+	if _, ok := recent["aa:bb:cc:dd:ee:02"]; ok {
+		t.Fatalf("did not expect 72h-old device in 1h window")
+	}
+
+	week := reloaded.QueryRange(now.Add(-7*24*time.Hour), now)
+	if u := week["aa:bb:cc:dd:ee:02"]; u.DLBytes != 100*mb || u.ULBytes != 20*mb {
+		t.Fatalf("unexpected 7d reloaded usage: %+v", u)
+	}
+
+	// Custom range parsing & validation
+	r, f, to, err := ParseHotspotRange("custom", "2026-12-01", "2026-12-05", now)
+	if err != nil || r != "custom" || !to.After(f) {
+		t.Fatalf("expected valid custom range, got r=%q f=%v to=%v err=%v", r, f, to, err)
+	}
+	if _, _, _, err := ParseHotspotRange("custom", "2026-12-05", "2026-12-01", now); err == nil {
+		t.Fatalf("expected error when to < from")
 	}
 }

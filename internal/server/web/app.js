@@ -30,6 +30,8 @@
     recent: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="7" y1="4" x2="7" y2="20"></line><line x1="17" y1="4" x2="17" y2="20"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>`,
     database: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"></ellipse><path d="M4.5 5.5v13c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8v-13"></path></svg>`,
     tailscale: `<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="5.5" r="2" opacity="0.35"></circle><circle cx="12" cy="5.5" r="2" opacity="0.35"></circle><circle cx="18.5" cy="5.5" r="2" opacity="0.35"></circle><circle cx="5.5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="18.5" cy="12" r="2"></circle><circle cx="5.5" cy="18.5" r="2" opacity="0.35"></circle><circle cx="12" cy="18.5" r="2"></circle><circle cx="18.5" cy="18.5" r="2" opacity="0.35"></circle></svg>`,
+    filebrowser: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path><circle cx="12" cy="13" r="2.2"></circle><path d="M12 10.8V9.5M12 16.5v-1.3M9.8 13H8.5M15.5 13h-1.3"></path></svg>`,
+    share: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>`,
     diskTree: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"></path><line x1="7" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="13" y2="16"></line></svg>`,
     folder: `<svg class="ic-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"></path></svg>`,
     file: `<svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>`,
@@ -42,6 +44,7 @@
     jellyfin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5C9.2 2.5 3.3 14.5 4.7 17.5c1.4 3 13.2 3 14.6 0 1.4-3-4.5-15-7.3-15z"></path><path d="M12 8.2c-1.4 0-4.2 5.6-3.5 7 .7 1.4 6.3 1.4 7 0 .7-1.4-2.1-7-3.5-7z" fill="currentColor" stroke="none" opacity="0.92"></path></svg>`,
     plex: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4h4.2l5.8 8-5.8 8H8.5l5.8-8L8.5 4z"></path></svg>`,
     copyparty: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path><path d="M12 16v-5"></path><path d="M9.5 13.5 12 11l2.5 2.5"></path></svg>`,
+    filebrowser: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path><circle cx="12" cy="13" r="2.2"></circle><path d="M12 10.8V9.5M12 16.5v-1.3M9.8 13H8.5M15.5 13h-1.3"></path></svg>`,
     samba: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.8"></rect><line x1="7" y1="7" x2="7.01" y2="7"></line><path d="M12 10v4"></path><path d="M6 17h12"></path><circle cx="6" cy="18.5" r="2"></circle><circle cx="12" cy="18.5" r="2"></circle><circle cx="18" cy="18.5" r="2"></circle></svg>`,
     v2raya: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 12 19.5 19.5 6.5"></path><path d="M8.5 6.5 12 12.5 15.5 6.5"></path><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"></circle></svg>`,
     netpong: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"></circle><path d="M16.24 7.76a6 6 0 0 1 0 8.48"></path><path d="M7.76 16.24a6 6 0 0 1 0-8.48"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path><path d="M4.93 19.07a10 10 0 0 1 0-14.14"></path></svg>`,
@@ -75,6 +78,7 @@
     { key: "qbittorrent", label: "qBittorrent" },
     { key: "jellyfin", label: "Jellyfin" },
     { key: "plex", label: "Plex" },
+    { key: "filebrowser", label: "FileBrowser" },
     { key: "copyparty", label: "CopyParty" },
     { key: "samba", label: "Samba" },
     { key: "v2raya", label: "v2rayA" },
@@ -116,6 +120,8 @@
     { type: "plex", title: "Plex Streams & Activity", desc: "Now playing posters, LAN/WAN bandwidth & HW transcode status", defaultCols: 6, defaultRows: 3, icon: "plex", integrationKind: "plex" },
     { type: "plex_libraries", title: "Plex Libraries & Scan", desc: "Movies, TV shows & music counts with one-click library scans", defaultCols: 6, defaultRows: 3, icon: "library", integrationKind: "plex" },
     { type: "plex_recent", title: "Plex Recently Added", desc: "Poster grid of newly added movies, episodes & albums", defaultCols: 12, defaultRows: 2, icon: "recent", integrationKind: "plex" },
+    { type: "filebrowser", title: "FileBrowser Quantum", desc: "Indexed storage sources, file counts, shares & users overview", defaultCols: 6, defaultRows: 3, icon: "filebrowser", integrationKind: "filebrowser" },
+    { type: "filebrowser_shares", title: "FileBrowser Shares & Files", desc: "Active share links (copy URL), recent files & quick file search", defaultCols: 6, defaultRows: 3, icon: "share", integrationKind: "filebrowser" },
     { type: "redis", title: "Redis Cache Stats", desc: "Memory used, total keys, clients & cache hit rate", defaultCols: 6, defaultRows: 2, icon: "database", integrationKind: "redis" },
     { type: "pihole", title: "Pi-hole DNS Stats", desc: "Queries today, ads blocked & blocklist size", defaultCols: 6, defaultRows: 2, icon: "shield", integrationKind: "pihole" },
     { type: "tailscale", title: "Tailscale Mesh & Peers", desc: "This Pi's Tailscale IP, MagicDNS, exit node & peer connectivity", defaultCols: 6, defaultRows: 3, icon: "tailscale", integrationKind: "tailscale" },
@@ -140,6 +146,8 @@
       { id: "w-plex-recent", type: "plex_recent", title: "Plex Recently Added", tab: "media", cols: 12, rows: 2, service_id: "auto" },
       { id: "w-jellyfin", type: "jellyfin", title: "Jellyfin Streams", tab: "media", cols: 6, rows: 3, service_id: "auto" },
       { id: "w-qbit", type: "qbittorrent", title: "qBittorrent Downloads", tab: "media", cols: 6, rows: 3, service_id: "auto" },
+      { id: "w-filebrowser", type: "filebrowser", title: "FileBrowser Quantum", tab: "media", cols: 6, rows: 3, service_id: "auto" },
+      { id: "w-filebrowser-shares", type: "filebrowser_shares", title: "FileBrowser Shares & Files", tab: "media", cols: 6, rows: 3, service_id: "auto" },
       { id: "w-switches-media", type: "service_switches", title: "Media & Download Switches", tab: "media", cols: 12, rows: 2 },
 
       // Systems tab (3)
@@ -170,7 +178,9 @@
     integrations: new Map(), // widgetId -> { loading, res }
     diskTrees: new Map(), // widgetId -> { path, loading, error, data, expanded: Set, loadingPaths: Set }
     hotspots: new Map(), // widgetId -> HotspotStatus
-    hotspotSort: new Map(), // widgetId -> "speed" | "total" | "signal"
+    hotspotSort: new Map(), // widgetId -> "name" | "total" | "speed" | "signal"
+    hotspotRange: new Map(), // widgetId -> { range: "live"|"1h"|"1d"|"7d"|"30d"|"custom", from: "", to: "", openCustom: false }
+    fbWidgetState: new Map(), // widgetId -> { tab: "shares"|"recent"|"search", query: "", searching: false, results: null, error: "" }
     pollTimer: null,
     integTimer: null,
     clockTimer: null,
@@ -237,6 +247,7 @@
     if (hay.includes("plex")) return { svg: SERVICE_ICONS.plex, key: "plex" };
     if (hay.includes("jellyfin") || hay.includes("emby")) return { svg: SERVICE_ICONS.jellyfin, key: "jellyfin" };
     if (hay.includes("copyparty")) return { svg: SERVICE_ICONS.copyparty, key: "copyparty" };
+    if (hay.includes("filebrowser") || hay.includes("quantum")) return { svg: SERVICE_ICONS.filebrowser, key: "filebrowser" };
     if (hay.includes("smb") || hay.includes("samba")) return { svg: SERVICE_ICONS.samba, key: "samba" };
     if (hay.includes("v2ray") || hay.includes("xray") || hay.includes("clash") || hay.includes("sing-box")) return { svg: SERVICE_ICONS.v2raya, key: "v2raya" };
     if (hay.includes("ntop")) return { svg: SERVICE_ICONS.ntopng, key: "ntopng" };
@@ -332,7 +343,7 @@
   // Data Fetching (Overview + Lazy Per-Tab Integrations)
   // ============================================================
   async function fetchOverview(manual = false) {
-    if (state.dragWidgetId) return; // avoid re-rendering mid-drag
+    if (state.dragWidgetId || isHotspotCustomInputFocused()) return; // avoid re-rendering mid-drag or date picking
     if (manual) $("refreshIcon").classList.add("spinning");
     try {
       const res = await fetch("/api/overview", { cache: "no-store" });
@@ -396,7 +407,7 @@
   }
 
   async function pollVisibleIntegrations(force = false) {
-    if (document.hidden || state.dragWidgetId) return;
+    if (document.hidden || state.dragWidgetId || isHotspotCustomInputFocused()) return;
     const visible = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard && isIntegrationWidget(w.type));
     if (visible.length === 0) return;
 
@@ -787,6 +798,12 @@
         break;
       case "plex_recent":
         renderPlexRecentWidget(w, body, metaSlot);
+        break;
+      case "filebrowser":
+        renderFileBrowserWidget(w, body, metaSlot);
+        break;
+      case "filebrowser_shares":
+        renderFileBrowserSharesWidget(w, body, metaSlot);
         break;
       case "redis":
         renderRedisWidget(w, body, metaSlot);
@@ -1217,64 +1234,247 @@
   }
 
   // ============================================================
-  // Pi Hotspot Clients Widget (Connected Devices DL / UL)
+  // Pi Hotspot Clients Widget (Connected Devices DL / UL + History)
   // ============================================================
+  const HOTSPOT_RANGES = [
+    { key: "live", label: "Live" },
+    { key: "1h", label: "1h" },
+    { key: "1d", label: "1d" },
+    { key: "7d", label: "7d" },
+    { key: "30d", label: "30d" },
+    { key: "custom", label: "Custom" },
+  ];
+
+  function toDatetimeLocalValue(date) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function isHotspotCustomInputFocused() {
+    const el = document.activeElement;
+    return Boolean(el && el.closest && (el.closest(".hs-custom-bar") || el.closest(".fb-search-form")));
+  }
+
+  function getHotspotSort(widgetId) {
+    if (state.hotspotSort.has(widgetId)) return state.hotspotSort.get(widgetId);
+    const saved = localStorage.getItem(`pidash-hs-sort:${widgetId}`);
+    const val = (saved === "name" || saved === "total" || saved === "speed" || saved === "signal") ? saved : "name";
+    state.hotspotSort.set(widgetId, val);
+    return val;
+  }
+
+  function setHotspotSort(widgetId, mode) {
+    state.hotspotSort.set(widgetId, mode);
+    localStorage.setItem(`pidash-hs-sort:${widgetId}`, mode);
+  }
+
+  function getHotspotRange(widgetId) {
+    if (state.hotspotRange.has(widgetId)) return state.hotspotRange.get(widgetId);
+    let obj = { range: "live", from: "", to: "", openCustom: false };
+    try {
+      const raw = localStorage.getItem(`pidash-hs-range:${widgetId}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.range === "string") {
+          obj = {
+            range: parsed.range || "live",
+            from: parsed.from || "",
+            to: parsed.to || "",
+            openCustom: parsed.range === "custom" && (!parsed.from || !parsed.to),
+          };
+        }
+      }
+    } catch (_) {}
+    state.hotspotRange.set(widgetId, obj);
+    return obj;
+  }
+
+  function saveHotspotRange(widgetId, obj) {
+    state.hotspotRange.set(widgetId, obj);
+    localStorage.setItem(`pidash-hs-range:${widgetId}`, JSON.stringify({
+      range: obj.range,
+      from: obj.from,
+      to: obj.to,
+    }));
+  }
+
+  function hotspotApiUrl(w) {
+    const iface = (w.interface || "").trim();
+    const rg = getHotspotRange(w.id);
+    const q = new URLSearchParams();
+    if (iface) q.set("iface", iface);
+    if (rg.range && rg.range !== "live") {
+      if (rg.range === "custom") {
+        if (rg.from) {
+          q.set("range", "custom");
+          q.set("from", new Date(rg.from).toISOString());
+          if (rg.to) q.set("to", new Date(rg.to).toISOString());
+        } else {
+          q.set("range", "1d");
+        }
+      } else {
+        q.set("range", rg.range);
+      }
+    }
+    const qs = q.toString();
+    return qs ? `/api/system/hotspot?${qs}` : "/api/system/hotspot";
+  }
+
   async function pollVisibleHotspots() {
-    if (document.hidden || state.dragWidgetId) return;
+    if (document.hidden || state.dragWidgetId || isHotspotCustomInputFocused()) return;
     const visible = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard && w.type === "hotspot");
     if (visible.length === 0) return;
 
     const inflight = new Map();
     await Promise.all(visible.map(async (w) => {
-      const iface = (w.interface || "").trim();
-      if (!inflight.has(iface)) {
-        inflight.set(iface, (async () => {
+      const url = hotspotApiUrl(w);
+      if (!inflight.has(url)) {
+        inflight.set(url, (async () => {
           try {
-            const url = iface ? `/api/system/hotspot?iface=${encodeURIComponent(iface)}` : "/api/system/hotspot";
             const res = await fetch(url, { cache: "no-store" });
-            return await res.json();
+            const data = await res.json();
+            if (!res.ok || data.ok === false) {
+              return { active: false, warning: data.error || `HTTP ${res.status}`, clients: [] };
+            }
+            return data;
           } catch (err) {
             return { active: false, warning: err.message, clients: [] };
           }
         })());
       }
-      const data = await inflight.get(iface);
+      const data = await inflight.get(url);
       state.hotspots.set(w.id, data);
     }));
 
-    if (!state.dragWidgetId) renderBoard();
+    if (!state.dragWidgetId && !isHotspotCustomInputFocused()) renderBoard();
   }
 
   function renderHotspotWidget(w, body, metaSlot) {
     const data = state.hotspots.get(w.id);
-    if (!data) {
-      body.innerHTML = `<div class="integ-empty">Scanning Pi hotspot clients...</div>`;
-      return;
-    }
-
-    const clientsRaw = data.clients || [];
-    const sortMode = state.hotspotSort.get(w.id) || "speed";
-    const clients = [...clientsRaw];
-    if (sortMode === "total") {
-      clients.sort((a, b) => (b.down_total_bytes + b.up_total_bytes) - (a.down_total_bytes + a.up_total_bytes));
-    } else if (sortMode === "signal") {
-      clients.sort((a, b) => (b.signal_percent || 0) - (a.signal_percent || 0));
-    } else {
-      clients.sort((a, b) => (b.down_bytes_per_sec + b.up_bytes_per_sec) - (a.down_bytes_per_sec + a.up_bytes_per_sec));
-    }
+    const sortMode = getHotspotSort(w.id);
+    const rg = getHotspotRange(w.id);
+    const isHistoryMode = rg.range !== "live" && data && data.range && data.range !== "live";
 
     // Header meta pills: SSID/iface + client count
     metaSlot.innerHTML = "";
-    if (data.ssid || data.interface) {
+    if (data && (data.ssid || data.interface)) {
       const apPill = document.createElement("span");
       apPill.className = "widget-meta-pill";
       apPill.textContent = data.ssid ? `${data.ssid} · ${data.interface || "AP"}` : data.interface;
       metaSlot.appendChild(apPill);
     }
-    const cntPill = document.createElement("span");
-    cntPill.className = `widget-meta-pill ${data.active ? "ok" : "warn"}`;
-    cntPill.textContent = `${clients.length} ${clients.length === 1 ? "device" : "devices"}`;
-    metaSlot.appendChild(cntPill);
+    if (data) {
+      const cntPill = document.createElement("span");
+      cntPill.className = `widget-meta-pill ${data.active ? "ok" : "warn"}`;
+      const onlineN = data.online_clients ?? (data.clients || []).filter((c) => c.online !== false).length;
+      const totalN = (data.clients || []).length;
+      cntPill.textContent = isHistoryMode && totalN > onlineN
+        ? `${onlineN} online · ${totalN} total`
+        : `${onlineN} ${onlineN === 1 ? "device" : "devices"}`;
+      metaSlot.appendChild(cntPill);
+    }
+
+    // History Range Filter Bar (Live | 1h | 1d | 7d | 30d | Custom)
+    const filterBar = document.createElement("div");
+    filterBar.className = "hs-filter-bar";
+
+    const pills = document.createElement("div");
+    pills.className = "hs-range-pills";
+    for (const opt of HOTSPOT_RANGES) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = `hs-range-chip ${rg.range === opt.key ? "active" : ""}`;
+      chip.textContent = opt.label;
+      chip.addEventListener("click", () => {
+        if (opt.key === "custom") {
+          const now = new Date();
+          const dayAgo = new Date(now.getTime() - 24 * 3600 * 1000);
+          const next = {
+            range: "custom",
+            from: rg.from || toDatetimeLocalValue(dayAgo),
+            to: rg.to || toDatetimeLocalValue(now),
+            openCustom: rg.range === "custom" ? !rg.openCustom : true,
+          };
+          saveHotspotRange(w.id, next);
+          renderBoard();
+          if (!next.openCustom) pollVisibleHotspots();
+          return;
+        }
+        saveHotspotRange(w.id, { range: opt.key, from: rg.from, to: rg.to, openCustom: false });
+        renderBoard();
+        pollVisibleHotspots();
+      });
+      pills.appendChild(chip);
+    }
+    filterBar.appendChild(pills);
+
+    if (rg.range === "custom" && rg.from && !rg.openCustom) {
+      const editRangeBtn = document.createElement("button");
+      editRangeBtn.type = "button";
+      editRangeBtn.className = "sw-btn";
+      editRangeBtn.textContent = "Edit dates";
+      editRangeBtn.addEventListener("click", () => {
+        rg.openCustom = true;
+        renderBoard();
+      });
+      filterBar.appendChild(editRangeBtn);
+    }
+    body.appendChild(filterBar);
+
+    // Inline Custom Date/Time Picker when Custom is active & expanded
+    if (rg.range === "custom" && rg.openCustom) {
+      const customBar = document.createElement("div");
+      customBar.className = "hs-custom-bar";
+
+      const fromWrap = document.createElement("label");
+      fromWrap.className = "hs-custom-field";
+      fromWrap.innerHTML = `<span>From</span>`;
+      const fromIn = document.createElement("input");
+      fromIn.type = "datetime-local";
+      fromIn.className = "hs-dt-input";
+      fromIn.value = rg.from || toDatetimeLocalValue(new Date(Date.now() - 24 * 3600 * 1000));
+      fromWrap.appendChild(fromIn);
+
+      const toWrap = document.createElement("label");
+      toWrap.className = "hs-custom-field";
+      toWrap.innerHTML = `<span>To</span>`;
+      const toIn = document.createElement("input");
+      toIn.type = "datetime-local";
+      toIn.className = "hs-dt-input";
+      toIn.value = rg.to || toDatetimeLocalValue(new Date());
+      toWrap.appendChild(toIn);
+
+      const applyBtn = document.createElement("button");
+      applyBtn.type = "button";
+      applyBtn.className = "btn-primary btn-sm";
+      applyBtn.textContent = "Apply";
+      applyBtn.addEventListener("click", () => {
+        if (!fromIn.value || !toIn.value) {
+          toast("Select both From and To dates", "err");
+          return;
+        }
+        if (new Date(toIn.value) <= new Date(fromIn.value)) {
+          toast("'To' time must be after 'From' time", "err");
+          return;
+        }
+        saveHotspotRange(w.id, { range: "custom", from: fromIn.value, to: toIn.value, openCustom: false });
+        renderBoard();
+        pollVisibleHotspots();
+      });
+
+      customBar.appendChild(fromWrap);
+      customBar.appendChild(toWrap);
+      customBar.appendChild(applyBtn);
+      body.appendChild(customBar);
+    }
+
+    if (!data) {
+      const loading = document.createElement("div");
+      loading.className = "integ-empty";
+      loading.textContent = "Scanning Pi hotspot clients...";
+      body.appendChild(loading);
+      return;
+    }
 
     if (data.warning) {
       const warn = document.createElement("div");
@@ -1283,40 +1483,74 @@
       body.appendChild(warn);
     }
 
+    const clients = [...(data.clients || [])];
+    const dlTotalOf = (c) => isHistoryMode ? (c.period_down_bytes || 0) : (c.down_total_bytes || 0);
+    const ulTotalOf = (c) => isHistoryMode ? (c.period_up_bytes || 0) : (c.up_total_bytes || 0);
+
+    if (sortMode === "total") {
+      clients.sort((a, b) => (dlTotalOf(b) + ulTotalOf(b)) - (dlTotalOf(a) + ulTotalOf(a)));
+    } else if (sortMode === "speed") {
+      clients.sort((a, b) => ((b.down_bytes_per_sec || 0) + (b.up_bytes_per_sec || 0)) - ((a.down_bytes_per_sec || 0) + (a.up_bytes_per_sec || 0)));
+    } else if (sortMode === "signal") {
+      clients.sort((a, b) => (b.signal_percent || 0) - (a.signal_percent || 0));
+    } else {
+      // Default: stable alphabetical sort by device name (prevents rows jumping on refresh)
+      clients.sort((a, b) => {
+        const na = (a.hostname || a.ip || a.mac || "").toLowerCase();
+        const nb = (b.hostname || b.ip || b.mac || "").toLowerCase();
+        if (na !== nb) return na.localeCompare(nb);
+        return (a.mac || "").localeCompare(b.mac || "");
+      });
+    }
+
     // Total Download & Upload Summary Strip
     const sumGrid = document.createElement("div");
     sumGrid.className = "hs-summary-grid";
-    sumGrid.innerHTML = `
-      <div class="hs-stat-tile dl">
-        <span class="hs-stat-speed dl">↓ ${escapeHtml(fmtRate(data.total_down_bytes_per_sec))}</span>
-        <span class="hs-stat-tot">${escapeHtml(fmtBytes(data.total_down_bytes))}</span>
-      </div>
-      <div class="hs-stat-tile ul">
-        <span class="hs-stat-speed ul">↑ ${escapeHtml(fmtRate(data.total_up_bytes_per_sec))}</span>
-        <span class="hs-stat-tot">${escapeHtml(fmtBytes(data.total_up_bytes))}</span>
-      </div>
-    `;
+    if (isHistoryMode) {
+      const rangeLabel = rg.range === "custom" ? "custom" : rg.range;
+      sumGrid.innerHTML = `
+        <div class="hs-stat-tile dl">
+          <span class="hs-stat-speed dl">↓ ${escapeHtml(fmtBytes(data.period_down_bytes))}</span>
+          <span class="hs-stat-tot">${escapeHtml(rangeLabel)} · ${escapeHtml(fmtRate(data.total_down_bytes_per_sec))}</span>
+        </div>
+        <div class="hs-stat-tile ul">
+          <span class="hs-stat-speed ul">↑ ${escapeHtml(fmtBytes(data.period_up_bytes))}</span>
+          <span class="hs-stat-tot">${escapeHtml(rangeLabel)} · ${escapeHtml(fmtRate(data.total_up_bytes_per_sec))}</span>
+        </div>
+      `;
+    } else {
+      sumGrid.innerHTML = `
+        <div class="hs-stat-tile dl">
+          <span class="hs-stat-speed dl">↓ ${escapeHtml(fmtRate(data.total_down_bytes_per_sec))}</span>
+          <span class="hs-stat-tot">${escapeHtml(fmtBytes(data.total_down_bytes))}</span>
+        </div>
+        <div class="hs-stat-tile ul">
+          <span class="hs-stat-speed ul">↑ ${escapeHtml(fmtRate(data.total_up_bytes_per_sec))}</span>
+          <span class="hs-stat-tot">${escapeHtml(fmtBytes(data.total_up_bytes))}</span>
+        </div>
+      `;
+    }
     body.appendChild(sumGrid);
 
     if (clients.length === 0) {
       const empty = document.createElement("div");
       empty.className = "integ-empty";
-      empty.textContent = data.active
-        ? "No devices currently connected to the Pi hotspot."
-        : "Hotspot AP is inactive or no clients detected.";
+      empty.textContent = isHistoryMode
+        ? `No recorded hotspot usage for the selected ${rg.range} period yet.`
+        : (data.active ? "No devices currently connected to the Pi hotspot." : "Hotspot AP is inactive or no clients detected.");
       body.appendChild(empty);
     } else {
       const list = document.createElement("div");
       list.className = "hs-client-list";
 
-      const maxSpeed = Math.max(
-        1024,
-        ...clients.map((c) => (c.down_bytes_per_sec || 0) + (c.up_bytes_per_sec || 0))
-      );
+      const maxMetric = isHistoryMode
+        ? Math.max(1024, ...clients.map((c) => dlTotalOf(c) + ulTotalOf(c)))
+        : Math.max(1024, ...clients.map((c) => (c.down_bytes_per_sec || 0) + (c.up_bytes_per_sec || 0)));
 
       for (const cl of clients) {
+        const isOnline = cl.online !== false;
         const row = document.createElement("div");
-        row.className = "hs-client-row";
+        row.className = `hs-client-row ${isOnline ? "" : "offline"}`;
 
         const top = document.createElement("div");
         top.className = "hs-client-top";
@@ -1327,19 +1561,29 @@
         const nameRow = document.createElement("div");
         nameRow.className = "hs-client-name-row";
 
+        const dot = document.createElement("span");
+        dot.className = `ts-peer-dot ${isOnline ? "online" : ""}`;
+        dot.title = isOnline ? "Connected" : "Offline";
+        nameRow.appendChild(dot);
+
         const nameEl = document.createElement("span");
         nameEl.className = "hs-client-name";
         nameEl.textContent = cl.hostname || cl.ip || cl.mac;
         nameEl.title = `${cl.hostname || ""} (${cl.mac})`;
         nameRow.appendChild(nameEl);
 
-        if (typeof cl.signal_dbm === "number") {
+        if (isOnline && typeof cl.signal_dbm === "number") {
           const sig = document.createElement("span");
           const sigCls = cl.signal_dbm >= -58 ? "good" : (cl.signal_dbm >= -70 ? "mid" : "weak");
           sig.className = `hs-sig-pill ${sigCls}`;
           sig.textContent = `${cl.signal_dbm} dBm`;
           sig.title = cl.link_mbps ? `Signal ${cl.signal_percent}% · ${cl.link_mbps} Mbps link` : `Signal ${cl.signal_percent}%`;
           nameRow.appendChild(sig);
+        } else if (!isOnline) {
+          const off = document.createElement("span");
+          off.className = "state-tag paused";
+          off.textContent = cl.last_seen > 0 ? `offline · ${fmtTimeAgo(cl.last_seen)}` : "OFFLINE";
+          nameRow.appendChild(off);
         }
         ident.appendChild(nameRow);
 
@@ -1358,12 +1602,12 @@
           macEl.textContent = cl.mac;
           sub.appendChild(macEl);
         }
-        if (cl.connected_seconds > 0) {
+        if (isOnline && cl.connected_seconds > 0) {
           const upEl = document.createElement("span");
           upEl.textContent = `· ${fmtUptime(cl.connected_seconds)}`;
           sub.appendChild(upEl);
         }
-        if (cl.link_mbps > 0) {
+        if (isOnline && cl.link_mbps > 0) {
           const linkEl = document.createElement("span");
           linkEl.textContent = `· ${cl.link_mbps} Mbps`;
           sub.appendChild(linkEl);
@@ -1371,25 +1615,40 @@
         ident.appendChild(sub);
         top.appendChild(ident);
 
-        // Live DL / UL rates + session totals
+        // DL / UL display: live speeds in Live mode, period totals in History mode
         const rates = document.createElement("div");
         rates.className = "hs-rates";
-        rates.innerHTML = `
-          <div class="hs-rate-col">
-            <span class="hs-rate-live dl">↓ ${escapeHtml(fmtRate(cl.down_bytes_per_sec))}</span>
-            <span class="hs-rate-total">${escapeHtml(fmtBytes(cl.down_total_bytes))}</span>
-          </div>
-          <div class="hs-rate-col">
-            <span class="hs-rate-live ul">↑ ${escapeHtml(fmtRate(cl.up_bytes_per_sec))}</span>
-            <span class="hs-rate-total">${escapeHtml(fmtBytes(cl.up_total_bytes))}</span>
-          </div>
-        `;
+        if (isHistoryMode) {
+          rates.innerHTML = `
+            <div class="hs-rate-col">
+              <span class="hs-rate-live dl">↓ ${escapeHtml(fmtBytes(dlTotalOf(cl)))}</span>
+              <span class="hs-rate-total">${isOnline ? escapeHtml(fmtRate(cl.down_bytes_per_sec)) : "—"}</span>
+            </div>
+            <div class="hs-rate-col">
+              <span class="hs-rate-live ul">↑ ${escapeHtml(fmtBytes(ulTotalOf(cl)))}</span>
+              <span class="hs-rate-total">${isOnline ? escapeHtml(fmtRate(cl.up_bytes_per_sec)) : "—"}</span>
+            </div>
+          `;
+        } else {
+          rates.innerHTML = `
+            <div class="hs-rate-col">
+              <span class="hs-rate-live dl">↓ ${escapeHtml(fmtRate(cl.down_bytes_per_sec))}</span>
+              <span class="hs-rate-total">${escapeHtml(fmtBytes(cl.down_total_bytes))}</span>
+            </div>
+            <div class="hs-rate-col">
+              <span class="hs-rate-live ul">↑ ${escapeHtml(fmtRate(cl.up_bytes_per_sec))}</span>
+              <span class="hs-rate-total">${escapeHtml(fmtBytes(cl.up_total_bytes))}</span>
+            </div>
+          `;
+        }
         top.appendChild(rates);
         row.appendChild(top);
 
-        // Proportional live bandwidth bar (DL green + UL red)
-        const dlPct = Math.min(100, ((cl.down_bytes_per_sec || 0) / maxSpeed) * 100);
-        const ulPct = Math.min(100 - dlPct, ((cl.up_bytes_per_sec || 0) / maxSpeed) * 100);
+        // Proportional share bar (period bytes in history mode, live speed in live mode)
+        const dlVal = isHistoryMode ? dlTotalOf(cl) : (cl.down_bytes_per_sec || 0);
+        const ulVal = isHistoryMode ? ulTotalOf(cl) : (cl.up_bytes_per_sec || 0);
+        const dlPct = Math.min(100, (dlVal / maxMetric) * 100);
+        const ulPct = Math.min(100 - dlPct, (ulVal / maxMetric) * 100);
         const bar = document.createElement("div");
         bar.className = "hs-share-bar";
         bar.innerHTML = `
@@ -1415,13 +1674,13 @@
     const sortBtn = document.createElement("button");
     sortBtn.type = "button";
     sortBtn.className = "sw-btn";
-    const labels = { speed: "Sort: Speed", total: "Sort: Total", signal: "Sort: Signal" };
-    sortBtn.textContent = labels[sortMode] || "Sort: Speed";
-    sortBtn.title = "Switch client sort order";
+    const labels = { name: "Sort: Name", total: "Sort: Total", speed: "Sort: Speed", signal: "Sort: Signal" };
+    sortBtn.textContent = labels[sortMode] || "Sort: Name";
+    sortBtn.title = "Switch client sort order (saved)";
     sortBtn.addEventListener("click", () => {
-      const order = ["speed", "total", "signal"];
+      const order = ["name", "total", "speed", "signal"];
       const next = order[(order.indexOf(sortMode) + 1) % order.length];
-      state.hotspotSort.set(w.id, next);
+      setHotspotSort(w.id, next);
       renderBoard();
     });
     foot.appendChild(sortBtn);
@@ -2399,6 +2658,428 @@
     }
 
     body.appendChild(grid);
+  }
+
+  // ============================================================
+  // FileBrowser Quantum Widgets (Sources Overview + Shares/Search)
+  // ============================================================
+  function fileBrowserWebBase(d) {
+    if (!d) return "";
+    if (d.web_url) return d.web_url;
+    if (d.web_port) {
+      const scheme = d.web_scheme || "http";
+      return `${scheme}://${window.location.hostname}:${d.web_port}`;
+    }
+    return "";
+  }
+
+  function fileBrowserSourceUrl(d, sourceName, path = "/") {
+    const base = fileBrowserWebBase(d);
+    if (!base) return "";
+    const cleanPath = String(path || "/").replace(/^\/+/, "");
+    const encPath = cleanPath.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    if (sourceName) {
+      return `${base}/files/${encodeURIComponent(sourceName)}${encPath ? "/" + encPath : ""}`;
+    }
+    return `${base}/files${encPath ? "/" + encPath : ""}`;
+  }
+
+  function fileBrowserShareUrl(d, hash) {
+    const base = fileBrowserWebBase(d);
+    if (!base || !hash) return "";
+    return `${base}/public/share/${encodeURIComponent(hash)}`;
+  }
+
+  function fmtExpiry(unixSec) {
+    if (!unixSec || unixSec <= 0) return "Permanent";
+    const diff = unixSec - Math.floor(Date.now() / 1000);
+    if (diff <= 0) return "Expired";
+    if (diff < 3600) return `${Math.max(1, Math.floor(diff / 60))}m left`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h left`;
+    return `${Math.floor(diff / 86400)}d left`;
+  }
+
+  function getFBWidgetState(widgetId) {
+    let st = state.fbWidgetState.get(widgetId);
+    if (!st) {
+      st = { tab: "shares", query: "", searching: false, results: null, error: "" };
+      state.fbWidgetState.set(widgetId, st);
+    }
+    return st;
+  }
+
+  async function searchFileBrowserWidget(w, query) {
+    const st = getFBWidgetState(w.id);
+    st.query = query.trim();
+    if (!st.query) {
+      st.tab = "shares";
+      st.results = null;
+      st.error = "";
+      renderBoard();
+      return;
+    }
+    st.tab = "search";
+    st.searching = true;
+    st.error = "";
+    renderBoard();
+
+    try {
+      const targetId = (w && w.service_id) ? w.service_id : "auto";
+      const res = await fetch(`/api/integrations/${encodeURIComponent(targetId)}/filebrowser/search?q=${encodeURIComponent(st.query)}`, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+      st.results = data.items || [];
+    } catch (err) {
+      st.error = err.message;
+      st.results = [];
+    } finally {
+      st.searching = false;
+      renderBoard();
+    }
+  }
+
+  function renderFileBrowserWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to FileBrowser Quantum...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    const sum = d.summary || {};
+    const sources = d.sources || [];
+    const webBase = fileBrowserWebBase(d);
+
+    metaSlot.innerHTML = "";
+    const stPill = document.createElement("span");
+    stPill.className = `widget-meta-pill ${d.healthy ? "ok" : "warn"}`;
+    stPill.textContent = d.healthy ? "Online" : "Checking";
+    metaSlot.appendChild(stPill);
+    if (d.version) {
+      const vPill = document.createElement("span");
+      vPill.className = "widget-meta-pill";
+      vPill.textContent = `v${d.version}`;
+      metaSlot.appendChild(vPill);
+    }
+
+    // 4-tile KPI summary
+    const kpi = document.createElement("div");
+    kpi.className = "fb-kpi-grid";
+    kpi.innerHTML = `
+      <div class="fb-kpi-tile">
+        <div class="fb-kpi-val">${sum.source_count || sources.length}</div>
+        <div class="fb-kpi-lbl">Sources</div>
+      </div>
+      <div class="fb-kpi-tile">
+        <div class="fb-kpi-val">${Number(sum.total_files || 0).toLocaleString()}</div>
+        <div class="fb-kpi-lbl">Indexed Files</div>
+      </div>
+      <div class="fb-kpi-tile">
+        <div class="fb-kpi-val">${sum.share_count || 0}</div>
+        <div class="fb-kpi-lbl">Active Shares</div>
+      </div>
+      <div class="fb-kpi-tile">
+        <div class="fb-kpi-val">${sum.user_count > 0 ? sum.user_count : (sum.used_bytes > 0 ? escapeHtml(fmtBytes(sum.used_bytes)) : "—")}</div>
+        <div class="fb-kpi-lbl">${sum.user_count > 0 ? "Users" : "Used Space"}</div>
+      </div>
+    `;
+    body.appendChild(kpi);
+
+    if (sources.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "integ-empty";
+      empty.textContent = "No FileBrowser Quantum sources reported.";
+      body.appendChild(empty);
+    } else {
+      const list = document.createElement("div");
+      list.className = "fb-list";
+
+      for (const src of sources) {
+        const row = document.createElement("div");
+        row.className = "fb-source-row";
+
+        const top = document.createElement("div");
+        top.className = "fb-source-top";
+
+        const href = fileBrowserSourceUrl(d, src.name, "/");
+        const nameEl = document.createElement(href ? "a" : "span");
+        nameEl.className = "fb-source-name";
+        nameEl.textContent = src.name || src.path || "Source";
+        if (href) {
+          nameEl.href = href;
+          nameEl.target = "_blank";
+          nameEl.rel = "noopener noreferrer";
+        }
+        top.appendChild(nameEl);
+
+        const badge = document.createElement("span");
+        const isIndexing = String(src.status || "").includes("index");
+        badge.className = `state-tag ${isIndexing ? "stalled" : "direct"}`;
+        badge.textContent = (src.status || "ready").toUpperCase();
+        top.appendChild(badge);
+        row.appendChild(top);
+
+        if (src.total_bytes > 0) {
+          const pct = Math.min(100, (src.used_bytes / src.total_bytes) * 100);
+          const lvl = pctLevel(pct, 80, 92);
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = `bar-fill ${lvl}`;
+          fill.style.width = `${pct.toFixed(1)}%`;
+          track.appendChild(fill);
+          row.appendChild(track);
+        }
+
+        const sub = document.createElement("div");
+        sub.className = "fb-source-sub";
+        const leftParts = [];
+        if (src.path) leftParts.push(src.path);
+        if (src.files > 0) leftParts.push(`${Number(src.files).toLocaleString()} files`);
+        if (src.folders > 0) leftParts.push(`${Number(src.folders).toLocaleString()} dirs`);
+        const rightText = src.total_bytes > 0
+          ? `${fmtBytes(src.used_bytes)} / ${fmtBytes(src.total_bytes)}`
+          : (src.used_bytes > 0 ? fmtBytes(src.used_bytes) : (src.last_indexed > 0 ? `indexed ${fmtTimeAgo(src.last_indexed)}` : ""));
+        sub.innerHTML = `<span>${escapeHtml(leftParts.join(" · "))}</span><span>${escapeHtml(rightText)}</span>`;
+        row.appendChild(sub);
+
+        list.appendChild(row);
+      }
+      body.appendChild(list);
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "integ-footer";
+    const leftSpan = document.createElement("span");
+    leftSpan.textContent = sum.total_bytes > 0
+      ? `Total: ${fmtBytes(sum.used_bytes)} / ${fmtBytes(sum.total_bytes)}`
+      : (res.mock ? "Demo Integration" : `${res.latency_ms || 0}ms`);
+    foot.appendChild(leftSpan);
+
+    if (webBase) {
+      const a = document.createElement("a");
+      a.className = "sw-btn sw-open";
+      a.href = webBase;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.innerHTML = `${ICONS.external}<span>Open Quantum</span>`;
+      foot.appendChild(a);
+    }
+    body.appendChild(foot);
+  }
+
+  function renderFileBrowserSharesWidget(w, body, metaSlot) {
+    const entry = state.integrations.get(w.id);
+    if (!entry) {
+      body.innerHTML = `<div class="integ-empty">Connecting to FileBrowser Quantum...</div>`;
+      return;
+    }
+    const res = entry.res;
+    if (!res || !res.ok) {
+      metaSlot.innerHTML = `<span class="widget-meta-pill err">Offline</span>`;
+      renderIntegrationError(w, body, res);
+      return;
+    }
+
+    const d = res.data || {};
+    const shares = d.shares || [];
+    const recent = d.recent || [];
+    const st = getFBWidgetState(w.id);
+
+    metaSlot.innerHTML = `<span class="widget-meta-pill">${shares.length} ${shares.length === 1 ? "share" : "shares"}</span>`;
+
+    // Controls: Shares / Files tabs + Quick Search input
+    const ctrlBar = document.createElement("div");
+    ctrlBar.className = "fb-controls-bar";
+
+    const tabs = document.createElement("div");
+    tabs.className = "hs-range-pills";
+    for (const t of [
+      { key: "shares", label: `Shares (${shares.length})` },
+      { key: "recent", label: `Files (${recent.length})` },
+    ]) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `hs-range-chip ${st.tab === t.key ? "active" : ""}`;
+      btn.textContent = t.label;
+      btn.addEventListener("click", () => {
+        st.tab = t.key;
+        renderBoard();
+      });
+      tabs.appendChild(btn);
+    }
+    ctrlBar.appendChild(tabs);
+
+    const form = document.createElement("form");
+    form.className = "fb-search-form";
+    const inp = document.createElement("input");
+    inp.type = "search";
+    inp.className = "fb-search-input";
+    inp.placeholder = "Search files...";
+    inp.value = st.query || "";
+    const goBtn = document.createElement("button");
+    goBtn.type = "submit";
+    goBtn.className = "sw-btn";
+    goBtn.textContent = st.searching ? "…" : "Go";
+    form.appendChild(inp);
+    form.appendChild(goBtn);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      searchFileBrowserWidget(w, inp.value);
+    });
+    ctrlBar.appendChild(form);
+    body.appendChild(ctrlBar);
+
+    const list = document.createElement("div");
+    list.className = "fb-list";
+
+    if (st.tab === "shares") {
+      if (shares.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "integ-empty";
+        empty.textContent = "No active share links in FileBrowser Quantum.";
+        list.appendChild(empty);
+      } else {
+        for (const sh of shares) {
+          const row = document.createElement("div");
+          row.className = "fb-item-row";
+
+          const left = document.createElement("div");
+          left.className = "fb-item-left";
+          const info = document.createElement("div");
+          info.className = "fb-item-info";
+
+          const shareUrl = fileBrowserShareUrl(d, sh.hash);
+          const title = document.createElement(shareUrl ? "a" : "span");
+          title.className = "fb-item-title";
+          title.textContent = sh.source ? `${sh.source}:${sh.path}` : (sh.path || sh.hash);
+          title.title = title.textContent;
+          if (shareUrl) {
+            title.href = shareUrl;
+            title.target = "_blank";
+            title.rel = "noopener noreferrer";
+          }
+          info.appendChild(title);
+
+          const meta = document.createElement("div");
+          meta.className = "fb-item-meta";
+          const typeTag = document.createElement("span");
+          typeTag.className = `state-tag ${sh.share_type === "upload" ? "leeching" : "direct"}`;
+          typeTag.textContent = sh.share_type === "upload" ? "UPLOAD" : "VIEW";
+          meta.appendChild(typeTag);
+
+          if (sh.has_password) {
+            const pTag = document.createElement("span");
+            pTag.className = "state-tag stalled";
+            pTag.textContent = "LOCKED";
+            meta.appendChild(pTag);
+          }
+
+          const metaTxt = [];
+          metaTxt.push(fmtExpiry(sh.expire));
+          if (sh.downloads > 0 || sh.downloads_limit > 0) {
+            metaTxt.push(sh.downloads_limit > 0 ? `${sh.downloads}/${sh.downloads_limit} ↓` : `${sh.downloads} ↓`);
+          }
+          if (sh.username) metaTxt.push(`by ${sh.username}`);
+          const txtEl = document.createElement("span");
+          txtEl.textContent = metaTxt.join(" · ");
+          meta.appendChild(txtEl);
+
+          info.appendChild(meta);
+          left.appendChild(info);
+          row.appendChild(left);
+
+          const actions = document.createElement("div");
+          actions.className = "fb-item-actions";
+          if (shareUrl) {
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "sw-btn";
+            copyBtn.textContent = "Copy";
+            copyBtn.title = "Copy share link";
+            copyBtn.addEventListener("click", () => copyTextWithToast(shareUrl, "share link"));
+            actions.appendChild(copyBtn);
+
+            const openA = document.createElement("a");
+            openA.className = "sw-btn sw-open";
+            openA.href = shareUrl;
+            openA.target = "_blank";
+            openA.rel = "noopener noreferrer";
+            openA.innerHTML = ICONS.external;
+            openA.title = "Open share link";
+            actions.appendChild(openA);
+          }
+          row.appendChild(actions);
+          list.appendChild(row);
+        }
+      }
+    } else {
+      const items = st.tab === "search" ? (st.results || []) : recent;
+      if (st.tab === "search" && st.searching) {
+        list.innerHTML = `<div class="integ-empty">Searching "${escapeHtml(st.query)}"...</div>`;
+      } else if (st.tab === "search" && st.error) {
+        list.innerHTML = `<div class="integ-empty">${escapeHtml(st.error)}</div>`;
+      } else if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "integ-empty";
+        empty.textContent = st.tab === "search" ? `No files matched "${st.query}".` : "No recent files found.";
+        list.appendChild(empty);
+      } else {
+        for (const it of items) {
+          const row = document.createElement("div");
+          row.className = "fb-item-row";
+
+          const left = document.createElement("div");
+          left.className = "fb-item-left";
+
+          const ic = document.createElement("span");
+          ic.className = `dtree-ic ${it.is_dir ? "dir" : "file"}`;
+          ic.innerHTML = it.is_dir ? ICONS.folder : ICONS.file;
+          left.appendChild(ic);
+
+          const info = document.createElement("div");
+          info.className = "fb-item-info";
+
+          const href = fileBrowserSourceUrl(d, it.source, it.path);
+          const title = document.createElement(href ? "a" : "span");
+          title.className = "fb-item-title";
+          title.textContent = it.name || it.path || "File";
+          title.title = it.path || it.name || "";
+          if (href) {
+            title.href = href;
+            title.target = "_blank";
+            title.rel = "noopener noreferrer";
+          }
+          info.appendChild(title);
+
+          const metaParts = [];
+          if (it.source) metaParts.push(it.source);
+          if (it.size > 0) metaParts.push(fmtBytes(it.size));
+          if (it.modified > 0) metaParts.push(fmtTimeAgo(it.modified));
+          const meta = document.createElement("div");
+          meta.className = "fb-item-meta";
+          meta.textContent = metaParts.join(" · ");
+          info.appendChild(meta);
+
+          left.appendChild(info);
+          row.appendChild(left);
+          list.appendChild(row);
+        }
+      }
+    }
+
+    body.appendChild(list);
+
+    const foot = document.createElement("div");
+    foot.className = "integ-footer";
+    foot.innerHTML = `<span>${st.tab === "search" ? `Search: "${escapeHtml(st.query)}"` : "FileBrowser Quantum"}</span><span>${res.mock ? "Demo Integration" : `${res.latency_ms || 0}ms`}</span>`;
+    body.appendChild(foot);
   }
 
   function renderRedisWidget(w, body, metaSlot) {

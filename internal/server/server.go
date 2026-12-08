@@ -68,6 +68,7 @@ func New(cfg *config.Config, configPath string, mgr *manager.Manager, sys *syste
 	mux.HandleFunc("GET /api/integrations/{id}", s.handleIntegration)
 	mux.HandleFunc("POST /api/integrations/{id}/plex/scan", s.handlePlexScan)
 	mux.HandleFunc("GET /api/integrations/{id}/plex/thumb", s.handlePlexThumb)
+	mux.HandleFunc("GET /api/integrations/{id}/filebrowser/search", s.handleFileBrowserSearch)
 	mux.HandleFunc("GET /api/services", s.handleServices)
 	mux.HandleFunc("POST /api/services", s.handleCreateService)
 	mux.HandleFunc("PUT /api/services/{id}", s.handleUpdateService)
@@ -437,6 +438,35 @@ func (s *Server) handlePlexThumb(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(data)
 }
 
+func (s *Server) handleFileBrowserSearch(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	query := r.URL.Query().Get("q")
+	source := r.URL.Query().Get("source")
+
+	svcCfg, found := s.resolveIntegrationService(id, "filebrowser")
+	if !found {
+		if s.mock {
+			svcCfg = config.ServiceConfig{ID: "filebrowser", Name: "FileBrowser Quantum"}
+		} else {
+			writeError(w, http.StatusNotFound, "no FileBrowser Quantum service configured")
+			return
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 6*time.Second)
+	defer cancel()
+	items, err := s.integ.SearchFileBrowser(ctx, svcCfg, query, source)
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":    true,
+		"query": query,
+		"items": items,
+	})
+}
+
 func (s *Server) handleSystemUnits(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
@@ -537,9 +567,24 @@ func (s *Server) handleHotspot(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid network interface name")
 		return
 	}
+	normRange, from, to, err := system.ParseHotspotRange(
+		r.URL.Query().Get("range"),
+		r.URL.Query().Get("from"),
+		r.URL.Query().Get("to"),
+		time.Now(),
+	)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
 	defer cancel()
-	writeJSON(w, http.StatusOK, s.sys.Hotspot(ctx, iface))
+	writeJSON(w, http.StatusOK, s.sys.Hotspot(ctx, system.HotspotQuery{
+		Interface: iface,
+		Range:     normRange,
+		From:      from,
+		To:        to,
+	}))
 }
 
 func (s *Server) handleServices(w http.ResponseWriter, r *http.Request) {

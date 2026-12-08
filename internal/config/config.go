@@ -29,7 +29,7 @@ type DashboardConfig struct {
 // WidgetConfig defines one draggable, resizable widget tile on the dashboard.
 type WidgetConfig struct {
 	ID        string `json:"id"`
-	Type      string `json:"type"`                 // clock, system_rings, service_switches, launchpad, health_monitor, network_io, disk_tree, hotspot, qbittorrent, jellyfin, plex, plex_libraries, plex_recent, redis, pihole, tailscale, notes
+	Type      string `json:"type"`                 // clock, system_rings, service_switches, launchpad, health_monitor, network_io, disk_tree, hotspot, qbittorrent, jellyfin, plex, plex_libraries, plex_recent, filebrowser, filebrowser_shares, redis, pihole, tailscale, notes
 	Title     string `json:"title,omitempty"`
 	Tab       string `json:"tab,omitempty"`        // home, media, systems
 	Cols      int    `json:"cols,omitempty"`       // 3..12 (12-column grid)
@@ -43,11 +43,11 @@ type WidgetConfig struct {
 
 // IntegrationConfig holds optional live-status integration credentials for a service.
 type IntegrationConfig struct {
-	Kind     string `json:"kind,omitempty"`     // qbittorrent, jellyfin, plex, redis, pihole, tailscale, http
+	Kind     string `json:"kind,omitempty"`     // qbittorrent, jellyfin, plex, filebrowser, redis, pihole, tailscale, http
 	URL      string `json:"url,omitempty"`      // optional override (defaults to http://127.0.0.1:<port>)
-	Username string `json:"username,omitempty"` // e.g. qBittorrent username or Tailscale tailnet name
-	Password string `json:"password,omitempty"` // e.g. qBittorrent or Redis password
-	APIKey   string `json:"api_key,omitempty"`  // e.g. Jellyfin API key, Plex X-Plex-Token (or $PLEX_TOKEN), Tailscale API key, or Pi-hole token
+	Username string `json:"username,omitempty"` // e.g. qBittorrent/FileBrowser username or Tailscale tailnet name
+	Password string `json:"password,omitempty"` // e.g. qBittorrent, FileBrowser, or Redis password
+	APIKey   string `json:"api_key,omitempty"`  // e.g. Jellyfin API key, Plex X-Plex-Token, FileBrowser Quantum API token, Tailscale API key, or Pi-hole token
 }
 
 // ServiceConfig describes one managed service.
@@ -167,6 +167,19 @@ func Default() *Config {
 				Unit:        "tailscaled.service",
 				Integration: &IntegrationConfig{
 					Kind: "tailscale",
+				},
+			},
+			{
+				ID:          "filebrowser",
+				Name:        "FileBrowser Quantum",
+				Description: "Multi-source web file manager & shares",
+				Category:    "Files",
+				Icon:        "filebrowser",
+				Type:        "systemd",
+				Unit:        "filebrowser.service",
+				Port:        8085,
+				Integration: &IntegrationConfig{
+					Kind: "filebrowser",
 				},
 			},
 		},

@@ -30,6 +30,7 @@ func newMockService(cfg config.ServiceConfig, bufLines int, index int) *mockServ
 		54 * 1024 * 1024,  // v2raya
 		14 * 1024 * 1024,  // netpong
 		28 * 1024 * 1024,  // tailscaled
+		36 * 1024 * 1024,  // filebrowser quantum
 	}
 	mem := memPresets[index%len(memPresets)]
 	running := index != 5 // leave last service stopped so user sees both states

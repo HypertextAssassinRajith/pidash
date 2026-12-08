@@ -16,11 +16,13 @@ import (
 	"time"
 )
 
-// HotspotClient represents a single device connected to the Raspberry Pi Wi-Fi hotspot.
+// HotspotClient represents a single device connected to (or recently seen on) the Raspberry Pi Wi-Fi hotspot.
 type HotspotClient struct {
 	MAC             string  `json:"mac"`
 	IP              string  `json:"ip,omitempty"`
 	Hostname        string  `json:"hostname"`
+	Online          bool    `json:"online"`
+	LastSeen        int64   `json:"last_seen,omitempty"`
 	SignalDBM       *int    `json:"signal_dbm,omitempty"`
 	SignalPercent   int     `json:"signal_percent,omitempty"`
 	ConnectedSec    int64   `json:"connected_seconds,omitempty"`
@@ -29,25 +31,34 @@ type HotspotClient struct {
 	UpBytesPerSec   float64 `json:"up_bytes_per_sec"`   // AP RX -> Client Upload
 	DownTotalBytes  uint64  `json:"down_total_bytes"`
 	UpTotalBytes    uint64  `json:"up_total_bytes"`
+	PeriodDownBytes uint64  `json:"period_down_bytes,omitempty"`
+	PeriodUpBytes   uint64  `json:"period_up_bytes,omitempty"`
 	LinkMbps        float64 `json:"link_mbps,omitempty"`
 }
 
 // HotspotStatus is the JSON payload returned by GET /api/system/hotspot.
 type HotspotStatus struct {
-	Active         bool            `json:"active"`
-	Interface      string          `json:"interface,omitempty"`
-	SSID           string          `json:"ssid,omitempty"`
-	Channel        string          `json:"channel,omitempty"`
-	IP             string          `json:"ip,omitempty"`
-	TotalClients   int             `json:"total_clients"`
-	TotalDownBps   float64         `json:"total_down_bytes_per_sec"`
-	TotalUpBps     float64         `json:"total_up_bytes_per_sec"`
-	TotalDownBytes uint64          `json:"total_down_bytes"`
-	TotalUpBytes   uint64          `json:"total_up_bytes"`
-	Clients        []HotspotClient `json:"clients"`
-	Warning        string          `json:"warning,omitempty"`
-	Mock           bool            `json:"mock,omitempty"`
-	Timestamp      time.Time       `json:"timestamp"`
+	Active          bool            `json:"active"`
+	Interface       string          `json:"interface,omitempty"`
+	SSID            string          `json:"ssid,omitempty"`
+	Channel         string          `json:"channel,omitempty"`
+	IP              string          `json:"ip,omitempty"`
+	Range           string          `json:"range"`
+	From            *time.Time      `json:"from,omitempty"`
+	To              *time.Time      `json:"to,omitempty"`
+	OnlineClients   int             `json:"online_clients"`
+	TotalClients    int             `json:"total_clients"`
+	TotalDownBps    float64         `json:"total_down_bytes_per_sec"`
+	TotalUpBps      float64         `json:"total_up_bytes_per_sec"`
+	TotalDownBytes  uint64          `json:"total_down_bytes"`
+	TotalUpBytes    uint64          `json:"total_up_bytes"`
+	PeriodDownBytes uint64          `json:"period_down_bytes,omitempty"`
+	PeriodUpBytes   uint64          `json:"period_up_bytes,omitempty"`
+	HistoryEnabled  bool            `json:"history_enabled"`
+	Clients         []HotspotClient `json:"clients"`
+	Warning         string          `json:"warning,omitempty"`
+	Mock            bool            `json:"mock,omitempty"`
+	Timestamp       time.Time       `json:"timestamp"`
 }
 
 type hotspotSample struct {
@@ -79,13 +90,88 @@ type leaseInfo struct {
 	Hostname string
 }
 
-// Hotspot returns connected Wi-Fi hotspot clients and per-device upload/download speeds.
-func (c *Collector) Hotspot(ctx context.Context, ifaceOverride string) HotspotStatus {
-	ifaceOverride = strings.TrimSpace(ifaceOverride)
-	if c.mock {
-		return c.collectHotspotMock(ifaceOverride)
+// Hotspot returns connected Wi-Fi hotspot clients, live speeds, and optional historical totals.
+func (c *Collector) Hotspot(ctx context.Context, q HotspotQuery) HotspotStatus {
+	q.Interface = strings.TrimSpace(q.Interface)
+	if q.Range == "" {
+		q.Range = "live"
 	}
-	return c.collectHotspotLive(ctx, ifaceOverride)
+
+	var st HotspotStatus
+	if c.mock {
+		st = c.collectHotspotMock(q.Interface)
+	} else {
+		st = c.collectHotspotLive(ctx, q.Interface)
+	}
+
+	st.Range = q.Range
+	st.HistoryEnabled = c.hotspotHistory != nil
+
+	if q.Range != "live" && c.hotspotHistory != nil && !q.From.IsZero() && !q.To.IsZero() {
+		fromCopy := q.From
+		toCopy := q.To
+		st.From = &fromCopy
+		st.To = &toCopy
+		applyHotspotHistoryRange(&st, c.hotspotHistory.QueryRange(q.From, q.To))
+	} else {
+		st.OnlineClients = len(st.Clients)
+		st.TotalClients = len(st.Clients)
+	}
+
+	sortHotspotClients(st.Clients)
+	return st
+}
+
+func applyHotspotHistoryRange(st *HotspotStatus, hist map[string]periodUsage) {
+	byMAC := make(map[string]int, len(st.Clients))
+	onlineCount := 0
+	for i := range st.Clients {
+		cl := &st.Clients[i]
+		byMAC[cl.MAC] = i
+		if cl.Online {
+			onlineCount++
+		}
+		if h, ok := hist[cl.MAC]; ok {
+			cl.PeriodDownBytes = h.DLBytes
+			cl.PeriodUpBytes = h.ULBytes
+			if cl.LastSeen == 0 {
+				cl.LastSeen = h.LastSeen
+			}
+		}
+	}
+
+	for mac, h := range hist {
+		if _, exists := byMAC[mac]; exists {
+			continue
+		}
+		host := h.Hostname
+		if host == "" {
+			if h.IP != "" {
+				host = h.IP
+			} else {
+				host = shortMACLabel(mac)
+			}
+		}
+		st.Clients = append(st.Clients, HotspotClient{
+			MAC:             mac,
+			IP:              h.IP,
+			Hostname:        host,
+			Online:          false,
+			LastSeen:        h.LastSeen,
+			PeriodDownBytes: h.DLBytes,
+			PeriodUpBytes:   h.ULBytes,
+		})
+	}
+
+	var pDL, pUL uint64
+	for _, cl := range st.Clients {
+		pDL += cl.PeriodDownBytes
+		pUL += cl.PeriodUpBytes
+	}
+	st.OnlineClients = onlineCount
+	st.TotalClients = len(st.Clients)
+	st.PeriodDownBytes = pDL
+	st.PeriodUpBytes = pUL
 }
 
 func (c *Collector) collectHotspotLive(ctx context.Context, ifaceOverride string) HotspotStatus {
@@ -157,15 +243,23 @@ func (c *Collector) collectHotspotLive(ctx context.Context, ifaceOverride string
 		ulTotal := s.RxBytes
 
 		var dlBps, ulBps float64
+		var dlDelta, ulDelta uint64
 		if prev, ok := c.hotspotPrev[mac]; ok {
 			dt := now.Sub(prev.at).Seconds()
+			if dlTotal >= prev.downBytes {
+				dlDelta = dlTotal - prev.downBytes
+			} else {
+				// Station reconnected and kernel reset its counters.
+				dlDelta = dlTotal
+			}
+			if ulTotal >= prev.upBytes {
+				ulDelta = ulTotal - prev.upBytes
+			} else {
+				ulDelta = ulTotal
+			}
 			if dt > 0.2 {
-				if dlTotal >= prev.downBytes {
-					dlBps = round1(float64(dlTotal-prev.downBytes) / dt)
-				}
-				if ulTotal >= prev.upBytes {
-					ulBps = round1(float64(ulTotal-prev.upBytes) / dt)
-				}
+				dlBps = round1(float64(dlDelta) / dt)
+				ulBps = round1(float64(ulDelta) / dt)
 			}
 		}
 		nextPrev[mac] = hotspotSample{downBytes: dlTotal, upBytes: ulTotal, at: now}
@@ -187,6 +281,10 @@ func (c *Collector) collectHotspotLive(ctx context.Context, ifaceOverride string
 			}
 		}
 
+		if c.hotspotHistory != nil {
+			c.hotspotHistory.Record(now, mac, hostname, ip, dlDelta, ulDelta)
+		}
+
 		linkMbps := s.TxBitrate
 		if s.RxBitrate > linkMbps {
 			linkMbps = s.RxBitrate
@@ -201,6 +299,8 @@ func (c *Collector) collectHotspotLive(ctx context.Context, ifaceOverride string
 			MAC:             mac,
 			IP:              ip,
 			Hostname:        hostname,
+			Online:          true,
+			LastSeen:        now.Unix(),
 			SignalDBM:       s.SignalDBM,
 			SignalPercent:   sigPct,
 			ConnectedSec:    s.ConnectedSec,
@@ -459,6 +559,8 @@ func buildClientsFromARPOnly(arpByMAC map[string]string, leases map[string]lease
 			MAC:      mac,
 			IP:       ip,
 			Hostname: host,
+			Online:   true,
+			LastSeen: time.Now().Unix(),
 		})
 	}
 	sortHotspotClients(clients)
@@ -486,17 +588,12 @@ func interfaceIPv4(name string) string {
 
 func sortHotspotClients(clients []HotspotClient) {
 	sort.Slice(clients, func(i, j int) bool {
-		rateI := clients[i].DownBytesPerSec + clients[i].UpBytesPerSec
-		rateJ := clients[j].DownBytesPerSec + clients[j].UpBytesPerSec
-		if rateI != rateJ {
-			return rateI > rateJ
+		ni := strings.ToLower(clients[i].Hostname)
+		nj := strings.ToLower(clients[j].Hostname)
+		if ni != nj {
+			return ni < nj
 		}
-		totI := clients[i].DownTotalBytes + clients[i].UpTotalBytes
-		totJ := clients[j].DownTotalBytes + clients[j].UpTotalBytes
-		if totI != totJ {
-			return totI > totJ
-		}
-		return strings.ToLower(clients[i].Hostname) < strings.ToLower(clients[j].Hostname)
+		return clients[i].MAC < clients[j].MAC
 	})
 }
 
@@ -555,6 +652,8 @@ func (c *Collector) collectHotspotMock(ifaceOverride string) HotspotStatus {
 			MAC:             "a4:83:e7:2b:91:0c",
 			IP:              "10.42.0.12",
 			Hostname:        "Rajith-iPhone",
+			Online:          true,
+			LastSeen:        now.Unix(),
 			SignalDBM:       ptrInt(-46),
 			SignalPercent:   dbmToPercent(-46),
 			ConnectedSec:    int64(7420 + elapsed),
@@ -569,6 +668,8 @@ func (c *Collector) collectHotspotMock(ifaceOverride string) HotspotStatus {
 			MAC:             "3c:22:fb:61:4a:88",
 			IP:              "10.42.0.18",
 			Hostname:        "MacBook-Pro",
+			Online:          true,
+			LastSeen:        now.Unix(),
 			SignalDBM:       ptrInt(-52),
 			SignalPercent:   dbmToPercent(-52),
 			ConnectedSec:    int64(14850 + elapsed),
@@ -583,6 +684,8 @@ func (c *Collector) collectHotspotMock(ifaceOverride string) HotspotStatus {
 			MAC:             "d0:03:4b:9e:11:7f",
 			IP:              "10.42.0.25",
 			Hostname:        "LivingRoom-TV",
+			Online:          true,
+			LastSeen:        now.Unix(),
 			SignalDBM:       ptrInt(-63),
 			SignalPercent:   dbmToPercent(-63),
 			ConnectedSec:    int64(4210 + elapsed),
@@ -597,6 +700,8 @@ func (c *Collector) collectHotspotMock(ifaceOverride string) HotspotStatus {
 			MAC:             "24:6f:28:a1:55:e2",
 			IP:              "10.42.0.41",
 			Hostname:        "ESP32-Sensor",
+			Online:          true,
+			LastSeen:        now.Unix(),
 			SignalDBM:       ptrInt(-73),
 			SignalPercent:   dbmToPercent(-73),
 			ConnectedSec:    int64(86400 + elapsed),
