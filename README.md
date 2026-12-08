@@ -12,6 +12,10 @@ It uses only **~10 MB of RAM**, needs **no Docker, Python, or Node.js** on the P
 
 ### Dashboard Preview
 
+<p align="center">
+  <img src="docs/screenshots/pidash-icon.jpeg" alt="PiDash Icon" width="120"/>
+</p>
+
 | Services Overview | System Vitals |
 |---|---|
 | ![PiDash Services](docs/screenshots/pidash-dashboard-services.png) | ![PiDash Vitals](docs/screenshots/pidash-dashboard-2.png) |
