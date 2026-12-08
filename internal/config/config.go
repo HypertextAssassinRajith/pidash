@@ -12,12 +12,40 @@ import (
 
 // Config holds the full application configuration loaded from JSON.
 type Config struct {
-	Listen         string          `json:"listen"`
-	Title          string          `json:"title"`
-	Disks          []string        `json:"disks"`
-	UseSudo        bool            `json:"use_sudo"`
-	LogBufferLines int             `json:"log_buffer_lines"`
-	Services       []ServiceConfig `json:"services"`
+	Listen         string           `json:"listen"`
+	Title          string           `json:"title"`
+	Disks          []string         `json:"disks"`
+	UseSudo        bool             `json:"use_sudo"`
+	LogBufferLines int              `json:"log_buffer_lines"`
+	Services       []ServiceConfig  `json:"services"`
+	Dashboard      *DashboardConfig `json:"dashboard,omitempty"`
+}
+
+// DashboardConfig stores the user's Homarr-style widget layout across board tabs.
+type DashboardConfig struct {
+	Widgets []WidgetConfig `json:"widgets,omitempty"`
+}
+
+// WidgetConfig defines one draggable, resizable widget tile on the dashboard.
+type WidgetConfig struct {
+	ID        string `json:"id"`
+	Type      string `json:"type"`                 // clock, system_rings, service_switches, launchpad, health_monitor, network_io, qbittorrent, jellyfin, redis, pihole, notes
+	Title     string `json:"title,omitempty"`
+	Tab       string `json:"tab,omitempty"`        // home, media, systems
+	Cols      int    `json:"cols,omitempty"`       // 3..12 (12-column grid)
+	Rows      int    `json:"rows,omitempty"`       // 1..6 (grid row span)
+	ServiceID string `json:"service_id,omitempty"` // linked service ID for integration widgets
+	Category  string `json:"category,omitempty"`   // optional category filter
+	Text      string `json:"text,omitempty"`       // custom note content
+}
+
+// IntegrationConfig holds optional live-status integration credentials for a service.
+type IntegrationConfig struct {
+	Kind     string `json:"kind,omitempty"`     // qbittorrent, jellyfin, redis, pihole, http
+	URL      string `json:"url,omitempty"`      // optional override (defaults to http://127.0.0.1:<port>)
+	Username string `json:"username,omitempty"` // e.g. qBittorrent username
+	Password string `json:"password,omitempty"` // e.g. qBittorrent or Redis password
+	APIKey   string `json:"api_key,omitempty"`  // e.g. Jellyfin or Pi-hole API key
 }
 
 // ServiceConfig describes one managed service.
@@ -34,6 +62,9 @@ type ServiceConfig struct {
 	URLScheme string `json:"url_scheme,omitempty"`
 	URLPath   string `json:"url_path,omitempty"`
 	URL       string `json:"url,omitempty"`
+
+	// Optional live widget integration settings
+	Integration *IntegrationConfig `json:"integration,omitempty"`
 
 	// For type == "systemd"
 	Unit string `json:"unit,omitempty"`
@@ -168,8 +199,19 @@ func (c *Config) Clone() *Config {
 					cpSvc.Env[k] = v
 				}
 			}
+			if svc.Integration != nil {
+				cpInt := *svc.Integration
+				cpSvc.Integration = &cpInt
+			}
 			cp.Services[i] = cpSvc
 		}
+	}
+	if c.Dashboard != nil {
+		cpDash := &DashboardConfig{}
+		if c.Dashboard.Widgets != nil {
+			cpDash.Widgets = append([]WidgetConfig(nil), c.Dashboard.Widgets...)
+		}
+		cp.Dashboard = cpDash
 	}
 	return &cp
 }
@@ -285,6 +327,15 @@ func (c *Config) NormalizeAndValidate() error {
 		svc.RestartCmd = strings.TrimSpace(svc.RestartCmd)
 		svc.StatusCmd = strings.TrimSpace(svc.StatusCmd)
 		svc.LogFile = strings.TrimSpace(svc.LogFile)
+		if svc.Integration != nil {
+			svc.Integration.Kind = strings.ToLower(strings.TrimSpace(svc.Integration.Kind))
+			svc.Integration.URL = strings.TrimSpace(svc.Integration.URL)
+			svc.Integration.Username = strings.TrimSpace(svc.Integration.Username)
+			svc.Integration.APIKey = strings.TrimSpace(svc.Integration.APIKey)
+			if svc.Integration.Kind == "" && svc.Integration.URL == "" && svc.Integration.Username == "" && svc.Integration.Password == "" && svc.Integration.APIKey == "" {
+				svc.Integration = nil
+			}
+		}
 
 		if svc.ID == "" || !validIDRe.MatchString(svc.ID) {
 			return fmt.Errorf("service[%d]: invalid id %q (use letters, digits, ., _, -)", i, svc.ID)
@@ -327,6 +378,43 @@ func (c *Config) NormalizeAndValidate() error {
 		default:
 			return fmt.Errorf("service %q: unsupported type %q (must be systemd, command, or script)", svc.ID, svc.Type)
 		}
+	}
+
+	if c.Dashboard != nil {
+		cleanWidgets := make([]WidgetConfig, 0, len(c.Dashboard.Widgets))
+		seenW := make(map[string]bool, len(c.Dashboard.Widgets))
+		for i, w := range c.Dashboard.Widgets {
+			w.ID = strings.TrimSpace(w.ID)
+			w.Type = strings.ToLower(strings.TrimSpace(w.Type))
+			w.Title = strings.TrimSpace(w.Title)
+			w.Tab = strings.ToLower(strings.TrimSpace(w.Tab))
+			w.ServiceID = strings.TrimSpace(w.ServiceID)
+			w.Category = strings.TrimSpace(w.Category)
+			if w.Type == "" {
+				continue
+			}
+			if w.ID == "" {
+				w.ID = fmt.Sprintf("w-%s-%d", w.Type, i+1)
+			}
+			if seenW[w.ID] {
+				w.ID = fmt.Sprintf("%s-%d", w.ID, i+1)
+			}
+			seenW[w.ID] = true
+			if w.Tab == "" {
+				w.Tab = "home"
+			}
+			if w.Cols < 2 || w.Cols > 12 {
+				w.Cols = 6
+			}
+			if w.Rows < 0 {
+				w.Rows = 0
+			}
+			if w.Rows > 8 {
+				w.Rows = 8
+			}
+			cleanWidgets = append(cleanWidgets, w)
+		}
+		c.Dashboard.Widgets = cleanWidgets
 	}
 
 	if len(c.Services) == 0 {

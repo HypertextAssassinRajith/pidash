@@ -9,17 +9,27 @@ import (
 
 // Metrics represents a point-in-time snapshot of Raspberry Pi host health.
 type Metrics struct {
-	Hostname      string        `json:"hostname"`
-	OS            string        `json:"os"`
-	Arch          string        `json:"arch"`
-	UptimeSeconds float64       `json:"uptime_seconds"`
-	CPUPercent    float64       `json:"cpu_percent"`
-	LoadAvg       [3]float64    `json:"load_avg"`
-	TempCelsius   *float64      `json:"temp_celsius,omitempty"`
-	Memory        MemoryMetrics `json:"memory"`
-	Disks         []DiskMetrics `json:"disks"`
-	Timestamp     time.Time     `json:"timestamp"`
-	Mock          bool          `json:"mock,omitempty"`
+	Hostname      string         `json:"hostname"`
+	OS            string         `json:"os"`
+	Arch          string         `json:"arch"`
+	UptimeSeconds float64        `json:"uptime_seconds"`
+	CPUPercent    float64        `json:"cpu_percent"`
+	LoadAvg       [3]float64     `json:"load_avg"`
+	TempCelsius   *float64       `json:"temp_celsius,omitempty"`
+	Memory        MemoryMetrics  `json:"memory"`
+	Disks         []DiskMetrics  `json:"disks"`
+	Network       NetworkMetrics `json:"network"`
+	Timestamp     time.Time      `json:"timestamp"`
+	Mock          bool           `json:"mock,omitempty"`
+}
+
+// NetworkMetrics holds aggregate non-loopback network throughput and counters.
+type NetworkMetrics struct {
+	Interface     string  `json:"interface,omitempty"`
+	RxBytesPerSec float64 `json:"rx_bytes_per_sec"`
+	TxBytesPerSec float64 `json:"tx_bytes_per_sec"`
+	RxTotalBytes  uint64  `json:"rx_total_bytes"`
+	TxTotalBytes  uint64  `json:"tx_total_bytes"`
 }
 
 // MemoryMetrics holds RAM and swap usage in bytes.
@@ -44,13 +54,17 @@ type DiskMetrics struct {
 
 // Collector reads host vitals with minimal overhead.
 type Collector struct {
-	disks    []string
-	mock     bool
-	mu       sync.Mutex
-	prevIdle uint64
-	prevTot  uint64
-	hasPrev  bool
-	started  time.Time
+	disks      []string
+	mock       bool
+	mu         sync.Mutex
+	prevIdle   uint64
+	prevTot    uint64
+	hasPrev    bool
+	prevNetRx  uint64
+	prevNetTx  uint64
+	prevNetAt  time.Time
+	hasPrevNet bool
+	started    time.Time
 }
 
 // NewCollector creates a system metrics collector for the given mount paths.
@@ -131,7 +145,14 @@ func (c *Collector) collectMock() Metrics {
 			SwapUsedBytes:  usedSwap,
 			SwapPercent:    round1(float64(usedSwap) * 100 / float64(totalSwap)),
 		},
-		Disks:     disks,
+		Disks: disks,
+		Network: NetworkMetrics{
+			Interface:     "eth0",
+			RxBytesPerSec: round1(1850000 + 4200000*absSin(sec+0.2)),
+			TxBytesPerSec: round1(320000 + 950000*absSin(sec+0.6)),
+			RxTotalBytes:  uint64(18420000000),
+			TxTotalBytes:  uint64(4280000000),
+		},
 		Timestamp: time.Now(),
 		Mock:      true,
 	}
