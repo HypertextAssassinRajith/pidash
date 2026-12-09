@@ -16,15 +16,15 @@ It uses only **~10 MB of RAM**, needs **no Docker, Python, or Node.js** on the P
 
 ### Dashboard Preview
 
-![PiDash Home Board (Dark Mode)](docs/screenshots/pidash-home-dark.png)
+![PiDash Home Board (Dark Mode)](docs/screenshots/pidash-home-dark.webp)
 
 | Media Board (Plex · Jellyfin · qBittorrent · FileBrowser Quantum) | Systems Board (Storage Tree · Hotspot Clients · Tailscale · Redis) |
 |---|---|
-| ![PiDash Media Board](docs/screenshots/pidash-media-dark.png) | ![PiDash Systems Board](docs/screenshots/pidash-systems-dark.png) |
+| ![PiDash Media Board](docs/screenshots/pidash-media-dark.webp) | ![PiDash Systems Board](docs/screenshots/pidash-systems-dark.webp) |
 
 | Light Mode | Live System & Service Logs |
 |---|---|
-| ![PiDash Light Mode](docs/screenshots/pidash-home-light.png) | ![PiDash Live Logs](docs/screenshots/pidash-logs-drawer.png) |
+| ![PiDash Light Mode](docs/screenshots/pidash-home-light.webp) | ![PiDash Live Logs](docs/screenshots/pidash-logs-drawer.webp) |
 
 ---
 
