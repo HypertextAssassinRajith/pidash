@@ -22,7 +22,15 @@ import (
 //go:embed web/*
 var webFiles embed.FS
 
-const maxConfigBodyBytes = 2 << 20 // 2 MiB
+const (
+	maxConfigBodyBytes = 2 << 20 // 2 MiB
+	svcStateCacheTTL   = 4 * time.Second
+)
+
+type cachedSvcState struct {
+	state string
+	at    time.Time
+}
 
 // Server serves the PiDash REST API, SSE log streams, and embedded web UI.
 type Server struct {
@@ -34,6 +42,8 @@ type Server struct {
 	sys        *system.Collector
 	integ      *integrations.Client
 	mock       bool
+	svcStateMu sync.Mutex
+	svcStates  map[string]cachedSvcState
 	handler    http.Handler
 }
 
@@ -47,6 +57,7 @@ func New(cfg *config.Config, configPath string, mgr *manager.Manager, sys *syste
 		sys:        sys,
 		integ:      integrations.NewClient(mock),
 		mock:       mock,
+		svcStates:  make(map[string]cachedSvcState),
 	}
 
 	webSub, err := fs.Sub(webFiles, "web")
@@ -111,13 +122,47 @@ func (s *Server) handleOverview(w http.ResponseWriter, r *http.Request) {
 	}
 	s.cfgMu.RUnlock()
 
+	services := s.mgr.ListStatus(ctx)
+	s.recordServiceStates(services)
+
 	writeJSON(w, http.StatusOK, map[string]any{
 		"title":     title,
 		"mock":      s.mock,
 		"system":    s.sys.Collect(),
-		"services":  s.mgr.ListStatus(ctx),
+		"services":  services,
 		"dashboard": dash,
 	})
+}
+
+func (s *Server) recordServiceStates(statuses []manager.ServiceStatus) {
+	now := time.Now()
+	s.svcStateMu.Lock()
+	for _, st := range statuses {
+		s.svcStates[st.ID] = cachedSvcState{state: st.State, at: now}
+	}
+	s.svcStateMu.Unlock()
+}
+
+func (s *Server) recordSingleServiceState(id, state string) {
+	s.svcStateMu.Lock()
+	s.svcStates[id] = cachedSvcState{state: state, at: time.Now()}
+	s.svcStateMu.Unlock()
+}
+
+func (s *Server) clearServiceStates() {
+	s.svcStateMu.Lock()
+	s.svcStates = make(map[string]cachedSvcState)
+	s.svcStateMu.Unlock()
+}
+
+func (s *Server) cachedServiceState(id string) (string, bool) {
+	s.svcStateMu.Lock()
+	entry, ok := s.svcStates[id]
+	s.svcStateMu.Unlock()
+	if !ok || time.Since(entry.at) > svcStateCacheTTL {
+		return "", false
+	}
+	return entry.state, true
 }
 
 func (s *Server) handleGetConfig(w http.ResponseWriter, _ *http.Request) {
@@ -344,21 +389,27 @@ func (s *Server) handleIntegration(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Avoid waiting on network timeouts when the service is stopped.
+	// Reuse recent service state to avoid spawning systemctl on every 1s integration poll.
 	if !s.mock {
-		if svc, err := s.mgr.Get(svcCfg.ID); err == nil {
-			sctx, scancel := context.WithTimeout(r.Context(), 2*time.Second)
-			st := svc.Status(sctx)
-			scancel()
-			if st.State == "stopped" || st.State == "failed" {
-				writeJSON(w, http.StatusOK, integrations.Result{
-					Kind:      kind,
-					ServiceID: svcCfg.ID,
-					OK:        false,
-					Error:     fmt.Sprintf("%s is currently %s", svcCfg.Name, st.State),
-					FetchedAt: time.Now(),
-				})
-				return
+		stateStr, ok := s.cachedServiceState(svcCfg.ID)
+		if !ok {
+			if svc, err := s.mgr.Get(svcCfg.ID); err == nil {
+				sctx, scancel := context.WithTimeout(r.Context(), 2*time.Second)
+				st := svc.Status(sctx)
+				scancel()
+				stateStr = st.State
+				s.recordSingleServiceState(svcCfg.ID, stateStr)
 			}
+		}
+		if stateStr == "stopped" || stateStr == "failed" {
+			writeJSON(w, http.StatusOK, integrations.Result{
+				Kind:      kind,
+				ServiceID: svcCfg.ID,
+				OK:        false,
+				Error:     fmt.Sprintf("%s is currently %s", svcCfg.Name, stateStr),
+				FetchedAt: time.Now(),
+			})
+			return
 		}
 	}
 
@@ -502,6 +553,7 @@ func (s *Server) applyConfigLocked(candidate *config.Config) (*config.Config, er
 	s.sys.SetDisks(cp.Disks)
 	system.ClearDiskTreeCache()
 	s.integ.Invalidate()
+	s.clearServiceStates()
 	s.cfg = cp.Clone()
 	return cp, nil
 }
@@ -590,7 +642,9 @@ func (s *Server) handleHotspot(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleServices(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
-	writeJSON(w, http.StatusOK, s.mgr.ListStatus(ctx))
+	services := s.mgr.ListStatus(ctx)
+	s.recordServiceStates(services)
+	writeJSON(w, http.StatusOK, services)
 }
 
 func (s *Server) handleServiceAction(action string) http.HandlerFunc {
@@ -620,10 +674,13 @@ func (s *Server) handleServiceAction(action string) http.HandlerFunc {
 
 		statusCtx, statusCancel := context.WithTimeout(r.Context(), 4*time.Second)
 		defer statusCancel()
+		st := svc.Status(statusCtx)
+		s.recordSingleServiceState(id, st.State)
+		s.integ.Invalidate()
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":      true,
 			"action":  action,
-			"service": svc.Status(statusCtx),
+			"service": st,
 		})
 	}
 }

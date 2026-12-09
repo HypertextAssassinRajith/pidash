@@ -1,10 +1,15 @@
 (() => {
   "use strict";
 
+  const LIVE_POLL_MS = 1000;
   const POLL_MS = 3000;
-  const INTEG_POLL_MS = 6000;
+  const INTEG_POLL_MS = 4000;
   const MAX_DOM_LOG_LINES = 2000;
   const MAX_HISTORY_TICKS = 20;
+  const MAX_NET_HISTORY_TICKS = 30;
+  const FAST_INTEG_TYPES = new Set(["plex", "jellyfin", "qbittorrent", "redis", "pihole"]);
+  const SYSTEM_WIDGET_TYPES = new Set(["system_rings", "network_io", "clock"]);
+  const SERVICE_WIDGET_TYPES = new Set(["service_switches", "launchpad", "health_monitor"]);
   const WIDTH_STEPS = [2, 3, 4, 5, 6, 8, 9, 12];
   const MIN_ROWS = 1;
   const MAX_ROWS = 6;
@@ -181,6 +186,10 @@
     hotspotSort: new Map(), // widgetId -> "name" | "total" | "speed" | "signal"
     hotspotRange: new Map(), // widgetId -> { range: "live"|"1h"|"1d"|"7d"|"30d"|"custom", from: "", to: "", openCustom: false }
     fbWidgetState: new Map(), // widgetId -> { tab: "shares"|"recent"|"search", query: "", searching: false, results: null, error: "" }
+    widgetRenderSig: new Map(), // widgetId -> last rendered payload signature for unchanged-skip
+    lastSystemPollAt: 0,
+    inFlight: { overview: false, system: false, hotspot: false, fastInteg: false, slowInteg: false },
+    liveTimer: null,
     pollTimer: null,
     integTimer: null,
     clockTimer: null,
@@ -340,10 +349,45 @@
   }
 
   // ============================================================
-  // Data Fetching (Overview + Lazy Per-Tab Integrations)
+  // Data Fetching (1s Live Telemetry + Overview + Lazy Integrations)
   // ============================================================
+  function applySystemMetrics(sys, recordNetSample = true) {
+    if (!sys) return;
+    state.system = sys;
+    $("connDot").classList.remove("offline");
+    $("hostSubline").textContent = `${sys.hostname || "host"} · ${sys.os}/${sys.arch}`;
+    if (recordNetSample) {
+      const rx = (sys.network && sys.network.rx_bytes_per_sec) || 0;
+      state.netHistory.push(rx);
+      if (state.netHistory.length > MAX_NET_HISTORY_TICKS) state.netHistory.shift();
+      state.lastSystemPollAt = Date.now();
+    }
+  }
+
+  async function fetchSystem(force = false) {
+    if ((!force && document.hidden) || state.dragWidgetId || state.inFlight.system) return;
+    const hasSysWidget = state.widgets.some((w) => (w.tab || "home") === state.activeBoard && SYSTEM_WIDGET_TYPES.has(w.type));
+    if (!force && !hasSysWidget && state.system) return;
+
+    state.inFlight.system = true;
+    try {
+      const res = await fetch("/api/system", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const sys = await res.json();
+      applySystemMetrics(sys, true);
+      updateVisibleWidgets((w) => SYSTEM_WIDGET_TYPES.has(w.type));
+    } catch (err) {
+      $("connDot").classList.add("offline");
+      $("hostSubline").textContent = `Offline · ${err.message}`;
+    } finally {
+      state.inFlight.system = false;
+    }
+  }
+
   async function fetchOverview(manual = false) {
-    if (state.dragWidgetId || isHotspotCustomInputFocused()) return; // avoid re-rendering mid-drag or date picking
+    if (state.dragWidgetId) return; // avoid re-rendering mid-drag
+    if (!manual && state.inFlight.overview) return;
+    state.inFlight.overview = true;
     if (manual) $("refreshIcon").classList.add("spinning");
     try {
       const res = await fetch("/api/overview", { cache: "no-store" });
@@ -355,23 +399,23 @@
       document.title = `${data.title || "PiDash"} — PiDash`;
       $("mockBadge").classList.toggle("hidden", !data.mock);
 
-      state.system = data.system;
+      const needNetTick = state.netHistory.length === 0 || (Date.now() - state.lastSystemPollAt) >= 850;
+      applySystemMetrics(data.system, needNetTick);
       state.services = data.services || [];
 
+      let layoutChanged = false;
       if (data.dashboard && Array.isArray(data.dashboard.widgets) && data.dashboard.widgets.length > 0) {
         if (!state.editMode) {
-          state.widgets = data.dashboard.widgets;
+          const prevSig = JSON.stringify(state.widgets);
+          const nextSig = JSON.stringify(data.dashboard.widgets);
+          if (prevSig !== nextSig) {
+            state.widgets = data.dashboard.widgets;
+            layoutChanged = true;
+          }
           state.hasCustomLayout = true;
         }
       }
 
-      // Update header summary
-      if (state.system) {
-        $("hostSubline").textContent = `${state.system.hostname || "host"} · ${state.system.os}/${state.system.arch}`;
-        const rx = (state.system.network && state.system.network.rx_bytes_per_sec) || 0;
-        state.netHistory.push(rx);
-        if (state.netHistory.length > MAX_HISTORY_TICKS) state.netHistory.shift();
-      }
       const runningCount = state.services.filter((s) => s.state === "running").length;
       $("serviceSummaryText").textContent = `${runningCount} / ${state.services.length} online`;
 
@@ -387,12 +431,19 @@
         if (hist.length > MAX_HISTORY_TICKS) hist.shift();
       }
 
-      renderBoard();
-      pollVisibleHotspots();
+      const grid = $("widgetGrid");
+      const hasCards = Boolean(grid && grid.querySelector(".widget-card"));
+      if (layoutChanged || !hasCards) {
+        renderBoard();
+      } else {
+        updateVisibleWidgets((w) => SERVICE_WIDGET_TYPES.has(w.type) || SYSTEM_WIDGET_TYPES.has(w.type));
+      }
+      if (manual) pollVisibleHotspots(true);
     } catch (err) {
       $("connDot").classList.add("offline");
       $("hostSubline").textContent = `Offline · ${err.message}`;
     } finally {
+      state.inFlight.overview = false;
       if (manual) setTimeout(() => $("refreshIcon").classList.remove("spinning"), 250);
     }
   }
@@ -406,32 +457,94 @@
     return Boolean(integrationKindForWidget(type));
   }
 
-  async function pollVisibleIntegrations(force = false) {
-    if (document.hidden || state.dragWidgetId || isHotspotCustomInputFocused()) return;
-    const visible = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard && isIntegrationWidget(w.type));
-    if (visible.length === 0) return;
+  function integrationPayloadSig(w, res) {
+    if (!res) return "null";
+    if (!res.ok) return `err:${res.error || ""}`;
+    const d = res.data || {};
+    switch (w.type) {
+      case "plex_recent":
+        return JSON.stringify(d.recently_added || []);
+      case "plex_libraries":
+        return JSON.stringify([d.libraries || [], d.server && d.server.name]);
+      default:
+        return "";
+    }
+  }
 
-    // Deduplicate identical integration requests (e.g. multiple Plex widgets sharing one backend fetch).
-    const inflight = new Map();
-    await Promise.all(visible.map(async (w) => {
-      const targetId = w.service_id || "auto";
-      const kind = integrationKindForWidget(w.type) || w.type;
-      const reqKey = `${targetId}::${kind}`;
-      if (!inflight.has(reqKey)) {
-        inflight.set(reqKey, (async () => {
-          try {
-            const res = await fetch(`/api/integrations/${encodeURIComponent(targetId)}?kind=${encodeURIComponent(kind)}`, { cache: "no-store" });
-            return await res.json();
-          } catch (err) {
-            return { ok: false, error: err.message };
-          }
-        })());
+  async function pollVisibleIntegrations(force = false, tier = "all") {
+    if ((!force && document.hidden) || state.dragWidgetId) return;
+    const allVisible = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard && isIntegrationWidget(w.type));
+    if (allVisible.length === 0) return;
+
+    const keyOf = (w) => `${w.service_id || "auto"}::${integrationKindForWidget(w.type) || w.type}`;
+    const fastKeys = new Set(allVisible.filter((w) => FAST_INTEG_TYPES.has(w.type)).map(keyOf));
+
+    let targets;
+    let lockKey = null;
+    if (tier === "fast") {
+      targets = allVisible.filter((w) => FAST_INTEG_TYPES.has(w.type));
+      lockKey = "fastInteg";
+    } else if (tier === "slow") {
+      // Skip slow widgets that share a backend request with an active 1s fast widget on the same board
+      targets = allVisible.filter((w) => !FAST_INTEG_TYPES.has(w.type) && !fastKeys.has(keyOf(w)));
+      lockKey = "slowInteg";
+    } else {
+      targets = allVisible;
+    }
+
+    if (targets.length === 0) return;
+    if (lockKey && !force && state.inFlight[lockKey]) return;
+    if (lockKey) state.inFlight[lockKey] = true;
+
+    try {
+      // Deduplicate identical integration requests (e.g. multiple Plex widgets sharing one backend fetch).
+      const inflight = new Map();
+      const fetchedByKey = new Map();
+      await Promise.all(targets.map(async (w) => {
+        const targetId = w.service_id || "auto";
+        const kind = integrationKindForWidget(w.type) || w.type;
+        const reqKey = `${targetId}::${kind}`;
+        if (!inflight.has(reqKey)) {
+          inflight.set(reqKey, (async () => {
+            try {
+              const res = await fetch(`/api/integrations/${encodeURIComponent(targetId)}?kind=${encodeURIComponent(kind)}`, { cache: "no-store" });
+              return await res.json();
+            } catch (err) {
+              return { ok: false, error: err.message };
+            }
+          })());
+        }
+        const data = await inflight.get(reqKey);
+        fetchedByKey.set(reqKey, data);
+      }));
+
+      // Apply results to all visible widgets matching each fetched key (including Plex sibling widgets)
+      const toRender = [];
+      for (const w of allVisible) {
+        const reqKey = keyOf(w);
+        if (!fetchedByKey.has(reqKey)) continue;
+        const data = fetchedByKey.get(reqKey);
+        const hadEntry = state.integrations.has(w.id);
+        state.integrations.set(w.id, { loading: false, res: data });
+
+        // For piggybacked slow widgets (e.g. plex_recent / plex_libraries during 1s plex poll),
+        // skip DOM replacement unless their relevant data actually changed to avoid poster flicker.
+        const sig = integrationPayloadSig(w, data);
+        if (sig) {
+          const prevSig = state.widgetRenderSig.get(w.id);
+          if (hadEntry && prevSig === sig) continue;
+          state.widgetRenderSig.set(w.id, sig);
+        }
+        toRender.push(w);
       }
-      const data = await inflight.get(reqKey);
-      state.integrations.set(w.id, { loading: false, res: data });
-    }));
 
-    if (!state.dragWidgetId) renderBoard();
+      if (!state.dragWidgetId && toRender.length > 0) {
+        const renderIds = new Set(toRender.map((w) => w.id));
+        updateVisibleWidgets((w) => renderIds.has(w.id));
+      }
+    } finally {
+      if (lockKey) state.inFlight[lockKey] = false;
+    }
   }
 
   // ============================================================
@@ -444,8 +557,9 @@
       btn.classList.toggle("active", btn.dataset.board === board);
     }
     renderBoard();
-    pollVisibleIntegrations(true);
-    pollVisibleHotspots();
+    fetchSystem(true);
+    pollVisibleIntegrations(true, "all");
+    pollVisibleHotspots(true);
     loadVisibleDiskTrees();
   }
 
@@ -577,9 +691,67 @@
     return WIDGET_CATALOG.find((c) => c.type === type) || WIDGET_CATALOG[0];
   }
 
+  function isEditingInside(el) {
+    const active = document.activeElement;
+    if (!active || !el || !el.contains(active)) return false;
+    const tag = active.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  }
+
+  function updateWidgetCard(w) {
+    if (state.dragWidgetId) return false;
+    const grid = $("widgetGrid");
+    if (!grid) return false;
+    let card = null;
+    for (const child of grid.children) {
+      if (child.dataset && child.dataset.widgetId === w.id) {
+        card = child;
+        break;
+      }
+    }
+    if (!card) return false;
+    // Never interrupt typing inside an input/date-picker within this card
+    if (isEditingInside(card)) return true;
+
+    const metaSlot = card.querySelector(".widget-meta-slot");
+    const body = card.querySelector(".widget-body");
+    if (!metaSlot || !body) return false;
+
+    const bodyScroll = body.scrollTop;
+    const scrollMap = new Map();
+    for (const el of body.querySelectorAll("[class]")) {
+      if (el.scrollTop > 0) scrollMap.set(el.className, el.scrollTop);
+    }
+
+    metaSlot.innerHTML = "";
+    body.className = "widget-body";
+    body.innerHTML = "";
+    renderWidgetBody(w, body, metaSlot);
+
+    if (bodyScroll > 0) body.scrollTop = bodyScroll;
+    for (const [cls, top] of scrollMap) {
+      const target = body.getElementsByClassName(cls)[0];
+      if (target) target.scrollTop = top;
+    }
+    return true;
+  }
+
+  function updateVisibleWidgets(predicate) {
+    if (state.dragWidgetId) return;
+    const tabWidgets = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard);
+    for (const w of tabWidgets) {
+      if (!predicate(w)) continue;
+      if (!updateWidgetCard(w)) {
+        renderBoard();
+        return;
+      }
+    }
+  }
+
   function renderBoard() {
     const grid = $("widgetGrid");
     const tabWidgets = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard);
+    state.widgetRenderSig.clear();
     grid.innerHTML = "";
 
     if (tabWidgets.length === 0) {
@@ -1250,11 +1422,6 @@
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
   }
 
-  function isHotspotCustomInputFocused() {
-    const el = document.activeElement;
-    return Boolean(el && el.closest && (el.closest(".hs-custom-bar") || el.closest(".fb-search-form")));
-  }
-
   function getHotspotSort(widgetId) {
     if (state.hotspotSort.has(widgetId)) return state.hotspotSort.get(widgetId);
     const saved = localStorage.getItem(`pidash-hs-sort:${widgetId}`);
@@ -1320,33 +1487,39 @@
     return qs ? `/api/system/hotspot?${qs}` : "/api/system/hotspot";
   }
 
-  async function pollVisibleHotspots() {
-    if (document.hidden || state.dragWidgetId || isHotspotCustomInputFocused()) return;
+  async function pollVisibleHotspots(force = false) {
+    if ((!force && document.hidden) || state.dragWidgetId) return;
     const visible = state.widgets.filter((w) => (w.tab || "home") === state.activeBoard && w.type === "hotspot");
     if (visible.length === 0) return;
+    if (!force && state.inFlight.hotspot) return;
 
-    const inflight = new Map();
-    await Promise.all(visible.map(async (w) => {
-      const url = hotspotApiUrl(w);
-      if (!inflight.has(url)) {
-        inflight.set(url, (async () => {
-          try {
-            const res = await fetch(url, { cache: "no-store" });
-            const data = await res.json();
-            if (!res.ok || data.ok === false) {
-              return { active: false, warning: data.error || `HTTP ${res.status}`, clients: [] };
+    state.inFlight.hotspot = true;
+    try {
+      const inflight = new Map();
+      await Promise.all(visible.map(async (w) => {
+        const url = hotspotApiUrl(w);
+        if (!inflight.has(url)) {
+          inflight.set(url, (async () => {
+            try {
+              const res = await fetch(url, { cache: "no-store" });
+              const data = await res.json();
+              if (!res.ok || data.ok === false) {
+                return { active: false, warning: data.error || `HTTP ${res.status}`, clients: [] };
+              }
+              return data;
+            } catch (err) {
+              return { active: false, warning: err.message, clients: [] };
             }
-            return data;
-          } catch (err) {
-            return { active: false, warning: err.message, clients: [] };
-          }
-        })());
-      }
-      const data = await inflight.get(url);
-      state.hotspots.set(w.id, data);
-    }));
+          })());
+        }
+        const data = await inflight.get(url);
+        state.hotspots.set(w.id, data);
+      }));
 
-    if (!state.dragWidgetId && !isHotspotCustomInputFocused()) renderBoard();
+      if (!state.dragWidgetId) updateVisibleWidgets((w) => w.type === "hotspot");
+    } finally {
+      state.inFlight.hotspot = false;
+    }
   }
 
   function renderHotspotWidget(w, body, metaSlot) {
@@ -1397,12 +1570,12 @@
           };
           saveHotspotRange(w.id, next);
           renderBoard();
-          if (!next.openCustom) pollVisibleHotspots();
+          if (!next.openCustom) pollVisibleHotspots(true);
           return;
         }
         saveHotspotRange(w.id, { range: opt.key, from: rg.from, to: rg.to, openCustom: false });
         renderBoard();
-        pollVisibleHotspots();
+        pollVisibleHotspots(true);
       });
       pills.appendChild(chip);
     }
@@ -1459,7 +1632,7 @@
         }
         saveHotspotRange(w.id, { range: "custom", from: fromIn.value, to: toIn.value, openCustom: false });
         renderBoard();
-        pollVisibleHotspots();
+        pollVisibleHotspots(true);
       });
 
       customBar.appendChild(fromWrap);
@@ -4241,6 +4414,14 @@
   // Timers & Initialization
   // ============================================================
   function startTimers() {
+    if (state.liveTimer) clearInterval(state.liveTimer);
+    state.liveTimer = setInterval(() => {
+      if (document.hidden) return;
+      fetchSystem();
+      pollVisibleHotspots();
+      pollVisibleIntegrations(false, "fast");
+    }, LIVE_POLL_MS);
+
     if (state.pollTimer) clearInterval(state.pollTimer);
     state.pollTimer = setInterval(() => {
       if (!document.hidden) fetchOverview();
@@ -4248,7 +4429,7 @@
 
     if (state.integTimer) clearInterval(state.integTimer);
     state.integTimer = setInterval(() => {
-      if (!document.hidden) pollVisibleIntegrations();
+      if (!document.hidden) pollVisibleIntegrations(false, "slow");
     }, INTEG_POLL_MS);
 
     if (state.clockTimer) clearInterval(state.clockTimer);
@@ -4258,7 +4439,7 @@
       if (!el) return;
       const now = new Date();
       el.textContent = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    }, 15000);
+    }, 5000);
   }
 
   function init() {
@@ -4271,7 +4452,11 @@
     }
 
     // Topbar & Footer buttons
-    $("btnRefresh").addEventListener("click", () => { fetchOverview(true); pollVisibleIntegrations(true); });
+    $("btnRefresh").addEventListener("click", () => {
+      fetchOverview(true);
+      pollVisibleHotspots(true);
+      pollVisibleIntegrations(true, "all");
+    });
     $("btnTheme").addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-theme");
       applyTheme(cur === "dark" ? "light" : "dark");
@@ -4453,13 +4638,16 @@
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
+        fetchSystem(true);
         fetchOverview();
-        pollVisibleIntegrations();
+        pollVisibleHotspots(true);
+        pollVisibleIntegrations(true, "all");
       }
     });
 
     fetchOverview().then(() => {
-      pollVisibleIntegrations(true);
+      pollVisibleHotspots(true);
+      pollVisibleIntegrations(true, "all");
       loadVisibleDiskTrees();
     });
     startTimers();
