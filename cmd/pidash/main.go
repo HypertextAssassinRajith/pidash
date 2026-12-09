@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"syscall"
 	"time"
@@ -74,6 +75,14 @@ func main() {
 	mgr.StartAutoStart(context.Background())
 
 	sysCollector := system.NewCollector(cfg.Disks, *mockMode)
+	if !*mockMode {
+		histPath := "hotspot-history.json"
+		if effectiveConfigPath != "" {
+			histPath = filepath.Join(filepath.Dir(effectiveConfigPath), "hotspot-history.json")
+		}
+		sysCollector.EnableHotspotHistory(histPath)
+	}
+	defer sysCollector.Close()
 	srv, err := server.New(cfg, effectiveConfigPath, mgr, sysCollector, *mockMode)
 	if err != nil {
 		log.Fatalf("init server: %v", err)

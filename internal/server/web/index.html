@@ -450,6 +450,7 @@
               <option value="qbittorrent">qBittorrent (Torrents &amp; Speeds)</option>
               <option value="jellyfin">Jellyfin (Active Streams &amp; Library)</option>
               <option value="plex">Plex (Streams, Libraries &amp; Recently Added)</option>
+              <option value="filebrowser">FileBrowser Quantum (Sources, Shares &amp; Files)</option>
               <option value="redis">Redis (Memory, Keys &amp; Hit Rate)</option>
               <option value="pihole">Pi-hole (DNS Queries &amp; Blocked)</option>
               <option value="tailscale">Tailscale (Tailnet Status &amp; Peers)</option>
@@ -462,16 +463,16 @@
           </label>
           <label class="field">
             <span class="field-label">Username / Tailnet</span>
-            <input type="text" id="svcIntUser" class="field-input" placeholder="qBittorrent username or Tailscale tailnet (optional)">
+            <input type="text" id="svcIntUser" class="field-input" placeholder="qBittorrent / FileBrowser username or Tailscale tailnet (optional)">
           </label>
           <label class="field">
             <span class="field-label">Password</span>
-            <input type="password" id="svcIntPass" class="field-input" placeholder="qBittorrent / Redis password" autocomplete="new-password">
+            <input type="password" id="svcIntPass" class="field-input" placeholder="qBittorrent / FileBrowser / Redis password" autocomplete="new-password">
           </label>
         </div>
         <label class="field">
           <span class="field-label">API Key / Token</span>
-          <input type="password" id="svcIntApiKey" class="field-input" placeholder="Jellyfin Key, Plex Token, Tailscale API Key, or Pi-hole Token" autocomplete="new-password">
+          <input type="password" id="svcIntApiKey" class="field-input" placeholder="Jellyfin Key, Plex / FileBrowser / Pi-hole Token, or Tailscale API Key" autocomplete="new-password">
         </label>
       </div>
 

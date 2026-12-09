@@ -427,4 +427,60 @@ func TestConfigAndServiceCRUD(t *testing.T) {
 	if badHS.StatusCode != http.StatusBadRequest {
 		t.Fatalf("expected 400 on invalid hotspot iface, got %d", badHS.StatusCode)
 	}
+
+	// Historical range (7d) & invalid custom range -> 400
+	hs7d, err := http.Get(ts.URL + "/api/system/hotspot?range=7d")
+	if err != nil {
+		t.Fatalf("GET hotspot 7d: %v", err)
+	}
+	defer hs7d.Body.Close()
+	if hs7d.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on hotspot 7d, got %d", hs7d.StatusCode)
+	}
+	var hs7Payload system.HotspotStatus
+	if err := json.NewDecoder(hs7d.Body).Decode(&hs7Payload); err != nil {
+		t.Fatalf("decode hotspot 7d: %v", err)
+	}
+	if hs7Payload.Range != "7d" || hs7Payload.PeriodDownBytes == 0 || hs7Payload.PeriodUpBytes == 0 {
+		t.Fatalf("unexpected 7d hotspot payload: %+v", hs7Payload)
+	}
+
+	badRange, err := http.Get(ts.URL + "/api/system/hotspot?range=custom&from=2026-12-10&to=2026-12-01")
+	if err != nil {
+		t.Fatalf("GET bad hotspot range: %v", err)
+	}
+	defer badRange.Body.Close()
+	if badRange.StatusCode != http.StatusBadRequest {
+		t.Fatalf("expected 400 on invalid custom hotspot range, got %d", badRange.StatusCode)
+	}
+
+	// GET /api/integrations/auto?kind=filebrowser & search
+	fbRes, err := http.Get(ts.URL + "/api/integrations/auto?kind=filebrowser")
+	if err != nil {
+		t.Fatalf("GET filebrowser integration: %v", err)
+	}
+	defer fbRes.Body.Close()
+	if fbRes.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on filebrowser integration, got %d", fbRes.StatusCode)
+	}
+	var fbPayload struct {
+		OK   bool           `json:"ok"`
+		Kind string         `json:"kind"`
+		Data map[string]any `json:"data"`
+	}
+	if err := json.NewDecoder(fbRes.Body).Decode(&fbPayload); err != nil {
+		t.Fatalf("decode filebrowser integration: %v", err)
+	}
+	if !fbPayload.OK || fbPayload.Kind != "filebrowser" || fbPayload.Data["sources"] == nil || fbPayload.Data["shares"] == nil {
+		t.Fatalf("unexpected filebrowser payload: %+v", fbPayload)
+	}
+
+	fbSearch, err := http.Get(ts.URL + "/api/integrations/auto/filebrowser/search?q=backup")
+	if err != nil {
+		t.Fatalf("GET filebrowser search: %v", err)
+	}
+	defer fbSearch.Body.Close()
+	if fbSearch.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 on filebrowser search, got %d", fbSearch.StatusCode)
+	}
 }
