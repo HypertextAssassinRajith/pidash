@@ -1,6 +1,7 @@
 package system
 
 import (
+	"context"
 	"os"
 	"runtime"
 	"sync"
@@ -60,20 +61,79 @@ type Collector struct {
 	prevIdle   uint64
 	prevTot    uint64
 	hasPrev    bool
-	prevNetRx   uint64
-	prevNetTx   uint64
-	prevNetAt   time.Time
-	hasPrevNet  bool
-	hotspotPrev map[string]hotspotSample
-	started     time.Time
+	prevNetRx      uint64
+	prevNetTx      uint64
+	prevNetAt      time.Time
+	hasPrevNet     bool
+	hotspotPrev    map[string]hotspotSample
+	hotspotHistory *hotspotHistoryStore
+	hotspotCancel  context.CancelFunc
+	started        time.Time
 }
 
 // NewCollector creates a system metrics collector for the given mount paths.
 func NewCollector(disks []string, mock bool) *Collector {
 	return &Collector{
-		disks:   append([]string(nil), disks...),
-		mock:    mock,
-		started: time.Now(),
+		disks:          append([]string(nil), disks...),
+		mock:           mock,
+		hotspotHistory: newHotspotHistoryStore("", mock),
+		started:        time.Now(),
+	}
+}
+
+// EnableHotspotHistory enables persistent per-device hotspot usage history
+// stored at filePath and starts a lightweight 60-second background recorder on Linux.
+func (c *Collector) EnableHotspotHistory(filePath string) {
+	if c.mock {
+		return
+	}
+	c.mu.Lock()
+	if c.hotspotCancel != nil {
+		c.hotspotCancel()
+		c.hotspotCancel = nil
+	}
+	c.hotspotHistory = newHotspotHistoryStore(filePath, false)
+	if runtime.GOOS == "linux" {
+		ctx, cancel := context.WithCancel(context.Background())
+		c.hotspotCancel = cancel
+		go c.runHotspotRecorder(ctx)
+	}
+	c.mu.Unlock()
+}
+
+// Close stops background collectors and flushes any pending hotspot history to disk.
+func (c *Collector) Close() {
+	c.mu.Lock()
+	cancel := c.hotspotCancel
+	c.hotspotCancel = nil
+	store := c.hotspotHistory
+	c.mu.Unlock()
+
+	if cancel != nil {
+		cancel()
+	}
+	if store != nil {
+		_ = store.Flush()
+	}
+}
+
+func (c *Collector) runHotspotRecorder(ctx context.Context) {
+	// Initial warm-up sample so counters are baselined immediately after boot.
+	sampleCtx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	_ = c.Hotspot(sampleCtx, HotspotQuery{Range: "live"})
+	cancel()
+
+	ticker := time.NewTicker(60 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			sctx, scancel := context.WithTimeout(ctx, 4*time.Second)
+			_ = c.Hotspot(sctx, HotspotQuery{Range: "live"})
+			scancel()
+		}
 	}
 }
 

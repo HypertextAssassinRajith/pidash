@@ -1,10 +1,12 @@
 # PiDash — Simple Home Server Dashboard for Raspberry Pi
 
+> **Project Website:** [hypertextassassinrajith.github.io/pidash](https://hypertextassassinrajith.github.io/pidash/) · **Prebuilt Releases:** [Latest ARM64 Release](https://github.com/HypertextAssassinRajith/pidash/releases/latest)
+
 **PiDash** is a tiny, fast web dashboard for your **1GB Raspberry Pi**.  
 Open it from your phone or laptop to:
 
 - Check your Pi's **RAM, CPU, Temperature, and Storage** at a glance — including a **TreeSize-style Storage Tree** widget and a **Pi Hotspot Clients** monitor showing per-device live upload & download speeds
-- Monitor **Plex Media Server** (Now Playing streams, bandwidth, library scan triggers & recently added posters), **Tailscale** (mesh status, MagicDNS, exit nodes & peers), Jellyfin, qBittorrent, Redis, and Pi-hole with draggable, resizable widgets
+- Monitor **Plex Media Server** (Now Playing streams, bandwidth, library scan triggers & recently added posters), **FileBrowser Quantum** (multi-source storage, active share links & quick file search), **Tailscale** (mesh status, MagicDNS, exit nodes & peers), Jellyfin, qBittorrent, Redis, and Pi-hole with draggable, resizable widgets
 - **Start, Stop, or Restart** your apps (qBittorrent, Jellyfin, Plex, CopyParty, Samba, v2rayA, NetPong, etc.)
 - **Add, Edit, Reorder, or Delete services & customize icons** right from the dashboard — including a built-in **`config.json` editor** with live hot-reload (no SSH/terminal needed!)
 - **Read live logs** when something stops working
@@ -14,11 +16,15 @@ It uses only **~10 MB of RAM**, needs **no Docker, Python, or Node.js** on the P
 
 ### Dashboard Preview
 
-| Services Overview | System Vitals |
-|---|---|
-| ![PiDash Services](docs/screenshots/pidash-dashboard-services.png) | ![PiDash Vitals](docs/screenshots/pidash-dashboard-2.png) |
+![PiDash Home Board (Dark Mode)](docs/screenshots/pidash-home-dark.png)
 
-![PiDash Full View](docs/screenshots/pidash-dashboard-3.webp)
+| Media Board (Plex · Jellyfin · qBittorrent · FileBrowser Quantum) | Systems Board (Storage Tree · Hotspot Clients · Tailscale · Redis) |
+|---|---|
+| ![PiDash Media Board](docs/screenshots/pidash-media-dark.png) | ![PiDash Systems Board](docs/screenshots/pidash-systems-dark.png) |
+
+| Light Mode | Live System & Service Logs |
+|---|---|
+| ![PiDash Light Mode](docs/screenshots/pidash-home-light.png) | ![PiDash Live Logs](docs/screenshots/pidash-logs-drawer.png) |
 
 ---
 
@@ -224,26 +230,56 @@ If you have a USB hard drive mounted at `/mnt/media`, just add it to `"disks"`:
 
 Pick any built-in icon from the dashboard's Icon Picker, upload a custom image, or set `"icon"` to any of these keys (or paste an image URL like `"https://.../logo.png"`):
 
-`qbittorrent`, `jellyfin`, `plex`, `copyparty`, `samba`, `v2raya`, `netpong`, `ntopng`, `redis`, `database`, `docker`, `pihole`, `tailscale`, `vpn`, `proxy`, `monitoring`, `home`, `cloud`, `music`, `terminal`, `code`, `camera`, `book`, `mail`, `router`, `downloads`, `media`, `files`, `network`, `server`
+`qbittorrent`, `jellyfin`, `plex`, `filebrowser`, `copyparty`, `samba`, `v2raya`, `netpong`, `ntopng`, `redis`, `database`, `docker`, `pihole`, `tailscale`, `vpn`, `proxy`, `monitoring`, `home`, `cloud`, `music`, `terminal`, `code`, `camera`, `book`, `mail`, `router`, `downloads`, `media`, `files`, `network`, `server`
 
-### Plex Integration Widgets
+---
 
-PiDash includes three draggable, resizable **Plex** widgets on the **Media** board (and available from **Edit Board → + Add Widget**):
+## Supported Integrations & Widgets
 
-- **Plex Streams & Activity** — live Now Playing posters, user/client, LAN/WAN bandwidth, Direct Play vs. HW/SW Transcode badges, and progress bars
-- **Plex Libraries & Scan** — Movies, TV Shows (with episode counts), Music (with track counts), last scanned time, and one-click **Scan** / **Scan All** buttons
-- **Plex Recently Added** — poster grid of newly added movies, episodes, and albums linking directly to Plex Web
+PiDash includes **8 built-in live service integrations** plus **built-in Raspberry Pi system widgets** — all draggable and resizable across the **Home (`1`)**, **Media (`2`)**, and **Systems (`3`)** boards via **Edit Board → + Add Widget**.
 
-Poster artwork is resized and proxied server-side (`/api/integrations/{id}/plex/thumb`) so your `X-Plex-Token` is **never exposed to the browser**.
+### Service Integrations
 
-To connect your real Plex server, click **+ Service** (or edit an existing Plex service), set **Integration Type** to `Plex`, and enter your `X-Plex-Token` in **API Key / Token** (or set `"api_key": "$PLEX_TOKEN"` / export `PLEX_TOKEN` in the systemd environment).
+| Integration | `kind` | Widgets | Live Metrics & Actions | Auth / Setup |
+| --- | --- | --- | --- | --- |
+| **Plex Media Server** | `plex` | `Plex Streams & Activity`, `Plex Libraries & Scan`, `Plex Recently Added` | Now Playing posters, user/client, LAN/WAN bandwidth, Direct Play vs. HW/SW transcode badges, library counts with one-click **Scan / Scan All**, and recently added poster grid | `X-Plex-Token` in **API Key / Token** (or `$PLEX_TOKEN`) · Default port `32400` |
+| **Jellyfin** | `jellyfin` | `Jellyfin Streams` | Active playback sessions (user, device, title, progress bar, DirectPlay/Transcode, resolution) and library totals (Movies, Series, Episodes, Songs) | Jellyfin API Key (`X-Emby-Token`) in **API Key / Token** · Default port `8096` (or configured port) |
+| **qBittorrent** | `qbittorrent` | `qBittorrent Downloads` | Live download/upload speeds, connection status, and recent torrent queue with progress bars & states (`LEECHING`, `SEEDING`, `STALLED`, `PAUSED`) | Optional **Username** + **Password** (Web UI `/api/v2`) · Default port `8080` |
+| **FileBrowser Quantum** | `filebrowser` | `FileBrowser Quantum`, `FileBrowser Shares & Files` | Multi-source storage usage bars, indexed file/folder counts, index status (`READY` / `INDEXING`), active share links (one-click Copy URL, lock/expiry), recent files & live quick search | Developer API Token in **API Key / Token** (or `$FILEBROWSER_TOKEN`), **or** **Username** + **Password** · Default port `8080` / `8085` |
+| **Tailscale** | `tailscale` | `Tailscale Mesh & Peers` | This Pi's Tailscale IP (click to copy), MagicDNS hostname, Exit Node & Subnet Router badges, DERP relay region, health warnings, and peer connectivity (`DIRECT` / `RELAY`) with RX/TX traffic | **Zero-config local mode** via `/var/run/tailscale/tailscaled.sock` (or `tailscale status --json`); optional Cloud API key (`tskey-api-...` or `$TAILSCALE_API_KEY`) + Tailnet |
+| **Redis** | `redis` | `Redis Cache Stats` | Redis version, memory usage, total keys across DBs, connected clients, ops/sec, cache hit rate %, and uptime (direct TCP RESP `INFO`) | Optional **Password** (`AUTH`) · Default port `6379` |
+| **Pi-hole** | `pihole` | `Pi-hole DNS Stats` | DNS queries today, ads blocked today, percentage blocked, and total domains on blocklist | Optional Pi-hole API token in **API Key / Token** · Default port `80` |
+| **HTTP Probe** | `http` | *(Auto fallback for any service)* | Checks any service URL via HTTP `GET`, reporting status code, reachability, and latency | Any service `port` or custom `url` |
 
-### Tailscale Integration Widget
+> **Tip:** Set **Integration Type** to **Auto-detect** (default) and PiDash will automatically match `qbittorrent`, `jellyfin`, `plex`, `filebrowser`, `redis`, `pihole`, or `tailscale` from your service's ID, name, icon, or systemd unit.
 
-The **Tailscale Mesh & Peers** widget (on the **Systems** board and in **Edit Board → + Add Widget**) displays this Pi's Tailscale IP (click to copy), MagicDNS hostname, Exit Node / Subnet Router status, DERP relay region, health warnings, and peer connectivity (`DIRECT` vs. `RELAY`) with RX/TX traffic:
+### Built-in System & Dashboard Widgets (No External API Needed)
 
+- **System Vitals & Storage** — circular ring gauges for CPU, SoC temperature, RAM + swap, and per-mount storage bars
+- **Storage Tree (TreeSize)** — expandable folder-size explorer with percentage bars to pinpoint large directories on your SD card or USB drives
+- **Pi Hotspot Clients** — monitors Raspberry Pi Wi-Fi hotspot AP clients (`wlan0` / `ap0` / `uap0`) with live per-device upload/download speeds, signal strength, and persisted usage history (`Live`, `1h`, `1d`, `7d`, `30d`, `Custom`)
+- **Network Throughput** — live host RX/TX bandwidth speeds & rolling sparkline
+- **Server Control Switches** — Start, Stop, Restart, open Web UI, edit icon/config, and view live logs for `systemd`, `command`, and `script` services
+- **Service Health Monitor** — rolling uptime heartbeat bar strip across all managed services
+- **App Launchpad**, **Clock & Uptime**, and **Quick Notes Banner**
+
+### Integration Setup Notes
+
+#### Plex Media Server
+Poster artwork is resized and proxied server-side (`/api/integrations/{id}/plex/thumb`) so your `X-Plex-Token` is **never exposed to the browser**. To connect your Plex server, click **+ Service** (or edit an existing Plex service), set **Integration Type** to `Plex`, and enter your `X-Plex-Token` in **API Key / Token** (or set `"api_key": "$PLEX_TOKEN"` and export `PLEX_TOKEN` in the systemd environment).
+
+#### Tailscale
 - **Zero-config local mode (default):** automatically reads the local `tailscaled` Unix socket (`/var/run/tailscale/tailscaled.sock`) or falls back to `tailscale status --json` — no API key needed when Tailscale is installed on your Pi.
 - **Optional Tailscale Cloud API mode:** add/edit a Tailscale service, select **Integration Type → Tailscale**, and set **API Key / Token** to your `tskey-api-...` key (or `"$TAILSCALE_API_KEY"`) and optionally your tailnet name in **Username / Tailnet**.
+
+#### FileBrowser Quantum
+To connect your FileBrowser Quantum instance, add/edit the service, select **Integration Type → FileBrowser Quantum**, and enter either a **Developer API Token** in **API Key / Token** (or `"$FILEBROWSER_TOKEN"`) or your **Username** and **Password**.
+
+#### Jellyfin, qBittorrent, Redis & Pi-hole
+- **Jellyfin:** create an API key in Jellyfin (**Dashboard → API Keys**) and paste it into **API Key / Token**.
+- **qBittorrent:** works automatically if localhost auth bypass is enabled, or set **Username** and **Password** in the service's Integration settings.
+- **Redis:** connects over TCP to `127.0.0.1:6379` (or your configured port / Integration URL); add **Password** if `requirepass` is enabled.
+- **Pi-hole:** connects to `http://127.0.0.1:80/admin/api.php` (or your configured port / Integration URL); add your web API token in **API Key / Token** if required.
 
 ---
 

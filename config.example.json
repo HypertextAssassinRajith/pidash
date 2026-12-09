@@ -85,6 +85,19 @@
       "integration": {
         "kind": "tailscale"
       }
+    },
+    {
+      "id": "filebrowser",
+      "name": "FileBrowser Quantum",
+      "description": "Multi-source web file manager & shares",
+      "category": "Files",
+      "icon": "filebrowser",
+      "type": "systemd",
+      "unit": "filebrowser.service",
+      "port": 8085,
+      "integration": {
+        "kind": "filebrowser"
+      }
     }
   ]
 }

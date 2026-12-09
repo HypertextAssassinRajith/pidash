@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	posixpath "path"
 	"path/filepath"
 	"runtime"
 	"sort"
@@ -407,9 +408,12 @@ func maxInt64(a, b int64) int64 {
 
 func mockDiskTree(targetPath string, disks []string, depth int) (DiskTreeResult, error) {
 	fullRoot := buildMockRootTree()
-	cleaned := filepath.Clean(targetPath)
+	cleaned := posixpath.Clean(strings.ReplaceAll(strings.TrimSpace(targetPath), "\\", "/"))
 	if cleaned == "." || cleaned == "" {
 		cleaned = "/"
+	}
+	if !strings.HasPrefix(cleaned, "/") {
+		cleaned = "/" + cleaned
 	}
 
 	target := findMockNode(fullRoot, cleaned)
@@ -573,20 +577,20 @@ func buildMockRootTree() *DiskNode {
 }
 
 func buildMockExternalDrive(mountPath string) *DiskNode {
-	name := filepath.Base(mountPath)
+	name := posixpath.Base(mountPath)
 	if name == "" || name == "." {
 		name = mountPath
 	}
 	return mockDir(name, mountPath,
-		mockDir("Movies", filepath.Join(mountPath, "Movies"),
-			mockFile("4K-Collection.mkv", filepath.Join(mountPath, "Movies", "4K-Collection.mkv"), 18*gb),
-			mockFile("Classics.mkv", filepath.Join(mountPath, "Movies", "Classics.mkv"), 9*gb),
+		mockDir("Movies", posixpath.Join(mountPath, "Movies"),
+			mockFile("4K-Collection.mkv", posixpath.Join(mountPath, "Movies", "4K-Collection.mkv"), 18*gb),
+			mockFile("Classics.mkv", posixpath.Join(mountPath, "Movies", "Classics.mkv"), 9*gb),
 		),
-		mockDir("TV Shows", filepath.Join(mountPath, "TV Shows"),
-			mockFile("SciFi-Series.mkv", filepath.Join(mountPath, "TV Shows", "SciFi-Series.mkv"), 14*gb),
+		mockDir("TV Shows", posixpath.Join(mountPath, "TV Shows"),
+			mockFile("SciFi-Series.mkv", posixpath.Join(mountPath, "TV Shows", "SciFi-Series.mkv"), 14*gb),
 		),
-		mockDir("Backups", filepath.Join(mountPath, "Backups"),
-			mockFile("nas-snapshot.tar.zst", filepath.Join(mountPath, "Backups", "nas-snapshot.tar.zst"), 6*gb),
+		mockDir("Backups", posixpath.Join(mountPath, "Backups"),
+			mockFile("nas-snapshot.tar.zst", posixpath.Join(mountPath, "Backups", "nas-snapshot.tar.zst"), 6*gb),
 		),
 	)
 }
