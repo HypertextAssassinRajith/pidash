@@ -1,4 +1,5 @@
-# PiDash — Simple Home Server Dashboard for Raspberry Pi
+# PiDash
+### Simple Home Server Dashboard for Raspberry Pi
 
 > **Project Website:** [hypertextassassinrajith.github.io/pidash](https://hypertextassassinrajith.github.io/pidash/) · **Prebuilt Releases:** [Latest ARM64 Release](https://github.com/HypertextAssassinRajith/pidash/releases/latest)
 
