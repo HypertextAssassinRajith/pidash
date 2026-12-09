@@ -15,7 +15,7 @@ It uses only **~10 MB of RAM**, needs **no Docker, Python, or Node.js** on the P
 ### Dashboard Preview
 
 <p align="center">
-  <img width="248" height="248" alt="Gemini_Generated_Image_rr9u6irr9u6irr9u" src="https://github.com/user-attachments/assets/9bbabfab-7ae8-40c0-914f-7073736fadc1" />
+  <img width="148" height="148" alt="Gemini_Generated_Image_rr9u6irr9u6irr9u" src="https://github.com/user-attachments/assets/9bbabfab-7ae8-40c0-914f-7073736fadc1" />
 </p>
 
 | Services Overview | System Vitals |
