@@ -574,7 +574,47 @@ code {
   display: block;
   width: 100%;
   height: auto;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.16s ease;
+}
+
+.browser-viewport.is-loading img {
+  opacity: 0.55;
+}
+
+.shot-loader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(15, 16, 20, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f3f4f6;
+  font-size: 13px;
+  font-weight: 500;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.shot-loader.hidden {
+  display: none;
+}
+
+.shot-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--accent-bright);
+  animation: shot-spin 0.7s linear infinite;
+}
+
+@keyframes shot-spin {
+  to { transform: rotate(360deg); }
 }
 
 .browser-caption {
