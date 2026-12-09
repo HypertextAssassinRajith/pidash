@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #0f1014;
   --bg-alt: #14151b;
   --surface: #191b22;
@@ -29,6 +30,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg: #f6f7fa;
   --bg-alt: #eef0f5;
   --surface: #ffffff;
@@ -565,8 +567,7 @@ code {
   position: relative;
   background: #141519;
   cursor: zoom-in;
-  max-height: 760px;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .browser-viewport img {
