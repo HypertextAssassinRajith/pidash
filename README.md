@@ -1,5 +1,5 @@
 ## PiDash
-###Simple Home Server Dashboard for Raspberry Pi
+### Simple Home Server Dashboard for Raspberry Pi
 
 **PiDash** is a tiny, fast web dashboard for your **1GB Raspberry Pi**.  
 Open it from your phone or laptop to:
