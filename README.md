@@ -15,7 +15,7 @@ It uses only **~10 MB of RAM**, needs **no Docker, Python, or Node.js** on the P
 ### Dashboard Preview
 
 <p align="center">
-  <img src="docs/screenshots/pidash-icon.jpeg" alt="PiDash Icon" width="120"/>
+  <img width="2048" height="2048" alt="Gemini_Generated_Image_rr9u6irr9u6irr9u" src="https://github.com/user-attachments/assets/9bbabfab-7ae8-40c0-914f-7073736fadc1" />
 </p>
 
 | Services Overview | System Vitals |
