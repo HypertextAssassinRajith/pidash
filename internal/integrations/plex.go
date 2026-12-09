@@ -21,9 +21,23 @@ import (
 var ErrInvalidPlexInput = errors.New("invalid plex input")
 
 const (
-	maxPlexJSONBytes  = 4 * 1024 * 1024
-	maxPlexThumbBytes = 2 * 1024 * 1024
+	maxPlexJSONBytes      = 4 * 1024 * 1024
+	maxPlexThumbBytes     = 2 * 1024 * 1024
+	plexMetaCacheTTL      = 30 * time.Second
+	plexMetaScanningTTL   = 2 * time.Second
 )
+
+type plexMetaEntry struct {
+	server     map[string]any
+	libraries  []map[string]any
+	recent     []map[string]any
+	counts     map[string]int
+	totalItems int
+	webURL     string
+	webScheme  string
+	webPort    int
+	expiresAt  time.Time
+}
 
 var (
 	mockPlexMu        sync.Mutex
@@ -250,7 +264,7 @@ func (c *Client) FetchPlexThumb(ctx context.Context, svc config.ServiceConfig, t
 	return data, ct, nil
 }
 
-func fetchPlex(ctx context.Context, svc config.ServiceConfig) (map[string]any, error) {
+func (c *Client) fetchPlex(ctx context.Context, svc config.ServiceConfig) (map[string]any, error) {
 	token := resolvePlexToken(svc)
 	if token == "" {
 		return nil, fmt.Errorf("add a Plex Token (X-Plex-Token) in %s → Edit → Integration (or set PLEX_TOKEN)", svc.Name)
@@ -259,33 +273,18 @@ func fetchPlex(ctx context.Context, svc config.ServiceConfig) (map[string]any, e
 	base := plexBaseURL(svc)
 	hc := &http.Client{Timeout: 3800 * time.Millisecond}
 	headers := plexHeaders(token)
+	metaKey := svc.ID + "|" + base
 
-	// 1. Server identity
-	var rootRaw struct {
-		MediaContainer struct {
-			FriendlyName             string      `json:"friendlyName"`
-			Version                  string      `json:"version"`
-			Platform                 string      `json:"platform"`
-			PlatformVersion          string      `json:"platformVersion"`
-			MachineIdentifier        string      `json:"machineIdentifier"`
-			MyPlex                   plexBool    `json:"myPlex"`
-			TranscoderActiveSessions plexInt64   `json:"transcoderActiveVideoSessions"`
-		} `json:"MediaContainer"`
+	c.mu.Lock()
+	cachedMeta, hasMeta := c.plexMeta[metaKey]
+	if hasMeta && time.Now().After(cachedMeta.expiresAt) {
+		hasMeta = false
 	}
-	if err := getPlexJSON(ctx, hc, base+"/", headers, &rootRaw); err != nil {
-		return nil, fmt.Errorf("Plex API: %w", err)
-	}
-	mc := rootRaw.MediaContainer
-	serverName := strings.TrimSpace(mc.FriendlyName)
-	if serverName == "" {
-		serverName = svc.Name
-	}
+	c.mu.Unlock()
 
 	var (
 		wg        sync.WaitGroup
 		streams   []map[string]any
-		libs      []map[string]any
-		recent    []map[string]any
 		sessErr   error
 		totalBW   int
 		lanBW     int
@@ -294,16 +293,22 @@ func fetchPlex(ctx context.Context, svc config.ServiceConfig) (map[string]any, e
 		copyCnt   int
 		transCnt  int
 		hwCnt     int
+
+		rootErr   error
+		meta      plexMetaEntry
+		libs      []map[string]any
+		recent    []map[string]any
 		movies    int
 		shows     int
 		episodes  int
 		tracks    int
 		totalItem int
+		anyScan   bool
 	)
 
-	wg.Add(3)
-
-	// 2. Active sessions
+	// 1. Active sessions — always fetched fresh so live stream progress, bandwidth,
+	// and play/pause/transcode changes show up every second.
+	wg.Add(1)
 	go func() {
 		defer wg.Done()
 		var raw struct {
@@ -341,134 +346,201 @@ func fetchPlex(ctx context.Context, svc config.ServiceConfig) (map[string]any, e
 		}
 	}()
 
-	// 3. Libraries & counts
-	go func() {
-		defer wg.Done()
-		var raw struct {
-			MediaContainer struct {
-				Directory []struct {
-					Key        string    `json:"key"`
-					Title      string    `json:"title"`
-					Type       string    `json:"type"`
-					Refreshing plexBool  `json:"refreshing"`
-					ScannedAt  plexInt64 `json:"scannedAt"`
-				} `json:"Directory"`
-			} `json:"MediaContainer"`
-		}
-		if err := getPlexJSON(ctx, hc, base+"/library/sections", headers, &raw); err != nil {
-			return
-		}
-		dirs := raw.MediaContainer.Directory
-		libs = make([]map[string]any, len(dirs))
-		var lwg sync.WaitGroup
-		sem := make(chan struct{}, 4)
+	if hasMeta {
+		meta = cachedMeta
+	} else {
+		// Slow-changing server identity, libraries, and recently added items are
+		// refreshed periodically (or immediately on ScanPlexLibrary / Invalidate).
+		wg.Add(3)
 
-		for i, d := range dirs {
-			entry := map[string]any{
-				"key":        d.Key,
-				"title":      d.Title,
-				"type":       d.Type,
-				"count":      0,
-				"refreshing": bool(d.Refreshing),
-				"scanned_at": int64(d.ScannedAt),
+		// 2. Server identity
+		go func() {
+			defer wg.Done()
+			var rootRaw struct {
+				MediaContainer struct {
+					FriendlyName             string    `json:"friendlyName"`
+					Version                  string    `json:"version"`
+					Platform                 string    `json:"platform"`
+					PlatformVersion          string    `json:"platformVersion"`
+					MachineIdentifier        string    `json:"machineIdentifier"`
+					MyPlex                   plexBool  `json:"myPlex"`
+					TranscoderActiveSessions plexInt64 `json:"transcoderActiveVideoSessions"`
+				} `json:"MediaContainer"`
 			}
-			libs[i] = entry
+			if err := getPlexJSON(ctx, hc, base+"/", headers, &rootRaw); err != nil {
+				rootErr = err
+				return
+			}
+			mc := rootRaw.MediaContainer
+			serverName := strings.TrimSpace(mc.FriendlyName)
+			if serverName == "" {
+				serverName = svc.Name
+			}
+			meta.server = map[string]any{
+				"name":                       serverName,
+				"version":                    trimPlexVersion(mc.Version),
+				"platform":                   mc.Platform,
+				"platform_version":           mc.PlatformVersion,
+				"machine_id":                 mc.MachineIdentifier,
+				"my_plex":                    bool(mc.MyPlex),
+				"transcoder_active_sessions": int(mc.TranscoderActiveSessions),
+			}
+		}()
 
-			lwg.Add(1)
-			go func(idx int, key, kind string) {
-				defer lwg.Done()
-				sem <- struct{}{}
-				defer func() { <-sem }()
+		// 3. Libraries & counts
+		go func() {
+			defer wg.Done()
+			var raw struct {
+				MediaContainer struct {
+					Directory []struct {
+						Key        string    `json:"key"`
+						Title      string    `json:"title"`
+						Type       string    `json:"type"`
+						Refreshing plexBool  `json:"refreshing"`
+						ScannedAt  plexInt64 `json:"scannedAt"`
+					} `json:"Directory"`
+				} `json:"MediaContainer"`
+			}
+			if err := getPlexJSON(ctx, hc, base+"/library/sections", headers, &raw); err != nil {
+				return
+			}
+			dirs := raw.MediaContainer.Directory
+			libs = make([]map[string]any, len(dirs))
+			var lwg sync.WaitGroup
+			sem := make(chan struct{}, 4)
 
-				cnt := fetchPlexSectionCount(ctx, hc, base, headers, key, "")
-				libs[idx]["count"] = cnt
-				switch kind {
+			for i, d := range dirs {
+				if bool(d.Refreshing) {
+					anyScan = true
+				}
+				entry := map[string]any{
+					"key":        d.Key,
+					"title":      d.Title,
+					"type":       d.Type,
+					"count":      0,
+					"refreshing": bool(d.Refreshing),
+					"scanned_at": int64(d.ScannedAt),
+				}
+				libs[i] = entry
+
+				lwg.Add(1)
+				go func(idx int, key, kind string) {
+					defer lwg.Done()
+					sem <- struct{}{}
+					defer func() { <-sem }()
+
+					cnt := fetchPlexSectionCount(ctx, hc, base, headers, key, "")
+					libs[idx]["count"] = cnt
+					switch kind {
+					case "show":
+						eps := fetchPlexSectionCount(ctx, hc, base, headers, key, "4")
+						libs[idx]["child_count"] = eps
+						libs[idx]["child_label"] = "episodes"
+					case "artist":
+						tr := fetchPlexSectionCount(ctx, hc, base, headers, key, "10")
+						libs[idx]["child_count"] = tr
+						libs[idx]["child_label"] = "tracks"
+					}
+				}(i, d.Key, d.Type)
+			}
+			lwg.Wait()
+
+			for _, l := range libs {
+				cnt, _ := l["count"].(int)
+				child, _ := l["child_count"].(int)
+				switch l["type"] {
+				case "movie":
+					movies += cnt
+					totalItem += cnt
 				case "show":
-					eps := fetchPlexSectionCount(ctx, hc, base, headers, key, "4")
-					libs[idx]["child_count"] = eps
-					libs[idx]["child_label"] = "episodes"
+					shows += cnt
+					episodes += child
+					if child > 0 {
+						totalItem += child
+					} else {
+						totalItem += cnt
+					}
 				case "artist":
-					tr := fetchPlexSectionCount(ctx, hc, base, headers, key, "10")
-					libs[idx]["child_count"] = tr
-					libs[idx]["child_label"] = "tracks"
-				}
-			}(i, d.Key, d.Type)
-		}
-		lwg.Wait()
-
-		for _, l := range libs {
-			cnt, _ := l["count"].(int)
-			child, _ := l["child_count"].(int)
-			switch l["type"] {
-			case "movie":
-				movies += cnt
-				totalItem += cnt
-			case "show":
-				shows += cnt
-				episodes += child
-				if child > 0 {
-					totalItem += child
-				} else {
+					tracks += child
+					if child > 0 {
+						totalItem += child
+					} else {
+						totalItem += cnt
+					}
+				default:
 					totalItem += cnt
 				}
-			case "artist":
-				tracks += child
-				if child > 0 {
-					totalItem += child
-				} else {
-					totalItem += cnt
-				}
-			default:
-				totalItem += cnt
 			}
-		}
-	}()
+		}()
 
-	// 4. Recently added
-	go func() {
-		defer wg.Done()
-		var raw struct {
-			MediaContainer struct {
-				Metadata []plexRecentRaw `json:"Metadata"`
-			} `json:"MediaContainer"`
-		}
-		if err := getPlexJSON(ctx, hc, base+"/library/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size=12", headers, &raw); err != nil {
-			return
-		}
-		recent = make([]map[string]any, 0, len(raw.MediaContainer.Metadata))
-		for _, m := range raw.MediaContainer.Metadata {
-			recent = append(recent, mapPlexRecent(m))
-		}
-	}()
+		// 4. Recently added
+		go func() {
+			defer wg.Done()
+			var raw struct {
+				MediaContainer struct {
+					Metadata []plexRecentRaw `json:"Metadata"`
+				} `json:"MediaContainer"`
+			}
+			if err := getPlexJSON(ctx, hc, base+"/library/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size=12", headers, &raw); err != nil {
+				return
+			}
+			recent = make([]map[string]any, 0, len(raw.MediaContainer.Metadata))
+			for _, m := range raw.MediaContainer.Metadata {
+				recent = append(recent, mapPlexRecent(m))
+			}
+		}()
+	}
 
 	wg.Wait()
+	if !hasMeta && rootErr != nil {
+		return nil, fmt.Errorf("Plex API: %w", rootErr)
+	}
 	if sessErr != nil {
 		return nil, fmt.Errorf("Plex sessions: %w", sessErr)
 	}
 	if streams == nil {
 		streams = []map[string]any{}
 	}
-	if libs == nil {
-		libs = []map[string]any{}
-	}
-	if recent == nil {
-		recent = []map[string]any{}
+
+	if !hasMeta {
+		if libs == nil {
+			libs = []map[string]any{}
+		}
+		if recent == nil {
+			recent = []map[string]any{}
+		}
+		webURL, webScheme, webPort := plexWebMeta(svc, base)
+		metaTTL := plexMetaCacheTTL
+		if anyScan {
+			metaTTL = plexMetaScanningTTL
+		}
+		meta.libraries = libs
+		meta.recent = recent
+		meta.counts = map[string]int{
+			"movies":   movies,
+			"shows":    shows,
+			"episodes": episodes,
+			"tracks":   tracks,
+		}
+		meta.totalItems = totalItem
+		meta.webURL = webURL
+		meta.webScheme = webScheme
+		meta.webPort = webPort
+		meta.expiresAt = time.Now().Add(metaTTL)
+
+		c.mu.Lock()
+		if c.plexMeta == nil {
+			c.plexMeta = make(map[string]plexMetaEntry)
+		}
+		c.plexMeta[metaKey] = meta
+		c.mu.Unlock()
 	}
 
-	webURL, webScheme, webPort := plexWebMeta(svc, base)
 	return map[string]any{
-		"server": map[string]any{
-			"name":                       serverName,
-			"version":                    trimPlexVersion(mc.Version),
-			"platform":                   mc.Platform,
-			"platform_version":           mc.PlatformVersion,
-			"machine_id":                 mc.MachineIdentifier,
-			"my_plex":                    bool(mc.MyPlex),
-			"transcoder_active_sessions": int(mc.TranscoderActiveSessions),
-		},
-		"web_url":    webURL,
-		"web_scheme": webScheme,
-		"web_port":   webPort,
+		"server":     meta.server,
+		"web_url":    meta.webURL,
+		"web_scheme": meta.webScheme,
+		"web_port":   meta.webPort,
 		"summary": map[string]any{
 			"active_streams":       len(streams),
 			"direct_play_count":    directCnt,
@@ -478,18 +550,13 @@ func fetchPlex(ctx context.Context, svc config.ServiceConfig) (map[string]any, e
 			"total_bandwidth_kbps": totalBW,
 			"lan_bandwidth_kbps":   lanBW,
 			"wan_bandwidth_kbps":   wanBW,
-			"library_count":        len(libs),
-			"total_items":          totalItem,
+			"library_count":        len(meta.libraries),
+			"total_items":          meta.totalItems,
 		},
-		"counts": map[string]int{
-			"movies":   movies,
-			"shows":    shows,
-			"episodes": episodes,
-			"tracks":   tracks,
-		},
+		"counts":         meta.counts,
 		"streams":        streams,
-		"libraries":      libs,
-		"recently_added": recent,
+		"libraries":      meta.libraries,
+		"recently_added": meta.recent,
 	}, nil
 }
 

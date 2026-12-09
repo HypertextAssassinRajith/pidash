@@ -37,25 +37,40 @@ type cacheEntry struct {
 
 // Client fetches live service integration metrics with short TTL caching and strict timeouts.
 type Client struct {
-	mock  bool
-	ttl   time.Duration
-	mu    sync.Mutex
-	cache map[string]cacheEntry
+	mock     bool
+	ttl      time.Duration
+	slowTTL  time.Duration
+	mu       sync.Mutex
+	cache    map[string]cacheEntry
+	plexMeta map[string]plexMetaEntry
 }
 
 // NewClient constructs a lightweight integration proxy client.
 func NewClient(mock bool) *Client {
 	return &Client{
-		mock:  mock,
-		ttl:   5 * time.Second,
-		cache: make(map[string]cacheEntry),
+		mock:     mock,
+		ttl:      800 * time.Millisecond,
+		slowTTL:  2500 * time.Millisecond,
+		cache:    make(map[string]cacheEntry),
+		plexMeta: make(map[string]plexMetaEntry),
 	}
+}
+
+func (c *Client) ttlForKind(kind string) time.Duration {
+	switch kind {
+	case "filebrowser", "tailscale", "http":
+		if c.slowTTL > 0 {
+			return c.slowTTL
+		}
+	}
+	return c.ttl
 }
 
 // Invalidate clears cached integration responses (e.g. after config reload).
 func (c *Client) Invalidate() {
 	c.mu.Lock()
 	c.cache = make(map[string]cacheEntry)
+	c.plexMeta = make(map[string]plexMetaEntry)
 	c.mu.Unlock()
 }
 
@@ -110,13 +125,13 @@ func (c *Client) Fetch(ctx context.Context, svc config.ServiceConfig, overrideKi
 		}
 		fctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
-		res = fetchLive(fctx, svc, kind)
+		res = c.fetchLive(fctx, svc, kind)
 	}
 
 	c.mu.Lock()
 	c.cache[cacheKey] = cacheEntry{
 		res:       res,
-		expiresAt: time.Now().Add(c.ttl),
+		expiresAt: time.Now().Add(c.ttlForKind(kind)),
 	}
 	c.mu.Unlock()
 	return res
@@ -139,7 +154,7 @@ func baseURLForService(svc config.ServiceConfig) string {
 	return ""
 }
 
-func fetchLive(ctx context.Context, svc config.ServiceConfig, kind string) Result {
+func (c *Client) fetchLive(ctx context.Context, svc config.ServiceConfig, kind string) Result {
 	start := time.Now()
 	res := Result{
 		Kind:      kind,
@@ -158,7 +173,7 @@ func fetchLive(ctx context.Context, svc config.ServiceConfig, kind string) Resul
 	case "jellyfin":
 		data, err = fetchJellyfin(ctx, svc)
 	case "plex":
-		data, err = fetchPlex(ctx, svc)
+		data, err = c.fetchPlex(ctx, svc)
 	case "redis":
 		data, err = fetchRedis(ctx, svc)
 	case "pihole":

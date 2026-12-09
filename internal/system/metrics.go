@@ -55,17 +55,21 @@ type DiskMetrics struct {
 
 // Collector reads host vitals with minimal overhead.
 type Collector struct {
-	disks      []string
-	mock       bool
-	mu         sync.Mutex
-	prevIdle   uint64
-	prevTot    uint64
-	hasPrev    bool
+	disks          []string
+	mock           bool
+	mu             sync.Mutex
+	prevIdle       uint64
+	prevTot        uint64
+	hasPrev        bool
 	prevNetRx      uint64
 	prevNetTx      uint64
 	prevNetAt      time.Time
 	hasPrevNet     bool
+	lastMetrics    Metrics
+	lastMetricsAt  time.Time
+	hasLastMetrics bool
 	hotspotPrev    map[string]hotspotSample
+	hotspotLast    map[string]hotspotLiveCache
 	hotspotHistory *hotspotHistoryStore
 	hotspotCancel  context.CancelFunc
 	started        time.Time
@@ -142,6 +146,7 @@ func (c *Collector) SetDisks(disks []string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.disks = append([]string(nil), disks...)
+	c.hasLastMetrics = false
 }
 
 func (c *Collector) getDisks() []string {
@@ -150,12 +155,33 @@ func (c *Collector) getDisks() []string {
 	return append([]string(nil), c.disks...)
 }
 
+const metricsCacheTTL = 500 * time.Millisecond
+
 // Collect gathers current system vitals.
+// Short 500ms caching avoids zeroed-out CPU/network rate deltas when multiple
+// endpoints (/api/system, /api/overview) or browser tabs poll concurrently.
 func (c *Collector) Collect() Metrics {
 	if c.mock {
 		return c.collectMock()
 	}
-	return c.collectNative()
+	c.mu.Lock()
+	if c.hasLastMetrics && time.Since(c.lastMetricsAt) < metricsCacheTTL {
+		snap := c.lastMetrics
+		snap.Disks = append([]DiskMetrics(nil), snap.Disks...)
+		c.mu.Unlock()
+		return snap
+	}
+	c.mu.Unlock()
+
+	m := c.collectNative()
+
+	c.mu.Lock()
+	c.lastMetrics = m
+	c.lastMetrics.Disks = append([]DiskMetrics(nil), m.Disks...)
+	c.lastMetricsAt = time.Now()
+	c.hasLastMetrics = true
+	c.mu.Unlock()
+	return m
 }
 
 func (c *Collector) collectMock() Metrics {

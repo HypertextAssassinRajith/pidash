@@ -67,6 +67,13 @@ type hotspotSample struct {
 	at        time.Time
 }
 
+type hotspotLiveCache struct {
+	status HotspotStatus
+	at     time.Time
+}
+
+const hotspotLiveCacheTTL = 500 * time.Millisecond
+
 type iwIfaceInfo struct {
 	Name    string
 	Type    string
@@ -176,14 +183,27 @@ func applyHotspotHistoryRange(st *HotspotStatus, hist map[string]periodUsage) {
 
 func (c *Collector) collectHotspotLive(ctx context.Context, ifaceOverride string) HotspotStatus {
 	now := time.Now()
+
+	if runtime.GOOS != "linux" {
+		return HotspotStatus{
+			Clients:   []HotspotClient{},
+			Timestamp: now,
+			Warning:   "Live Pi hotspot monitoring requires Linux (nl80211 / iw); run in -mock mode on macOS/Windows to preview.",
+		}
+	}
+
+	c.mu.Lock()
+	if cached, ok := c.hotspotLast[ifaceOverride]; ok && now.Sub(cached.at) < hotspotLiveCacheTTL {
+		snap := cached.status
+		snap.Clients = append([]HotspotClient(nil), cached.status.Clients...)
+		c.mu.Unlock()
+		return snap
+	}
+	c.mu.Unlock()
+
 	st := HotspotStatus{
 		Clients:   []HotspotClient{},
 		Timestamp: now,
-	}
-
-	if runtime.GOOS != "linux" {
-		st.Warning = "Live Pi hotspot monitoring requires Linux (nl80211 / iw); run in -mock mode on macOS/Windows to preview."
-		return st
 	}
 
 	iwBin, iwErr := exec.LookPath("iw")
@@ -325,6 +345,15 @@ func (c *Collector) collectHotspotLive(ctx context.Context, ifaceOverride string
 	st.TotalClients = len(clients)
 	st.TotalDownBps = round1(st.TotalDownBps)
 	st.TotalUpBps = round1(st.TotalUpBps)
+
+	c.mu.Lock()
+	if c.hotspotLast == nil {
+		c.hotspotLast = make(map[string]hotspotLiveCache)
+	}
+	cachedCopy := st
+	cachedCopy.Clients = append([]HotspotClient(nil), st.Clients...)
+	c.hotspotLast[ifaceOverride] = hotspotLiveCache{status: cachedCopy, at: now}
+	c.mu.Unlock()
 	return st
 }
 

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"pidash/internal/config"
 )
@@ -202,5 +203,108 @@ func TestPlexMockIntegration(t *testing.T) {
 	svg, ct, err := client.FetchPlexThumb(context.Background(), svc, "/library/mock/dune", 200, 300)
 	if err != nil || ct != "image/svg+xml" || !strings.Contains(string(svg), "<svg") {
 		t.Fatalf("unexpected mock plex thumb: err=%v ct=%q", err, ct)
+	}
+}
+
+func TestPlexFastSessionRefreshWithCachedMetadata(t *testing.T) {
+	var sessionHits atomic.Int32
+	var sectionHits atomic.Int32
+
+	fakePlex := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"MediaContainer": map[string]any{
+					"friendlyName": "Fast Plex",
+					"version":      "1.41.3",
+				},
+			})
+		case "/status/sessions":
+			n := sessionHits.Add(1)
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"MediaContainer": map[string]any{
+					"Metadata": []map[string]any{{
+						"ratingKey":  "100",
+						"type":       "movie",
+						"title":      "Live Movie",
+						"duration":   100000,
+						"viewOffset": int(n) * 1000,
+						"User":       map[string]any{"title": "alice"},
+						"Player":     map[string]any{"title": "TV", "state": "playing", "local": true},
+						"Session":    map[string]any{"id": "s1", "bandwidth": 8000, "location": "lan"},
+					}},
+				},
+			})
+		case "/library/sections":
+			sectionHits.Add(1)
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"MediaContainer": map[string]any{
+					"Directory": []map[string]any{
+						{"key": "1", "title": "Movies", "type": "movie", "refreshing": false},
+					},
+				},
+			})
+		case "/library/sections/1/all":
+			_ = json.NewEncoder(w).Encode(map[string]any{"MediaContainer": map[string]any{"totalSize": 42}})
+		case "/library/recentlyAdded":
+			_ = json.NewEncoder(w).Encode(map[string]any{"MediaContainer": map[string]any{"Metadata": []map[string]any{}}})
+		case "/library/sections/1/refresh":
+			w.WriteHeader(http.StatusOK)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer fakePlex.Close()
+
+	svc := config.ServiceConfig{
+		ID:   "plex",
+		Name: "Plex",
+		Type: "systemd",
+		Unit: "plexmediaserver.service",
+		Integration: &config.IntegrationConfig{
+			Kind:   "plex",
+			URL:    fakePlex.URL,
+			APIKey: "tok",
+		},
+	}
+
+	client := NewClient(false)
+	if client.ttl >= time.Second {
+		t.Fatalf("expected live integration cache TTL < 1s for 1s polling, got %v", client.ttl)
+	}
+	client.ttl = 15 * time.Millisecond
+
+	r1 := client.Fetch(context.Background(), svc, "plex")
+	if !r1.OK {
+		t.Fatalf("first fetch failed: %+v", r1)
+	}
+	if sessionHits.Load() != 1 || sectionHits.Load() != 1 {
+		t.Fatalf("expected 1 session hit and 1 section hit, got sess=%d sec=%d", sessionHits.Load(), sectionHits.Load())
+	}
+
+	time.Sleep(25 * time.Millisecond)
+
+	r2 := client.Fetch(context.Background(), svc, "plex")
+	if !r2.OK {
+		t.Fatalf("second fetch failed: %+v", r2)
+	}
+	if sessionHits.Load() != 2 {
+		t.Fatalf("expected fresh session hit (2), got %d", sessionHits.Load())
+	}
+	if sectionHits.Load() != 1 {
+		t.Fatalf("expected library sections to remain cached (1), got %d", sectionHits.Load())
+	}
+	streams2, _ := r2.Data["streams"].([]map[string]any)
+	if len(streams2) != 1 || streams2[0]["view_offset_ms"] != int64(2000) {
+		t.Fatalf("expected updated view_offset_ms=2000, got %+v", streams2)
+	}
+
+	// ScanPlexLibrary invalidates metadata cache too
+	if err := client.ScanPlexLibrary(context.Background(), svc, "1"); err != nil {
+		t.Fatalf("ScanPlexLibrary: %v", err)
+	}
+	r3 := client.Fetch(context.Background(), svc, "plex")
+	if !r3.OK || sectionHits.Load() != 2 {
+		t.Fatalf("expected metadata cache invalidation after scan, ok=%v sec=%d", r3.OK, sectionHits.Load())
 	}
 }
