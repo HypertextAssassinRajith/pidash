@@ -114,7 +114,7 @@
 
   const WIDGET_CATALOG = [
     { type: "service_switches", title: "Server Control Switches", desc: "Toggle services on/off, restart, open Web UI & view logs", defaultCols: 12, defaultRows: 2, icon: "switches", supportsCategory: true },
-    { type: "system_rings", title: "System Vitals & Storage", desc: "Circular gauges for CPU, Temp, RAM & Disk mount bars", defaultCols: 6, defaultRows: 2, icon: "activity" },
+    { type: "system_rings", title: "System Vitals & Storage", desc: "Circular gauges for CPU, Temp, RAM, Swap & Disk mount bars", defaultCols: 6, defaultRows: 2, icon: "activity" },
     { type: "launchpad", title: "App Launchpad", desc: "Quick-launch tiles with live online status dots", defaultCols: 4, defaultRows: 2, icon: "launchpad", supportsCategory: true },
     { type: "health_monitor", title: "Service Health Monitor", desc: "Uptime status summary and rolling heartbeat bar strip", defaultCols: 6, defaultRows: 3, icon: "shield" },
     { type: "network_io", title: "Network Throughput", desc: "Live host RX/TX bandwidth speeds & sparkline", defaultCols: 6, defaultRows: 2, icon: "network" },
@@ -1049,10 +1049,20 @@
     const disks = sys.disks || [];
     const d0 = disks[0];
 
+    const swapTotal = mem.swap_total_bytes || 0;
+    const swapUsed = mem.swap_used_bytes || 0;
+    const swapFree = Math.max(0, swapTotal - swapUsed);
+    const swapPct = typeof mem.swap_percent === "number"
+      ? mem.swap_percent
+      : (swapTotal > 0 ? (swapUsed / swapTotal) * 100 : 0);
+
     const memWarn = mem.used_percent >= 85;
+    const swapWarn = swapTotal > 0 && swapPct >= 85;
     metaSlot.innerHTML = memWarn
       ? `<span class="widget-meta-pill warn">High RAM</span>`
-      : `<span class="widget-meta-pill">Load ${load[0].toFixed(2)}</span>`;
+      : swapWarn
+        ? `<span class="widget-meta-pill warn">High Swap</span>`
+        : `<span class="widget-meta-pill">Load ${load[0].toFixed(2)}</span>`;
 
     const ringsHTML = `
       <div class="rings-grid">
@@ -1063,27 +1073,56 @@
       </div>
     `;
 
-    let disksHTML = "";
-    if (disks.length > 0) {
-      disksHTML = `<div class="disk-bars-list">` + disks.map((d) => {
-        const lvl = pctLevel(d.used_percent, 80, 92);
-        return `
-          <div class="disk-bar-row">
-            <div class="disk-bar-top">
-              <span class="disk-path">${escapeHtml(d.path)}</span>
-              <span class="disk-pct">${d.used_percent.toFixed(0)}%</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill ${lvl}" style="width:${Math.min(100, d.used_percent).toFixed(1)}%"></div></div>
-            <div class="disk-bar-foot">
-              <span>Used ${fmtBytes(d.used_bytes)}</span>
-              <span>${fmtBytes(d.free_bytes)} Available</span>
-            </div>
+    const barRows = [];
+    if (swapTotal > 0) {
+      const swapLvl = pctLevel(swapPct, 70, 85);
+      const swapBarW = Math.max(0, Math.min(100, swapPct)).toFixed(1);
+      barRows.push(`
+        <div class="disk-bar-row swap-bar-row">
+          <div class="disk-bar-top">
+            <span class="disk-path">Swap</span>
+            <span class="disk-pct">${swapPct.toFixed(0)}%</span>
           </div>
-        `;
-      }).join("") + `</div>`;
+          <div class="bar-track"><div class="bar-fill ${swapLvl}" style="width:${swapBarW}%"></div></div>
+          <div class="disk-bar-foot">
+            <span>Used ${fmtBytes(swapUsed)} / ${fmtBytes(swapTotal)}</span>
+            <span>${fmtBytes(swapFree)} Free</span>
+          </div>
+        </div>
+      `);
+    } else if (mem.total_bytes > 0) {
+      barRows.push(`
+        <div class="disk-bar-row swap-bar-row swap-off">
+          <div class="disk-bar-top">
+            <span class="disk-path">Swap</span>
+            <span class="disk-pct">Off</span>
+          </div>
+        </div>
+      `);
     }
 
-    body.innerHTML = ringsHTML + disksHTML;
+    for (const d of disks) {
+      const lvl = pctLevel(d.used_percent, 80, 92);
+      barRows.push(`
+        <div class="disk-bar-row">
+          <div class="disk-bar-top">
+            <span class="disk-path">${escapeHtml(d.path)}</span>
+            <span class="disk-pct">${d.used_percent.toFixed(0)}%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill ${lvl}" style="width:${Math.min(100, d.used_percent).toFixed(1)}%"></div></div>
+          <div class="disk-bar-foot">
+            <span>Used ${fmtBytes(d.used_bytes)}</span>
+            <span>${fmtBytes(d.free_bytes)} Available</span>
+          </div>
+        </div>
+      `);
+    }
+
+    const barsHTML = barRows.length > 0
+      ? `<div class="disk-bars-list">${barRows.join("")}</div>`
+      : "";
+
+    body.innerHTML = ringsHTML + barsHTML;
   }
 
   function renderServiceSwitchesWidget(w, body, metaSlot) {
@@ -3375,7 +3414,7 @@
     metaSlot.appendChild(peerPill);
 
     // Self Node Banner (when running locally via tailscaled socket/CLI)
-    if (self.hostname || self.ip) {
+    if (self.name || self.hostname || self.ip) {
       const banner = document.createElement("div");
       banner.className = "ts-self-banner";
 
@@ -3387,7 +3426,7 @@
       const dot = document.createElement("span");
       dot.className = `ts-peer-dot ${self.online ? "active" : ""}`;
       hostRow.appendChild(dot);
-      hostRow.appendChild(document.createTextNode(self.hostname || "This Host"));
+      hostRow.appendChild(document.createTextNode(self.name || self.hostname || "This Host"));
 
       if (self.exit_node_option) {
         const tag = document.createElement("span");
@@ -3471,12 +3510,16 @@
         const info = document.createElement("div");
         info.className = "ts-peer-info";
 
+        const displayName = p.name || (p.dns_name ? p.dns_name.split(".")[0] : "") || p.hostname || "Peer";
         const nameLine = document.createElement("div");
         nameLine.className = "ts-peer-name-line";
         const nameEl = document.createElement("span");
         nameEl.className = "ts-peer-name";
-        nameEl.textContent = p.hostname || p.dns_name || "Peer";
-        nameEl.title = p.dns_name || p.hostname || "";
+        nameEl.textContent = displayName;
+        const hostDiffers = p.hostname && p.hostname.toLowerCase() !== displayName.toLowerCase();
+        nameEl.title = hostDiffers
+          ? `${p.dns_name || displayName} (Host: ${p.hostname})`
+          : (p.dns_name || p.hostname || "");
         nameLine.appendChild(nameEl);
 
         if (p.os) {
@@ -3501,7 +3544,7 @@
           ipBtn.className = "ts-peer-ip";
           ipBtn.textContent = p.ip;
           ipBtn.title = "Copy IP";
-          ipBtn.addEventListener("click", () => copyTextWithToast(p.ip, p.hostname || "peer IP"));
+          ipBtn.addEventListener("click", () => copyTextWithToast(p.ip, displayName || "peer IP"));
           sub.appendChild(ipBtn);
         }
         if (p.rx_bytes > 0 || p.tx_bytes > 0) {

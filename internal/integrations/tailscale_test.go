@@ -195,3 +195,72 @@ func TestTailscaleCloudAPIAndMock(t *testing.T) {
 		t.Fatalf("unexpected mock tailscale result: %+v", mockRes)
 	}
 }
+
+func TestTailscaleDisplayName(t *testing.T) {
+	tests := []struct {
+		name        string
+		dnsName     string
+		hostname    string
+		magicSuffix string
+		want        string
+	}{
+		{
+			name:        "renamed cloud instance prefers MagicDNS machine name",
+			dnsName:     "uk-oracle-1.tail0a1f86.ts.net.",
+			hostname:    "instance-20260131-1852",
+			magicSuffix: "tail0a1f86.ts.net",
+			want:        "uk-oracle-1",
+		},
+		{
+			name:        "renamed AWS instance prefers MagicDNS machine name",
+			dnsName:     "sg-aws-node.tail0a1f86.ts.net.",
+			hostname:    "ip-172-26-13-232",
+			magicSuffix: "tail0a1f86.ts.net",
+			want:        "sg-aws-node",
+		},
+		{
+			name:        "iOS localhost prefers MagicDNS machine name",
+			dnsName:     "rajiths-iphone.tail0a1f86.ts.net.",
+			hostname:    "localhost",
+			magicSuffix: "tail0a1f86.ts.net",
+			want:        "rajiths-iphone",
+		},
+		{
+			name:        "deduplicated machine name uses DNS label",
+			dnsName:     "mcr-server-1.tail0a1f86.ts.net.",
+			hostname:    "MCR-Server",
+			magicSuffix: "tail0a1f86.ts.net",
+			want:        "mcr-server-1",
+		},
+		{
+			name:        "un-renamed friendly hostname preserves casing and punctuation",
+			dnsName:     "rajiths-macbook-air.tail0a1f86.ts.net.",
+			hostname:    "Rajith's MacBook Air",
+			magicSuffix: "tail0a1f86.ts.net",
+			want:        "Rajith's MacBook Air",
+		},
+		{
+			name:        "empty hostname uses DNS name",
+			dnsName:     "edge-router.tail0a1f86.ts.net.",
+			hostname:    "",
+			magicSuffix: "tail0a1f86.ts.net",
+			want:        "edge-router",
+		},
+		{
+			name:        "empty DNSName falls back to hostname",
+			dnsName:     "",
+			hostname:    "local-box",
+			magicSuffix: "tail0a1f86.ts.net",
+			want:        "local-box",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got := tailscaleDisplayName(tc.dnsName, tc.hostname, tc.magicSuffix)
+			if got != tc.want {
+				t.Fatalf("tailscaleDisplayName(%q, %q, %q) = %q, want %q", tc.dnsName, tc.hostname, tc.magicSuffix, got, tc.want)
+			}
+		})
+	}
+}

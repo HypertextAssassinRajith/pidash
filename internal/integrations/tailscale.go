@@ -165,9 +165,11 @@ func decodeTailscaleLocalStatus(r io.Reader, source string) (map[string]any, err
 
 	selfMap := map[string]any{}
 	if raw.Self != nil {
+		selfDNS := strings.TrimSuffix(raw.Self.DNSName, ".")
 		selfMap = map[string]any{
+			"name":             tailscaleDisplayName(selfDNS, raw.Self.HostName, magicSuffix),
 			"hostname":         raw.Self.HostName,
-			"dns_name":         strings.TrimSuffix(raw.Self.DNSName, "."),
+			"dns_name":         selfDNS,
 			"ip":               firstIPv4(raw.Self.TailscaleIPs),
 			"ips":              raw.Self.TailscaleIPs,
 			"os":               raw.Self.OS,
@@ -209,10 +211,12 @@ func decodeTailscaleLocalStatus(r io.Reader, source string) (map[string]any, err
 			lastSeenUnix = p.LastSeen.Unix()
 		}
 
+		peerDNS := strings.TrimSuffix(p.DNSName, ".")
 		peers = append(peers, map[string]any{
 			"id":               p.ID,
+			"name":             tailscaleDisplayName(peerDNS, p.HostName, magicSuffix),
 			"hostname":         p.HostName,
-			"dns_name":         strings.TrimSuffix(p.DNSName, "."),
+			"dns_name":         peerDNS,
 			"os":               p.OS,
 			"ip":               firstIPv4(p.TailscaleIPs),
 			"online":           p.Online,
@@ -236,7 +240,9 @@ func decodeTailscaleLocalStatus(r io.Reader, source string) (map[string]any, err
 		exitNodeActive = firstIPv4(raw.ExitNodeStatus.TailscaleIPs)
 		for _, p := range peers {
 			if p["id"] == raw.ExitNodeStatus.ID {
-				if h, ok := p["hostname"].(string); ok && h != "" {
+				if n, ok := p["name"].(string); ok && n != "" {
+					exitNodeActive = n
+				} else if h, ok := p["hostname"].(string); ok && h != "" {
 					exitNodeActive = h
 				}
 				break
@@ -336,10 +342,12 @@ func fetchTailscaleCloudAPI(ctx context.Context, svc config.ServiceConfig, apiKe
 		if online {
 			onlineCount++
 		}
+		peerDNS := strings.TrimSuffix(d.Name, ".")
 		peers = append(peers, map[string]any{
 			"id":        d.ID,
+			"name":      tailscaleDisplayName(peerDNS, d.Hostname, ""),
 			"hostname":  d.Hostname,
-			"dns_name":  strings.TrimSuffix(d.Name, "."),
+			"dns_name":  peerDNS,
 			"os":        d.OS,
 			"ip":        firstIPv4(d.Addresses),
 			"online":    online,
@@ -369,6 +377,18 @@ func fetchTailscaleCloudAPI(ctx context.Context, svc config.ServiceConfig, apiKe
 }
 
 func sortTailscalePeers(peers []map[string]any) {
+	peerSortKey := func(p map[string]any) string {
+		if n, ok := p["name"].(string); ok && n != "" {
+			return strings.ToLower(n)
+		}
+		if h, ok := p["hostname"].(string); ok && h != "" {
+			return strings.ToLower(h)
+		}
+		if d, ok := p["dns_name"].(string); ok && d != "" {
+			return strings.ToLower(d)
+		}
+		return ""
+	}
 	sort.Slice(peers, func(i, j int) bool {
 		ai, _ := peers[i]["active"].(bool)
 		aj, _ := peers[j]["active"].(bool)
@@ -380,10 +400,68 @@ func sortTailscalePeers(peers []map[string]any) {
 		if oi != oj {
 			return oi
 		}
-		hi, _ := peers[i]["hostname"].(string)
-		hj, _ := peers[j]["hostname"].(string)
-		return strings.ToLower(hi) < strings.ToLower(hj)
+		return peerSortKey(peers[i]) < peerSortKey(peers[j])
 	})
+}
+
+// sanitizeDNSLabel approximates Tailscale's MagicDNS hostname sanitization so we
+// can tell whether DNSName is simply derived from HostName or was renamed in the
+// Tailscale Admin Console.
+func sanitizeDNSLabel(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	var b strings.Builder
+	b.Grow(len(s))
+	lastDash := true
+	for _, r := range s {
+		if r == '\'' || r == '\u2019' {
+			continue
+		}
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+			lastDash = false
+		} else if !lastDash {
+			b.WriteByte('-')
+			lastDash = true
+		}
+	}
+	return strings.Trim(b.String(), "-")
+}
+
+// tailscaleShortDNSName extracts the Tailscale machine name from a MagicDNS FQDN.
+func tailscaleShortDNSName(dnsName, magicSuffix string) string {
+	dns := strings.TrimSpace(strings.TrimSuffix(dnsName, "."))
+	if dns == "" {
+		return ""
+	}
+	suffix := strings.TrimSpace(strings.TrimSuffix(magicSuffix, "."))
+	if suffix != "" {
+		dotSuffix := "." + strings.ToLower(suffix)
+		if strings.HasSuffix(strings.ToLower(dns), dotSuffix) {
+			if trimmed := strings.TrimSpace(dns[:len(dns)-len(dotSuffix)]); trimmed != "" {
+				return trimmed
+			}
+		}
+	}
+	if first, _, ok := strings.Cut(dns, "."); ok && first != "" {
+		return first
+	}
+	return dns
+}
+
+// tailscaleDisplayName chooses the best display name for a Tailscale node.
+// It prefers the Tailscale machine name from DNSName (e.g. custom names set in
+// the Tailscale Admin Console instead of raw cloud hostnames like instance-... or
+// ip-172-...), while preserving HostName casing when DNSName is just its slug.
+func tailscaleDisplayName(dnsName, hostname, magicSuffix string) string {
+	shortDNS := tailscaleShortDNSName(dnsName, magicSuffix)
+	host := strings.TrimSpace(hostname)
+	if shortDNS == "" {
+		return host
+	}
+	if host != "" && sanitizeDNSLabel(host) == strings.ToLower(shortDNS) {
+		return host
+	}
+	return shortDNS
 }
 
 func firstIPv4(ips []string) string {
@@ -411,6 +489,7 @@ func mockTailscaleData() map[string]any {
 	peers := []map[string]any{
 		{
 			"id":               "ts-peer-1",
+			"name":             "macbook-pro",
 			"hostname":         "macbook-pro",
 			"dns_name":         "macbook-pro.tail9a4b2.ts.net",
 			"os":               "macOS",
@@ -427,7 +506,8 @@ func mockTailscaleData() map[string]any {
 		},
 		{
 			"id":               "ts-peer-2",
-			"hostname":         "iphone-16",
+			"name":             "iphone-16",
+			"hostname":         "localhost",
 			"dns_name":         "iphone-16.tail9a4b2.ts.net",
 			"os":               "iOS",
 			"ip":               "100.84.12.22",
@@ -443,6 +523,7 @@ func mockTailscaleData() map[string]any {
 		},
 		{
 			"id":               "ts-peer-3",
+			"name":             "apple-tv",
 			"hostname":         "apple-tv",
 			"dns_name":         "apple-tv.tail9a4b2.ts.net",
 			"os":               "tvOS",
@@ -459,7 +540,8 @@ func mockTailscaleData() map[string]any {
 		},
 		{
 			"id":               "ts-peer-4",
-			"hostname":         "homelab-nas",
+			"name":             "homelab-nas",
+			"hostname":         "ip-172-26-13-232",
 			"dns_name":         "homelab-nas.tail9a4b2.ts.net",
 			"os":               "linux",
 			"ip":               "100.84.12.40",
@@ -475,6 +557,7 @@ func mockTailscaleData() map[string]any {
 		},
 		{
 			"id":               "ts-peer-5",
+			"name":             "pixel-tablet",
 			"hostname":         "pixel-tablet",
 			"dns_name":         "pixel-tablet.tail9a4b2.ts.net",
 			"os":               "android",
@@ -501,6 +584,7 @@ func mockTailscaleData() map[string]any {
 		"exit_node_active":  "",
 		"health":            []string{},
 		"self": map[string]any{
+			"name":             "raspberrypi",
 			"hostname":         "raspberrypi",
 			"dns_name":         "raspberrypi.tail9a4b2.ts.net",
 			"ip":               "100.84.12.5",
