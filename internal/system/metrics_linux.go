@@ -141,58 +141,7 @@ func readMemInfo() MemoryMetrics {
 		return MemoryMetrics{}
 	}
 	defer f.Close()
-
-	vals := make(map[string]uint64, 8)
-	sc := bufio.NewScanner(f)
-	for sc.Scan() {
-		line := sc.Text()
-		key, rest, ok := strings.Cut(line, ":")
-		if !ok {
-			continue
-		}
-		fields := strings.Fields(rest)
-		if len(fields) == 0 {
-			continue
-		}
-		n, err := strconv.ParseUint(fields[0], 10, 64)
-		if err != nil {
-			continue
-		}
-		// /proc/meminfo reports kB
-		vals[key] = n * 1024
-	}
-
-	total := vals["MemTotal"]
-	avail, hasAvail := vals["MemAvailable"]
-	if !hasAvail {
-		avail = vals["MemFree"] + vals["Buffers"] + vals["Cached"]
-	}
-	var used uint64
-	if total > avail {
-		used = total - avail
-	}
-
-	swapTotal := vals["SwapTotal"]
-	swapFree := vals["SwapFree"]
-	var swapUsed uint64
-	if swapTotal > swapFree {
-		swapUsed = swapTotal - swapFree
-	}
-
-	m := MemoryMetrics{
-		TotalBytes:     total,
-		UsedBytes:      used,
-		AvailableBytes: avail,
-		SwapTotalBytes: swapTotal,
-		SwapUsedBytes:  swapUsed,
-	}
-	if total > 0 {
-		m.UsedPercent = round1(float64(used) * 100.0 / float64(total))
-	}
-	if swapTotal > 0 {
-		m.SwapPercent = round1(float64(swapUsed) * 100.0 / float64(swapTotal))
-	}
-	return m
+	return parseMemInfo(f)
 }
 
 func readDisks(paths []string) []DiskMetrics {

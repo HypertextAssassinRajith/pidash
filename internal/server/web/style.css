@@ -760,6 +760,10 @@ body.edit-mode .widget-resize-handle {
   padding: 8px 10px;
 }
 
+.swap-bar-row.swap-off .disk-bar-top {
+  margin-bottom: 0;
+}
+
 .disk-bar-top {
   display: flex;
   justify-content: space-between;
